@@ -122,3 +122,7 @@ tap **Copy report**, and paste it into the issue.
 - [ ] dnd5e chat card: Attack / Damage buttons, the damage tray's Apply button and multipliers, target pills — all tappable on the first try.
 - [ ] Damage tray: switch between "selected" and "targeted" tokens and apply damage to each.
 - [ ] Token Action HUD: drag it by its handle with a finger (the page doesn't scroll); its buttons are easy to tap.
+- [ ] Long-press a target pill and lift your finger: its menu stays open until you pick something.
+- [ ] Cast a spell that asks which slot to use (or fire a weapon with ammunition) with **Alt** on: after tapping "Use", the attack still rolls with advantage.
+- [ ] Lock **Alt**, tap into the chat box, then roll from a sheet: still advantage.
+- [ ] Damage tray: the multiplier buttons fit inside the tray.

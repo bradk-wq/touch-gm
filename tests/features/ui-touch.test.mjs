@@ -32,11 +32,21 @@ test("long-press on a sidebar entry opens its context menu", () => {
   expect([menus[0].target.id, menus[0].clientX, menus[0].clientY, menus[0].button]).toEqual(["entry", 50, 60, 2]);
 });
 
-test("sends pointerdown(2), contextmenu, pointerup(2) in order", () => {
+test("sends pointerdown(2) and contextmenu at the long-press, pointerup(2) when the finger lifts", () => {
   const order = [];
   for (const type of ["pointerdown", "contextmenu", "pointerup"]) $("entry").addEventListener(type, e => { if (e.button === 2) order.push(`${type}:${e.pointerType ?? "mouse"}`); });
   ptr("pointerdown", $("entry")); clock.advance(500);
+  expect(order).toEqual(["pointerdown:mouse", "contextmenu:mouse"]);
+  clock.advance(800);
+  ptr("pointerup", $("entry"));
   expect(order).toEqual(["pointerdown:mouse", "contextmenu:mouse", "pointerup:mouse"]);
+});
+
+test("pointercancel after a long-press still releases the right button", () => {
+  let ups = 0;
+  $("entry").addEventListener("pointerup", e => { if (e.button === 2) ups++; });
+  ptr("pointerdown", $("entry")); clock.advance(500); ptr("pointercancel", $("entry"));
+  expect(ups).toBe(1);
 });
 
 test("a target-pill-like element that listens for pointerup button 2 opens", () => {

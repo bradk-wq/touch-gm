@@ -238,9 +238,12 @@ body.touch-gm.tgm-f-dnd5e-chat .chat-card .card-buttons button {
   min-height: 44px;
   font-size: var(--font-size-14, 14px);
 }
-body.touch-gm.tgm-f-dnd5e-chat damage-application :is(.apply-button, .damage-multipliers button, button) {
+/* Heights only: dnd5e's damage pane is a fixed 230 px wide, so widths must stay as dnd5e sets them. */
+body.touch-gm.tgm-f-dnd5e-chat damage-application .apply-button {
   min-height: 40px;
-  min-width: 40px;
+}
+body.touch-gm.tgm-f-dnd5e-chat damage-application .multiplier-button {
+  min-height: 36px;
 }
 body.touch-gm.tgm-f-dnd5e-chat target-pill {
   min-height: 36px;

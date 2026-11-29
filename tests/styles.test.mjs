@@ -45,3 +45,9 @@ test("dnd5e chat rules cover card buttons, damage tray and target pills", () => 
 test("TAH drag handle has touch-action none", () => {
   expect(section("tah")).toMatch(/\[data-part="dragHudButton"\][^{]*\{[^}]*touch-action:\s*none/);
 });
+
+test("damage tray sizing targets the multiplier buttons without forcing widths", () => {
+  const rules = section("dnd5e-chat");
+  expect(rules).toContain(".multiplier-button");
+  expect(rules).not.toMatch(/damage-application[^{]*\bbutton\)?\s*\{[^}]*min-width/);
+});

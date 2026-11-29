@@ -3,8 +3,9 @@
  * sheet items, chat messages, HUD effects…). iOS Safari never fires `contextmenu` for a
  * long press, so we time it and dispatch one. Listeners are passive: taps and scrolling
  * stay completely native; the only thing we stop is the click that follows a long-press.
- * The long-press sends what a mouse right-click sends — pointerdown(2), contextmenu,
- * pointerup(2) — because some widgets (dnd5e target pills) only react to the pointer events.
+ * The long-press sends what a mouse right-click sends — pointerdown(2) and contextmenu when
+ * it fires, pointerup(2) when the finger lifts — because some widgets (dnd5e target pills)
+ * only react to the pointer events and open their popover after the button is released.
  */
 import { createSynth, isSynthetic } from "../input/synth.mjs";
 const SLOP_PX = 10;
@@ -28,6 +29,7 @@ export function createUiTouchFeature({
       let ring = null;
       let swallowUntil = -Infinity;
       let awaitingRelease = null;  // pointer id whose long-press fired; its release's click is swallowed
+      let release = null;          // sends the right-button pointerup when that finger lifts
 
       const removeRing = () => { ring?.remove(); ring = null; };
       const cancel = () => {
@@ -49,7 +51,7 @@ export function createUiTouchFeature({
           bubbles: true, cancelable: true, composed: true, button: 2, buttons: 2,
           clientX: x, clientY: y, screenX: x, screenY: y, shiftKey: shift, ctrlKey: ctrl, altKey: alt
         }));
-        synth.up(x, y, 2);
+        release = () => synth.up(x, y, 2);
         input.modifiers?.consume();
       };
 
@@ -58,6 +60,7 @@ export function createUiTouchFeature({
         // A new touch is a new interaction: nothing left to swallow from the last long-press.
         swallowUntil = -Infinity;
         awaitingRelease = null;
+        if (release) { const up = release; release = null; up(); }
         if (press) { cancel(); return; }  // a second finger: not a long-press
         if (!(e.target instanceof Element) || e.target.closest(EXCLUDED)) return;
         press = { id: e.pointerId, target: e.target, x: e.clientX, y: e.clientY };
@@ -80,6 +83,9 @@ export function createUiTouchFeature({
         if (!real(e)) return;
         if (e.pointerId === awaitingRelease) {
           awaitingRelease = null;
+          const up = release;
+          release = null;
+          up?.();
           if (e.type === "pointerup") swallowUntil = now() + CLICK_SWALLOW_MS;
           return;
         }
@@ -103,7 +109,8 @@ export function createUiTouchFeature({
       for (const [type, fn, options] of listeners) window.addEventListener(type, fn, options);
       cleanup = [
         () => { for (const [type, fn, options] of listeners) window.removeEventListener(type, fn, options); },
-        cancel
+        cancel,
+        () => { if (release) { const up = release; release = null; up(); } }
       ];
     },
 
