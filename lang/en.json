@@ -51,7 +51,9 @@
     "Notify": {
       "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details.",
       "Welcome": "Touch GM is on for this device. To turn it off, open Settings → Configure Settings → Touch GM. Tip: in Safari, Share → Add to Home Screen gives you Foundry full screen.",
-      "NewFoundryVersion": "Touch GM hasn't been checked against Foundry {current} yet (last checked: {verified}). If something misbehaves, set Touch GM to Off (safe mode) in its settings."
+      "NewFoundryVersion": "Touch GM hasn't been checked against Foundry {current} yet (last checked: {verified}). If something misbehaves, set Touch GM to Off (safe mode) in its settings.",
+      "PresetApplied": "Touch GM applied an iPad performance preset (medium quality, 30 fps) so big scenes are less likely to make Safari reload. Reload Foundry to finish. To undo it: Settings → Touch GM → Open status → Revert preset.",
+      "HeavyScene": "Touch GM: this scene may be too heavy for the iPad ({reasons}). If Safari reloads the page, try a smaller map image or fewer videos."
     },
     "Status": {
       "Title": "Touch GM status",
@@ -66,6 +68,14 @@
       "PresetOff": "Not applied on this device.",
       "Apply": "Apply preset",
       "Revert": "Revert preset"
+    },
+    "Perf": {
+      "Reason": {
+        "size": "the map image is wider or taller than 8192 px",
+        "pixels": "the map image is very large",
+        "video": "it uses video",
+        "tiles": "it has a lot of tiles"
+      }
     }
   }
 }

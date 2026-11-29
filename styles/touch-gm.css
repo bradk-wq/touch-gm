@@ -21,3 +21,10 @@ body.touch-gm.tgm-f-browser :is(#board, #controls, #hud, #navigation, #players, 
 .touch-gm-status .tgm-log { max-height: 14rem; overflow-y: auto; font-family: monospace; font-size: 0.85em; }
 .touch-gm-status footer { display: flex; gap: 0.5rem; }
 .touch-gm-status button { min-height: 44px; }
+
+/* ---- Feature: perf (iPad performance preset) ---- */
+/* Background blur is costly on the iPad GPU. */
+body.touch-gm.tgm-f-perf * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

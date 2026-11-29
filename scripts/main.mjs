@@ -8,6 +8,7 @@ import { createBootstrap } from "./core/bootstrap.mjs";
 import { captureWindowErrors } from "./core/log.mjs";
 import { createStatusAppClass } from "./ui/status-app.mjs";
 import { createBrowserFeature } from "./features/browser.mjs";
+import { createPerfFeature, applyPreset, revertPreset } from "./features/perf.mjs";
 
 let boot = null;
 
@@ -18,16 +19,22 @@ Hooks.once("init", () => {
     maxTouchPoints: globalThis.navigator?.maxTouchPoints ?? 0,
     anyCoarse: globalThis.matchMedia?.("(any-pointer: coarse)")?.matches ?? false
   };
-  const features = [createBrowserFeature()];
+  const features = [createBrowserFeature(), createPerfFeature()];
   boot = createBootstrap({ adapter, features, env });
   captureWindowErrors(boot.ctx.log);
+  const ctx = boot.ctx;
+  const preset = {
+    applied: () => ctx.settings.get("presetApplied", false),
+    apply: async () => { await applyPreset(ctx); adapter.reload(); },
+    revert: async () => { await revertPreset(ctx); adapter.reload(); }
+  };
   // Registered even when inactive, so safe mode can always be found and undone.
   game.settings.registerMenu(MODULE_ID, "status", {
     name: "TOUCHGM.Settings.status.Name",
     label: "TOUCHGM.Settings.status.Label",
     hint: "TOUCHGM.Settings.status.Hint",
     icon: "fa-solid fa-tablet-screen-button",
-    type: createStatusAppClass(boot.ctx),
+    type: createStatusAppClass(ctx, { preset }),
     restricted: false
   });
 });

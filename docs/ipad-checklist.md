@@ -22,3 +22,10 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Settings → Touch GM → **Open status** shows every feature as "enabled".
 - [ ] Every Foundry check says "ok" (note any "missing" — they show what changed in Foundry).
 - [ ] **Copy report** puts text on the clipboard (paste it into Notes to check).
+
+## Performance
+- [ ] First launch on the iPad shows the "performance preset" notice; after a reload, Configure Settings → Core shows the lower performance mode and 30 fps.
+- [ ] Open status → **Revert preset** restores the previous values (and reloads); **Apply preset** puts them back.
+- [ ] Open your biggest scene: if it's very large or uses video, a "may be too heavy" warning appears once.
+- [ ] Play a normal session's worth of scenes: note any time Safari reloads the page by itself, and which scene was open.
+- [ ] If the map ever shows a black overlay, note it (we may need the "Low" performance mode).
