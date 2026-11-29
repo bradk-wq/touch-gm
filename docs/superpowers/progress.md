@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 3 (Combat & rolling): research + write the plan.
+Stage 3: execute `plans/2026-11-29-touch-gm-stage-3.md` on `feat/stage-3` (ledger `.superpowers/sdd/2026-11-29-touch-gm-stage-3/progress.md`).
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -49,3 +49,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 2 researched (v14 AppV2/ContextMenu/DragDrop docs, dnd5e 6.1.2 less) and planned.
 - 2026-11-29: Stage 2 Tasks 1–5 done (windows, long-press menus, drag-drop helper, sizing); 264 tests.
 - 2026-11-29: Stage 2 reviewed (3 Important fixed test-first, 11 minors deferred) and merged to `main`; 269 tests.
+- 2026-11-29: Stage 3 researched (dnd5e areKeysPressed reads downKeys; target-pill needs pointerup button 2; TAH drags by touch already) and planned.
