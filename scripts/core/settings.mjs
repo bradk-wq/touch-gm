@@ -36,3 +36,17 @@ function definitions() {
 export function registerSettings(api) {
   for (const [key, data] of definitions()) api.register(MODULE_ID, key, { ...data, scope: "client" });
 }
+
+/**
+ * Short-key access to this module's settings through the adapter.
+ * `get` returns `fallback` when the value is unset or can't be read.
+ */
+export function createModuleSettings(adapter) {
+  return {
+    get(key, fallback) {
+      try { return adapter.getSetting(`${MODULE_ID}.${key}`) ?? fallback; }
+      catch { return fallback; }
+    },
+    set: (key, value) => adapter.setSetting(`${MODULE_ID}.${key}`, value)
+  };
+}

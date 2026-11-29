@@ -33,6 +33,11 @@
       },
       "featureToggle": {
         "Hint": "Turn this part of Touch GM on or off on this device."
+      },
+      "status": {
+        "Name": "Touch GM status",
+        "Label": "Open status",
+        "Hint": "See which parts of Touch GM are running on this device, check for problems, and copy a report."
       }
     },
     "Feature": {
@@ -44,7 +49,23 @@
       "token-hud": "Touch-sized token HUD"
     },
     "Notify": {
-      "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details."
+      "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details.",
+      "Welcome": "Touch GM is on for this device. To turn it off, open Settings → Configure Settings → Touch GM. Tip: in Safari, Share → Add to Home Screen gives you Foundry full screen.",
+      "NewFoundryVersion": "Touch GM hasn't been checked against Foundry {current} yet (last checked: {verified}). If something misbehaves, set Touch GM to Off (safe mode) in its settings."
+    },
+    "Status": {
+      "Title": "Touch GM status",
+      "Features": "Features on this device",
+      "Checks": "Foundry checks",
+      "Log": "Log",
+      "Copy": "Copy report",
+      "Clear": "Clear log",
+      "Copied": "Touch GM: report copied to the clipboard.",
+      "Preset": "iPad performance preset",
+      "PresetOn": "Applied on this device.",
+      "PresetOff": "Not applied on this device.",
+      "Apply": "Apply preset",
+      "Revert": "Revert preset"
     }
   }
 }

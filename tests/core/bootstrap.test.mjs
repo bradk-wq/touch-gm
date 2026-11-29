@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import { createBootstrap } from "../../scripts/core/bootstrap.mjs";
+import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
+
+const touchEnv = { maxTouchPoints: 5, anyCoarse: true };
+const feature = () => ({ id: "browser", label: "B", requires: () => true, enable: vi.fn(), disable: vi.fn() });
+beforeEach(() => { document.body.className = ""; });
+
+test("inactive device: no body class, features never enabled", async () => {
+  const f = feature();
+  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [f], env: { maxTouchPoints: 0, anyCoarse: false } });
+  await boot.start();
+  expect(boot.active).toBe(false);
+  expect(document.body.classList.contains("touch-gm")).toBe(false);
+  expect(f.enable).not.toHaveBeenCalled();
+});
+
+test("safe mode off wins on a touch device", async () => {
+  const adapter = createFakeAdapter(); adapter.settings.set("touch-gm.enabled", "off");
+  const boot = createBootstrap({ adapter, features: [feature()], env: touchEnv });
+  expect(boot.active).toBe(false);
+});
+
+test("touch device: body class and features enabled on start", async () => {
+  const f = feature();
+  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [f], env: touchEnv });
+  expect(document.body.classList.contains("touch-gm")).toBe(true);
+  await boot.start();
+  expect(f.enable).toHaveBeenCalledWith(boot.ctx);
+});
+
+test("a feature switched off in settings stays off", async () => {
+  const adapter = createFakeAdapter(); adapter.settings.set("touch-gm.feature-browser", false);
+  const f = feature();
+  const boot = createBootstrap({ adapter, features: [f], env: touchEnv });
+  await boot.start();
+  expect(f.enable).not.toHaveBeenCalled();
+});
+
+test("version reminder once per newer Foundry version", async () => {
+  const adapter = createFakeAdapter({ versionInfo: () => ({ current: "14.371", verified: "14.370" }) });
+  adapter.settings.set("touch-gm.welcomed", true);
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  expect(adapter.calls.filter(c => c[0] === "notify" && c[1] === "warn")).toHaveLength(1);
+  expect(adapter.settings.get("touch-gm.lastVersionAck")).toBe("14.371");
+});
+
+test("welcome notice only the first time", async () => {
+  const adapter = createFakeAdapter();
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  expect(adapter.calls.filter(c => c[0] === "notify" && c[1] === "info")).toHaveLength(1);
+});

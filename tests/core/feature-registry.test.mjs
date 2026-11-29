@@ -5,7 +5,8 @@ import { createRegistry } from "../../scripts/core/feature-registry.mjs";
 function setup({ isOn = () => true } = {}) {
   const log = createLog();
   const notify = vi.fn();
-  const t = (key, data) => `${key}:${data?.label ?? ""}`;
+  const names = { "L-x": "Pretty X" };
+  const t = (key, data) => (data ? `${key}:${data.label}` : names[key] ?? key);
   const registry = createRegistry({ log, notify, t, isOn });
   return { log, notify, registry, ctx: { registry } };
 }
@@ -36,7 +37,7 @@ test("enable throwing marks failed, notifies once, removes body class", async ()
   await registry.enableAll(ctx);
   expect(state(registry, "x").state).toBe("failed");
   expect(notify).toHaveBeenCalledTimes(1);
-  expect(notify).toHaveBeenCalledWith("TOUCHGM.Notify.FeatureFailed:L-x");
+  expect(notify).toHaveBeenCalledWith("TOUCHGM.Notify.FeatureFailed:Pretty X");
   expect(document.body.classList.contains("tgm-f-x")).toBe(false);
   expect(f.disable).toHaveBeenCalled();
 });

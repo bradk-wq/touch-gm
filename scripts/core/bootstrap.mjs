@@ -1,0 +1,45 @@
+/**
+ * Builds Touch GM's runtime (ctx) from an adapter, without touching Foundry globals,
+ * so main.mjs stays a few lines of hook wiring and this part can be tested.
+ */
+import { createLog } from "./log.mjs";
+import { createRegistry } from "./feature-registry.mjs";
+import { shouldActivate, needsVersionReminder } from "./activation.mjs";
+import { createModuleSettings, MODULE_ID } from "./settings.mjs";
+
+/**
+ * @param {{adapter: object, features: object[], env: {maxTouchPoints: number, anyCoarse: boolean}}} deps
+ */
+export function createBootstrap({ adapter, features, env }) {
+  const settings = createModuleSettings(adapter);
+  const t = (key, data) => adapter.localize(key, data);
+  const notify = { info: msg => adapter.notify("info", msg), warn: msg => adapter.notify("warn", msg) };
+  const log = createLog();
+  const registry = createRegistry({
+    log, notify: notify.warn, t,
+    isOn: id => settings.get(`feature-${id}`, true) !== false
+  });
+  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, input: { modifiers: null, armed: null } };
+
+  const active = shouldActivate({ mode: settings.get("enabled", "auto"), ...env });
+  if (active) globalThis.document?.body?.classList.add("touch-gm");
+  for (const feature of features) registry.register(feature);
+  log.add("info", "bootstrap", active ? "active on this device" : "not active on this device");
+
+  return {
+    active, ctx,
+    async start() {
+      if (!active) return;
+      await registry.enableAll(ctx);
+      const { current, verified } = adapter.versionInfo();
+      if (needsVersionReminder({ current, verified, lastAck: settings.get("lastVersionAck", "") })) {
+        notify.warn(t("TOUCHGM.Notify.NewFoundryVersion", { current, verified }));
+        await settings.set("lastVersionAck", current);
+      }
+      if (!settings.get("welcomed", false)) {
+        notify.info(t("TOUCHGM.Notify.Welcome"));
+        await settings.set("welcomed", true);
+      }
+    }
+  };
+}

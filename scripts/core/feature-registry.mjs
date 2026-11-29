@@ -29,7 +29,7 @@ export function createRegistry({ log, notify, t, isOn }) {
     body()?.classList.remove(bodyClass(id));
     entry.state = "failed";
     entry.reason = message;
-    notify(t("TOUCHGM.Notify.FeatureFailed", { label: entry.feature.label }));
+    notify(t("TOUCHGM.Notify.FeatureFailed", { label: t(entry.feature.label) }));
   }
 
   return {

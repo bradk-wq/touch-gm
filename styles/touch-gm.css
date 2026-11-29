@@ -1,1 +1,23 @@
 /* Touch GM styles. Every selector is scoped under body.touch-gm so desktop clients see no change. */
+
+/* ---- Feature: browser (iPad browser setup) ---- */
+body.touch-gm.tgm-f-browser {
+  height: 100dvh;
+}
+body.touch-gm.tgm-f-browser #board {
+  touch-action: none;
+}
+body.touch-gm.tgm-f-browser :is(#board, #controls, #hud, #navigation, #players, #hotbar, .window-header) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---- Status panel ---- */
+.touch-gm-status .tgm-status section { margin-bottom: 0.75rem; }
+.touch-gm-status .tgm-status table { width: 100%; }
+.touch-gm-status .tgm-state-failed, .touch-gm-status .missing, .touch-gm-status .tgm-log-error { color: #c0392b; }
+.touch-gm-status .tgm-state-unavailable, .touch-gm-status .tgm-log-warn { color: #b9770e; }
+.touch-gm-status .tgm-log { max-height: 14rem; overflow-y: auto; font-family: monospace; font-size: 0.85em; }
+.touch-gm-status footer { display: flex; gap: 0.5rem; }
+.touch-gm-status button { min-height: 44px; }

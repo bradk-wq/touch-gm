@@ -37,3 +37,18 @@ test("every visible setting's text is in en.json", () => {
     for (const label of Object.values(d.choices ?? {})) expect(typeof lookup(label)).toBe("string");
   }
 });
+
+test("createModuleSettings maps short keys to touch-gm.<key>", async () => {
+  const { createModuleSettings } = await import("../../scripts/core/settings.mjs");
+  const store = new Map([["touch-gm.longPressMs", 600]]);
+  const s = createModuleSettings({ getSetting: k => store.get(k), setSetting: async (k, v) => { store.set(k, v); } });
+  expect(s.get("longPressMs")).toBe(600);
+  await s.set("welcomed", true);
+  expect(store.get("touch-gm.welcomed")).toBe(true);
+});
+
+test("createModuleSettings.get returns the fallback when reading throws", async () => {
+  const { createModuleSettings } = await import("../../scripts/core/settings.mjs");
+  const s = createModuleSettings({ getSetting: () => { throw new Error("not registered"); } });
+  expect(s.get("enabled", "auto")).toBe("auto");
+});
