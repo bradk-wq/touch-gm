@@ -158,6 +158,35 @@ test("handlePoints covers shape-control handles and frame handles of controlled 
   expect(a.handlePoints()).toEqual([{ x: 5, y: 5 }, { x: 205, y: 105 }]);
 });
 
+test("placeableAt hit-tests a light's icon, not its radius square", () => {
+  const icon = { visible: true, getBounds: () => ({ x: 100, y: 100, width: 40, height: 40 }) };
+  env.g.canvas.activeLayer.placeables = [{ visible: true, bounds: { contains: () => true }, controlIcon: icon }];
+  expect(a.placeableAt({ x: 240, y: 240 })).toBe(true);   // client (120,120): on the icon
+  expect(a.placeableAt({ x: 600, y: 600 })).toBe(false);  // client (300,300): inside the radius only
+});
+
+test("placeableAt treats a wall as its line, not its bounding box", () => {
+  env.g.canvas.activeLayer.placeables = [{ visible: true, bounds: { contains: () => true }, document: { c: [0, 0, 1000, 1000] } }];
+  expect(a.placeableAt({ x: 500, y: 502 })).toBe(true);
+  expect(a.placeableAt({ x: 500, y: 0 })).toBe(false);
+});
+
+test("hidden placeables and destroyed handles give no snap points", () => {
+  const h = (x, y) => ({ visible: true, getBounds: () => ({ x, y, width: 10, height: 10 }) });
+  env.g.canvas.activeLayer.controlled = [
+    { visible: false, controls: { handles: { children: [h(0, 0)] } } },
+    { visible: true, controls: { handles: { children: [{ destroyed: true, getBounds() { throw new Error("transform is null"); } }] } },
+      frame: { handle: { ...h(50, 50), worldVisible: false } } }
+  ];
+  expect(a.handlePoints()).toEqual([]);
+});
+
+test("a snap target whose bounds throw is skipped, not fatal", () => {
+  env.g.canvas.activeLayer.placeables = [{ visible: true, controlIcon: { visible: true, getBounds() { throw new Error("boom"); } } }];
+  expect(() => a.controlIconPoints()).not.toThrow();
+  expect(a.controlIconPoints()).toEqual([]);
+});
+
 test("snap point helpers return [] without a canvas", () => {
   env.g.canvas = null;
   expect(a.controlIconPoints()).toEqual([]);

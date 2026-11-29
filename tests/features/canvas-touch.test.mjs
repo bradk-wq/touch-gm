@@ -164,6 +164,33 @@ test("drag starting near a resize handle starts on the handle", async () => {
   expect(fake.calls.some(c => c[0] === "pan")).toBe(false);
 });
 
+test("drag starting slightly off a light icon moves the light", async () => {
+  await setup({ activeLayerName: () => "lighting", controlIconPoints: () => [{ x: 115, y: 100 }] });
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 115, 100, 0]);
+  touch("pointerdown", 2, 300, 300); touch("pointermove", 2, 320, 300);
+  expect(fake.calls.some(c => c[0] === "pan")).toBe(false);
+});
+
+test("drag from the centre of a small controlled tile moves it", async () => {
+  await setup({ activeLayerName: () => "tiles", placeableAt: () => true, handlePoints: () => [{ x: 118, y: 100 }] });
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 100, 100, 0]);
+});
+
+test("drag on a placeable right next to a handle grabs the handle", async () => {
+  await setup({ activeLayerName: () => "tiles", placeableAt: () => true, handlePoints: () => [{ x: 108, y: 100 }] });
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 108, 100, 0]);
+});
+
+test("a finger exactly on a handle locks the drag", async () => {
+  await setup({ activeLayerName: () => "lighting", handlePoints: () => [{ x: 100, y: 100 }] });
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);
+  touch("pointerdown", 2, 300, 300); touch("pointermove", 2, 320, 300);
+  expect(fake.calls.some(c => c[0] === "pan")).toBe(false);
+});
+
 test("drag starting on a placeable body away from handles isn't snapped", async () => {
   await setup({ placeableAt: () => true, handlePoints: () => [{ x: 300, y: 300 }] });
   touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);

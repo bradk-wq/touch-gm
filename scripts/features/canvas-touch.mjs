@@ -14,7 +14,7 @@
  */
 import { createGestureRecognizer } from "../input/gestures.mjs";
 import { createSynth, isSynthetic } from "../input/synth.mjs";
-import { decideDragMode, snapToTargets } from "../input/router.mjs";
+import { decideDragMode, snapToTargets, nearestTarget } from "../input/router.mjs";
 import { viewForGesture } from "../input/view-math.mjs";
 import { combineModifiers } from "../input/modifiers.mjs";
 
@@ -22,6 +22,8 @@ const REQUIRED = ["canvas.pan", "canvas.canvasCoordinatesFromClient", "MouseInte
 const HOVER = new Set(["pointerover", "pointerout", "pointerenter", "pointerleave"]);
 const DOUBLE_CLICK_MS = 400;
 const PALM_MS = 300;
+const SNAP_PX = 24;        // small targets (doors, icons, handles) from empty space
+const TIGHT_SNAP_PX = 10;  // handles/icons when the finger is already on a placeable's body
 
 export function createCanvasTouchFeature({
   now = () => performance.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = id => clearTimeout(id),
@@ -107,12 +109,13 @@ export function createCanvasTouchFeature({
             consume();
             break;
           case "drag-start": {
-            // Small shape/resize handles: start the drag exactly on a nearby handle.
-            const start = snapToTargets({ x: g.x0, y: g.y0 }, adapter.handlePoints());
-            const onHandle = start.x !== g.x0 || start.y !== g.y0;
-            g = { ...g, x0: start.x, y0: start.y };
+            // Grab small handles/icons near the finger. On a placeable's body only snap to one
+            // that's very close, so "drag to move" a small tile doesn't become a resize.
+            const onBody = adapter.placeableAt(adapter.clientToCanvas({ x: g.x0, y: g.y0 }));
+            const grab = nearestTarget({ x: g.x0, y: g.y0 }, [...adapter.handlePoints(), ...adapter.controlIconPoints()], onBody ? TIGHT_SNAP_PX : SNAP_PX);
+            if (grab) g = { ...g, x0: grab.x, y0: grab.y };
             const startWorld = adapter.clientToCanvas({ x: g.x0, y: g.y0 });
-            const onPlaceable = onHandle || adapter.placeableAt(startWorld);
+            const onPlaceable = !!grab || onBody;
             drag = decideDragMode({ layer: adapter.activeLayerName(), tool: adapter.activeToolName(), fingerDrag: settings.get("fingerDrag", "pan"), onPlaceable });
             if (drag === "left") {
               synth.down(g.x0, g.y0);

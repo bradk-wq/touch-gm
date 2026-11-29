@@ -19,11 +19,23 @@ export function createFoundryAdapter(g = globalThis) {
     return key ? km.MODIFIER_CODES?.[key]?.[0] : undefined;
   };
   const MODS = { shift: "SHIFT", ctrl: "CONTROL", alt: "ALT" };
-  // Centre of a PIXI display object's global bounds, offset by where #board sits on the page.
-  const boundsCenter = obj => {
-    const b = obj.getBounds();
-    const r = g.document?.getElementById("board")?.getBoundingClientRect?.() ?? { left: 0, top: 0 };
-    return { x: r.left + b.x + b.width / 2, y: r.top + b.y + b.height / 2 };
+  // A display object that is drawn right now (not hidden, not destroyed mid-redraw).
+  const shown = obj => !!obj && !obj.destroyed && (obj.worldVisible ?? obj.visible) !== false;
+  // Client-space rectangle of a PIXI object's global bounds (+ #board's page offset), or null.
+  const clientRect = obj => {
+    try {
+      const b = obj.getBounds();
+      const r = g.document?.getElementById("board")?.getBoundingClientRect?.() ?? { left: 0, top: 0 };
+      return { x: r.left + b.x, y: r.top + b.y, w: b.width, h: b.height };
+    } catch { return null; }
+  };
+  const centerOf = rect => ({ x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 });
+  const WALL_HIT_PX = 10; // screen px either side of a wall's line
+  const segmentDistance = ([x1, y1, x2, y2], { x, y }) => {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len2 = dx * dx + dy * dy;
+    const t = len2 ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len2)) : 0;
+    return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
   };
   const ours = new Set(); // modifier key codes this module added to downKeys
 
@@ -63,9 +75,25 @@ export function createFoundryAdapter(g = globalThis) {
     activateTool: (control, tool) => g.ui?.controls?.activate({ control, tool }),
     toolNames: control => Object.keys(g.ui?.controls?.controls?.[control]?.tools ?? {}),
 
-    placeableAt({ x, y }) {
+    // Hit-test like Foundry does: lights/sounds/notes by their control icon (their bounds
+    // are the whole radius), walls by their line (their bounds are the diagonal's box).
+    placeableAt(point) {
       const placeables = cv()?.activeLayer?.placeables ?? [];
-      return placeables.some(p => p.visible && p.bounds?.contains(x, y));
+      const scale = adapter.getView().scale || 1;
+      return placeables.some(p => {
+        try {
+          if (!p.visible) return false;
+          if (p.controlIcon) {
+            const rect = shown(p.controlIcon) ? clientRect(p.controlIcon) : null;
+            if (!rect) return false;
+            const c = adapter.canvasToClient(point);
+            return c.x >= rect.x && c.x <= rect.x + rect.w && c.y >= rect.y && c.y <= rect.y + rect.h;
+          }
+          const c = p.document?.c;
+          if (Array.isArray(c) && c.length === 4) return segmentDistance(c, point) <= WALL_HIT_PX / scale;
+          return !!p.bounds?.contains(point.x, point.y);
+        } catch { return false; }
+      });
     },
     // VERIFY: DoorControl x/y are its top-left corner in canvas coordinates.
     doorControlPoints() {
@@ -73,20 +101,21 @@ export function createFoundryAdapter(g = globalThis) {
       return doors.map(d => adapter.canvasToClient({ x: d.x + (d.width ?? 0) / 2, y: d.y + (d.height ?? 0) / 2 }));
     },
 
-    // Only ever removes codes it added itself, so a Shift held on a hardware keyboard survives.
     /** Light/sound/note control icons in the active layer, as client points. */
     controlIconPoints() {
       const placeables = cv()?.activeLayer?.placeables ?? [];
-      return placeables.filter(p => p.visible && p.controlIcon && p.controlIcon.visible !== false).map(p => boundsCenter(p.controlIcon));
+      return placeables.filter(p => p.visible !== false && shown(p.controlIcon))
+        .map(p => clientRect(p.controlIcon)).filter(Boolean).map(centerOf);
     },
     // VERIFY: v14 ShapeControls#handles children and Tile/Drawing frame.handle.
     /** Resize/shape handles of the controlled placeables, as client points. */
     handlePoints() {
-      const controlled = cv()?.activeLayer?.controlled ?? [];
-      const handles = controlled.flatMap(p => [...(p.controls?.handles?.children ?? []), p.frame?.handle].filter(Boolean));
-      return handles.filter(h => h.visible !== false).map(boundsCenter);
+      const controlled = (cv()?.activeLayer?.controlled ?? []).filter(p => p.visible !== false && !p.destroyed);
+      const handles = controlled.flatMap(p => [...(p.controls?.handles?.children ?? []), p.frame?.handle]);
+      return handles.filter(shown).map(clientRect).filter(Boolean).map(centerOf);
     },
 
+    // Only ever removes codes it added itself, so a Shift held on a hardware keyboard survives.
     setModifierKeys(active = {}) {
       const keys = g.game?.keyboard?.downKeys;
       if (!keys) return;

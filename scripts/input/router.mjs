@@ -13,12 +13,17 @@ export function decideDragMode({ layer, tool, fingerDrag, onPlaceable }) {
   return fingerDrag === "select" ? "left" : "pan";
 }
 
-/** Nearest target within `radius` px of `point`, else `point` (for small icons like doors). */
-export function snapToTargets(point, targets, radius = 24) {
+/** The nearest target within `radius` px of `point`, or null. */
+export function nearestTarget(point, targets, radius = 24) {
   let best = null, bestDist = Infinity;
   for (const t of targets) {
     const d = Math.hypot(t.x - point.x, t.y - point.y);
     if (d <= radius && d < bestDist) { best = t; bestDist = d; }
   }
-  return best ? { x: best.x, y: best.y } : point;
+  return best ? { x: best.x, y: best.y } : null;
+}
+
+/** Nearest target within `radius` px of `point`, else `point` (for small icons like doors). */
+export function snapToTargets(point, targets, radius = 24) {
+  return nearestTarget(point, targets, radius) ?? point;
 }

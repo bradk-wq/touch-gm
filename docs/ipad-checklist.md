@@ -129,7 +129,7 @@ tap **Copy report**, and paste it into the issue.
 
 ## Scene prep
 - [ ] Walls: one finger draws a wall; with **Ctrl** locked on the bar, each new wall chains from the last point; **Esc** stops; tap a door icon to open/close it.
-- [ ] Lights: tap the lighting tool, tap-hold-drag to place a light; drag its icon to move it (grabs even slightly off the icon); select it and drag its radius handle.
+- [ ] Lights: tap the lighting tool, drag to place a light; tap its icon to select it (works slightly off the icon too); drag from just beside the icon: the light moves (no new light is created); drag its radius handle to resize.
 - [ ] Sounds: place and move a sound the same way.
 - [ ] Tiles: place one via the file picker; drag to move; drag a corner handle to resize (starts on the handle even a little off).
 - [ ] Drawings and regions: draw a rectangle; draw a polygon by tapping points and double-tapping to finish.
@@ -137,3 +137,5 @@ tap **Copy report**, and paste it into the issue.
 - [ ] File picker: folders and files are easy to tap; the search box doesn't zoom; uploading from Photos/Files works.
 - [ ] Scene navigation bar at the top: scenes are easy to tap; long-press a scene shows its menu.
 - [ ] The Placeables Palette (v14) entries are easy to tap.
+- [ ] Zoom out so a tile is small, select it, drag from its middle: it moves (doesn't resize).
+- [ ] Change a tile's image in its config, then immediately drag the tile: finger gestures keep working (Status panel shows canvas-touch enabled).
