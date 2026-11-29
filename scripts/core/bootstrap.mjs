@@ -5,7 +5,7 @@
 import { createLog } from "./log.mjs";
 import { createRegistry } from "./feature-registry.mjs";
 import { shouldActivate, needsVersionReminder } from "./activation.mjs";
-import { createModuleSettings, MODULE_ID } from "./settings.mjs";
+import { createModuleSettings, MODULE_ID, featureDefault } from "./settings.mjs";
 import { createModifiers } from "../input/modifiers.mjs";
 import { createInputState } from "../input/input-state.mjs";
 
@@ -20,7 +20,7 @@ export function createBootstrap({ adapter, features, env, hub = null, onInactive
   const log = createLog();
   const registry = createRegistry({
     log, notify: notify.warn, t,
-    isOn: id => settings.get(`feature-${id}`, true) !== false
+    isOn: id => settings.get(`feature-${id}`, featureDefault(id)) === true
   });
   const modifiers = createModifiers({ onChange: active => adapter.setModifierKeys(active) });
   const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, input: createInputState({ modifiers }) };

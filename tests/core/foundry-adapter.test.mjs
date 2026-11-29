@@ -163,6 +163,36 @@ test("confirm resolves to a boolean", async () => {
   await expect(a.confirm({ title: "t", content: "c" })).resolves.toBe(true);
 });
 
+test("appElement unwraps jQuery for V1 apps", () => {
+  const el = document.createElement("div");
+  expect(a.appElement({ element: el })).toBe(el);
+  expect(a.appElement({ element: [el], jquery: "3" })).toBe(el);
+  expect(a.appElement({})).toBe(null);
+});
+
+test("appPosition falls back to element size for auto", () => {
+  const el = document.createElement("div");
+  Object.defineProperty(el, "offsetWidth", { value: 320 }); Object.defineProperty(el, "offsetHeight", { value: 200 });
+  expect(a.appPosition({ element: el, position: { left: 5, top: 6, width: "auto", height: "auto" } })).toEqual({ left: 5, top: 6, width: 320, height: 200 });
+});
+
+test("openApps lists V2 instances and V1 windows", () => {
+  const v2 = { id: "v2" }, v1 = { id: "v1" };
+  env.g.foundry.applications.instances = new Map([["a", v2]]);
+  env.g.ui.windows = { 7: v1 };
+  expect(a.openApps()).toEqual([v2, v1]);
+});
+
+test("isMinimized reads V2 and V1 flags", () => {
+  expect(a.isMinimized({ minimized: true })).toBe(true);
+  expect(a.isMinimized({ _minimized: true })).toBe(true);
+  expect(a.isMinimized({})).toBe(false);
+});
+
+test("viewport is the window size", () => {
+  expect(a.viewport()).toEqual({ w: 1000, h: 800 });
+});
+
 test("probe marks missing symbols", () => {
   expect(a.probe().every(p => p.ok)).toBe(true);
   delete env.g.canvas.ping;

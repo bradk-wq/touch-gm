@@ -123,6 +123,25 @@ export function createFoundryAdapter(g = globalThis) {
       return { id: scene.id, width: dims.sceneWidth ?? scene.width, height: dims.sceneHeight ?? scene.height, backgroundSrc, tileSrcs, videoCount };
     },
 
+    // ---- Windows (ApplicationV2 and V1) ----
+    // VERIFY: foundry.applications.instances (V2 registry) and ui.windows (V1) in v14.
+    openApps: () => [...(g.foundry?.applications?.instances?.values?.() ?? []), ...Object.values(g.ui?.windows ?? {})],
+    appElement(app) {
+      const el = app?.element;
+      if (!el) return null;
+      return el instanceof (g.HTMLElement ?? globalThis.HTMLElement) ? el : (el[0] ?? null);
+    },
+    appPosition(app) {
+      const p = app?.position ?? {};
+      const el = adapter.appElement(app);
+      const num = (value, fallback) => (typeof value === "number" ? value : fallback ?? 0);
+      return { left: num(p.left), top: num(p.top), width: num(p.width, el?.offsetWidth), height: num(p.height, el?.offsetHeight) };
+    },
+    setAppPosition: (app, position) => app.setPosition(position),
+    isMinimized: app => !!(app?.minimized ?? app?._minimized),
+    restoreApp: app => app.maximize(),
+    viewport: () => ({ w: g.innerWidth, h: g.innerHeight }),
+
     hasSetting: full => !!g.game?.settings?.settings?.has(full),
     getSetting: full => g.game.settings.get(...split(full)),
     setSetting: (full, value) => g.game.settings.set(...split(full), value),

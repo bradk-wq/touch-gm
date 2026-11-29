@@ -11,9 +11,15 @@ test("every setting is client scope in our namespace", () => {
   for (const [ns, , d] of calls) { expect(ns).toBe(MODULE_ID); expect(d.scope).toBe("client"); }
 });
 
-test("a toggle per feature, defaulting on, needing reload", () => {
+test("a toggle per feature, needing reload", () => {
   const byKey = Object.fromEntries(collect().map(([, k, d]) => [k, d]));
-  for (const id of FEATURE_IDS) expect(byKey[`feature-${id}`]).toMatchObject({ type: Boolean, default: true, requiresReload: true, config: true });
+  for (const id of FEATURE_IDS) expect(byKey[`feature-${id}`]).toMatchObject({ type: Boolean, requiresReload: true, config: true });
+});
+
+test("drag-drop toggle defaults off, the rest on", () => {
+  const byKey = Object.fromEntries(collect().map(([, k, d]) => [k, d]));
+  expect(FEATURE_IDS).toEqual(expect.arrayContaining(["windows", "ui-touch", "drag-drop", "ui-sizing", "dnd5e-sheets"]));
+  for (const id of FEATURE_IDS) expect(byKey[`feature-${id}`].default).toBe(id !== "drag-drop");
 });
 
 test("no setting key contains a dot", () => {

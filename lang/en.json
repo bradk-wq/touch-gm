@@ -46,7 +46,12 @@
       "canvas-touch": "Finger gestures on the map",
       "pencil": "Apple Pencil as a mouse",
       "modifier-bar": "On-screen Shift/Ctrl/Alt bar",
-      "token-hud": "Touch-sized token HUD"
+      "token-hud": "Touch-sized token HUD",
+      "windows": "Windows fit the iPad screen",
+      "ui-touch": "Long-press for right-click menus",
+      "drag-drop": "Touch drag-and-drop helper (turn on if dragging from the sidebar doesn't work)",
+      "ui-sizing": "Touch-sized Foundry controls",
+      "dnd5e-sheets": "Touch-sized D&D 5e sheets"
     },
     "Notify": {
       "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details.",

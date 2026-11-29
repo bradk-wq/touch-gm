@@ -29,6 +29,13 @@ test("touch device: body class and features enabled on start", async () => {
   expect(f.enable).toHaveBeenCalledWith(boot.ctx);
 });
 
+test("a feature that defaults off stays off until switched on", async () => {
+  const f = { ...feature(), id: "drag-drop" };
+  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [f], env: touchEnv });
+  await boot.start();
+  expect(f.enable).not.toHaveBeenCalled();
+});
+
 test("a feature switched off in settings stays off", async () => {
   const adapter = createFakeAdapter(); adapter.settings.set("touch-gm.feature-browser", false);
   const f = feature();

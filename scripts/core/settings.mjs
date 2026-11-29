@@ -1,6 +1,12 @@
 /** Client-scope settings only: Touch GM never stores anything in the world. */
 export const MODULE_ID = "touch-gm";
-export const FEATURE_IDS = ["browser", "perf", "canvas-touch", "pencil", "modifier-bar", "token-hud"];
+export const FEATURE_IDS = [
+  "browser", "perf", "canvas-touch", "pencil", "modifier-bar", "token-hud",
+  "windows", "ui-touch", "drag-drop", "ui-sizing", "dnd5e-sheets"
+];
+/** Features that start switched off (the rest default on). */
+export const FEATURE_DEFAULTS = { "drag-drop": false };
+export const featureDefault = id => FEATURE_DEFAULTS[id] ?? true;
 
 const S = key => `TOUCHGM.Settings.${key}`;
 
@@ -22,7 +28,7 @@ function definitions() {
     visible("barSide", { type: String, default: "right", choices: { left: S("barSide.Left"), right: S("barSide.Right") } }),
     ...FEATURE_IDS.map(id => [`feature-${id}`, {
       name: `TOUCHGM.Feature.${id}`, hint: S("featureToggle.Hint"), config: true,
-      type: Boolean, default: true, requiresReload: true
+      type: Boolean, default: featureDefault(id), requiresReload: true
     }]),
     hidden("barPosition", Object, null),
     hidden("presetBackup", Object, null),
