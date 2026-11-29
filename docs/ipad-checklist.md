@@ -6,6 +6,7 @@ tap **Copy report**, and paste it into the issue.
 
 ## Install
 - [ ] Module installs from the manifest URL (see README) and enables in the world.
+- [ ] Foundry shows the installed version matching the GitHub release.
 
 ## Safe mode
 - [ ] Settings → Touch GM → "Touch GM on this device" = **Off (safe mode)** → reload → Foundry behaves exactly as without the module.

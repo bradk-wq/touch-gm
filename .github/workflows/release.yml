@@ -1,0 +1,30 @@
+# Publish a GitHub release (tag like v0.1.0) → this attaches module.json + module.zip,
+# so Foundry can install from:
+#   https://github.com/<owner>/<repo>/releases/latest/download/module.json
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Set version and URLs in module.json
+        run: node tools/prepare-release.mjs "${{ github.event.release.tag_name }}" "${{ github.repository }}"
+      - name: Build module.zip
+        run: zip -r module.zip module.json scripts styles lang LICENSE README.md
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" module.json module.zip --clobber
