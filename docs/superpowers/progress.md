@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 2: write the plan.
+Stage 2: execute `plans/2026-11-29-touch-gm-stage-2.md` on branch `feat/stage-2` (ledger: `.superpowers/sdd/2026-11-29-touch-gm-stage-2/progress.md`; resume at the first task without a `complete` line).
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -46,3 +46,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 
 ## Iteration log
 - 2026-11-29: Stages 0–1 merged to `main` (217 tests). Loop started.
+- 2026-11-29: Stage 2 researched (v14 AppV2/ContextMenu/DragDrop docs, dnd5e 6.1.2 less) and planned.
