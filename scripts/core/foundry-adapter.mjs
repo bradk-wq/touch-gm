@@ -191,6 +191,23 @@ export function createFoundryAdapter(g = globalThis) {
     restoreApp: app => app.maximize(),
     viewport: () => ({ w: g.innerWidth, h: g.innerHeight }),
 
+    // ---- Sidebar and sheets (v14 Sidebar: expanded, tabGroups.primary, changeTab, expand, collapse) ----
+    sidebarState() {
+      const sidebar = g.ui?.sidebar;
+      return { expanded: !!sidebar?.expanded, tab: sidebar?.tabGroups?.primary ?? sidebar?.activeTab ?? null };
+    },
+    showSidebarTab(tab) {
+      const sidebar = g.ui?.sidebar;
+      sidebar?.changeTab?.(tab, "primary");
+      sidebar?.expand?.();
+    },
+    collapseSidebar: () => g.ui?.sidebar?.collapse?.(),
+    controlledActor: () => (cv()?.tokens?.controlled ?? []).find(t => t?.actor)?.actor ?? null,
+    sheetOf: actor => actor?.sheet ?? null,
+    renderApp: app => app.render(true),
+    closeApp: app => app.close(),
+    isRendered: app => !!app?.rendered,
+
     hasSetting: full => !!g.game?.settings?.settings?.has(full),
     getSetting: full => g.game.settings.get(...split(full)),
     setSetting: (full, value) => g.game.settings.set(...split(full), value),

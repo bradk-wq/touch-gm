@@ -248,6 +248,41 @@ test("moduleActive reads game.modules", () => {
   expect(a.moduleActive("missing")).toBe(false);
 });
 
+test("sidebar helpers drive ui.sidebar", () => {
+  const calls = [];
+  env.g.ui.sidebar = { expanded: false, tabGroups: { primary: "chat" },
+    changeTab: (tab, group) => calls.push(["changeTab", tab, group]), expand: () => calls.push(["expand"]), collapse: () => calls.push(["collapse"]) };
+  expect(a.sidebarState()).toEqual({ expanded: false, tab: "chat" });
+  a.showSidebarTab("combat");
+  a.collapseSidebar();
+  expect(calls).toEqual([["changeTab", "combat", "primary"], ["expand"], ["collapse"]]);
+});
+
+test("sidebar helpers are safe without ui.sidebar", () => {
+  delete env.g.ui.sidebar;
+  expect(a.sidebarState()).toEqual({ expanded: false, tab: null });
+  expect(() => { a.showSidebarTab("chat"); a.collapseSidebar(); }).not.toThrow();
+});
+
+test("controlledActor skips tokens without an actor", () => {
+  const actor = { id: "a1" };
+  env.g.canvas.tokens = { controlled: [{ actor: null }, { actor }] };
+  expect(a.controlledActor()).toBe(actor);
+  env.g.canvas.tokens = { controlled: [] };
+  expect(a.controlledActor()).toBe(null);
+});
+
+test("render/close/isRendered wrap the app", async () => {
+  const app = { rendered: false, render: vi.fn(async () => { app.rendered = true; }), close: vi.fn(async () => { app.rendered = false; }) };
+  expect(a.sheetOf({ sheet: app })).toBe(app);
+  await a.renderApp(app);
+  expect(app.render).toHaveBeenCalledWith(true);
+  expect(a.isRendered(app)).toBe(true);
+  await a.closeApp(app);
+  expect(a.isRendered(app)).toBe(false);
+  expect(a.sheetOf(null)).toBe(null);
+});
+
 test("viewport is the window size", () => {
   expect(a.viewport()).toEqual({ w: 1000, h: 800 });
 });

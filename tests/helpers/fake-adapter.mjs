@@ -6,6 +6,7 @@ export function createFakeAdapter(overrides = {}) {
   const hooks = new Map();
   const calls = [];
   const settings = new Map();
+  const sidebar = { expanded: true, tab: "chat" };
   const defaults = {
     versionInfo: () => ({ current: "14.370", verified: "14.370" }),
     systemId: () => "dnd5e",
@@ -53,6 +54,14 @@ export function createFakeAdapter(overrides = {}) {
     isMinimized: app => !!app?.minimized,
     restoreApp: async app => { app.minimized = false; },
     viewport: () => ({ w: 1180, h: 820 }),
+    sidebarState: () => ({ ...sidebar }),
+    showSidebarTab: tab => { sidebar.tab = tab; sidebar.expanded = true; },
+    collapseSidebar: () => { sidebar.expanded = false; },
+    controlledActor: () => null,
+    sheetOf: actor => actor?.sheet ?? null,
+    renderApp: async app => { app.rendered = true; },
+    closeApp: async app => { app.rendered = false; },
+    isRendered: app => !!app?.rendered,
     hasSetting: key => settings.has(key),
     getSetting: key => settings.get(key),
     setSetting: async (key, value) => { settings.set(key, value); },
@@ -60,7 +69,7 @@ export function createFakeAdapter(overrides = {}) {
     reload: () => {},
     probe: () => []
   };
-  const fake = { calls, settings };
+  const fake = { calls, settings, sidebar };
   for (const [name, impl] of Object.entries({ ...defaults, ...overrides })) {
     fake[name] = (...args) => { calls.push([name, ...args]); return impl(...args); };
   }
