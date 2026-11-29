@@ -93,3 +93,9 @@ tap **Copy report**, and paste it into the issue.
 - [ ] A quick swipe on the sidebar or a sheet scrolls normally; no menu appears.
 - [ ] Long-press inside a text box still lets you select text / move the cursor as usual.
 - [ ] In the token HUD, long-press a status effect: it toggles as an overlay (Foundry's right-click action).
+
+## Drag and drop
+- [ ] With the helper **off** (default): press and hold an actor in the sidebar, then drag it onto the map. Does a token appear? Note yes/no.
+- [ ] Drag an item from the Items tab onto a character sheet. Note yes/no.
+- [ ] If either was "no": Settings → Touch GM → "Touch drag-and-drop helper" → on → reload, and try both again.
+- [ ] With the helper on, a quick swipe on the sidebar still scrolls; hold ~⅓ second before dragging.

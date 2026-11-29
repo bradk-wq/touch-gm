@@ -1,0 +1,155 @@
+/**
+ * Optional touch → HTML5 drag-and-drop helper (off by default: iPadOS Safari is reported
+ * to support native drag-and-drop; turn this on if dragging from the sidebar doesn't work).
+ * Hold a draggable element ~350 ms, then move: we dispatch dragstart / dragenter /
+ * dragover / dragleave / drop / dragend with one shared DataTransfer, so Foundry's own
+ * DragDrop handlers (sidebar, sheets, the canvas) do the real work.
+ */
+const HOLD_MS = 350;
+const SLOP_PX = 10;
+const EXCLUDED = "#board, .tgm-bar, input, textarea, select, [contenteditable=''], [contenteditable='true']";
+
+/** A DataTransfer, or a minimal stand-in where the browser class can't be constructed. */
+export function createDataTransfer({ useNative = true } = {}) {
+  if (useNative && typeof DataTransfer === "function") {
+    try { return new DataTransfer(); } catch { /* fall through */ }
+  }
+  const data = new Map();
+  return {
+    dropEffect: "move",
+    effectAllowed: "all",
+    files: [],
+    items: [],
+    get types() { return [...data.keys()]; },
+    setData: (type, value) => { data.set(type, String(value)); },
+    getData: type => data.get(type) ?? "",
+    clearData: type => { if (type) data.delete(type); else data.clear(); },
+    setDragImage: () => {}
+  };
+}
+
+/** A drag event that carries `dataTransfer` (DragEvent where it keeps it, else a MouseEvent). */
+export function dragEvent(type, { dataTransfer, clientX = 0, clientY = 0 }) {
+  const init = { bubbles: true, cancelable: true, composed: true, clientX, clientY, screenX: clientX, screenY: clientY };
+  if (typeof DragEvent === "function") {
+    try {
+      const event = new DragEvent(type, { ...init, dataTransfer });
+      if (event.dataTransfer === dataTransfer) return event;
+    } catch { /* fall through */ }
+  }
+  const event = new MouseEvent(type, init);
+  Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
+  return event;
+}
+
+export function createDragDropFeature({
+  setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = id => clearTimeout(id)
+} = {}) {
+  let cleanup = [];
+  return {
+    id: "drag-drop",
+    label: "TOUCHGM.Feature.drag-drop",
+    requires: () => true,
+
+    enable(ctx) {
+      const guard = fn => ctx.registry.guard("drag-drop", fn);
+      let state = null; // {phase, source, x0, y0, timer, dt, target, accepted, ghost, last}
+
+      const abort = () => {
+        if (state?.timer !== undefined) clearTimer(state.timer);
+        state?.ghost?.remove();
+        state = null;
+      };
+      const point = e => e.changedTouches?.[0] ?? e.touches?.[0] ?? null;
+
+      function start(t) {
+        const dt = createDataTransfer();
+        const ev = dragEvent("dragstart", { dataTransfer: dt, clientX: t.clientX, clientY: t.clientY });
+        state.source.dispatchEvent(ev);
+        if (ev.defaultPrevented) { abort(); return false; }
+        const ghost = state.source.cloneNode(true);
+        ghost.removeAttribute("id");
+        ghost.classList.add("tgm-drag-ghost");
+        ghost.style.position = "fixed";
+        ghost.style.pointerEvents = "none";
+        ghost.style.width = `${state.source.offsetWidth || 120}px`;
+        document.body.appendChild(ghost);
+        Object.assign(state, { phase: "dragging", dt, ghost, target: null, accepted: false });
+        return true;
+      }
+
+      function update(t) {
+        const { clientX: x, clientY: y } = t;
+        state.last = { x, y };
+        state.ghost.style.left = `${x + 8}px`;
+        state.ghost.style.top = `${y + 8}px`;
+        const target = document.elementFromPoint(x, y);
+        if (target !== state.target) {
+          state.target?.dispatchEvent(dragEvent("dragleave", { dataTransfer: state.dt, clientX: x, clientY: y }));
+          target?.dispatchEvent(dragEvent("dragenter", { dataTransfer: state.dt, clientX: x, clientY: y }));
+          state.target = target;
+        }
+        if (!target) { state.accepted = false; return; }
+        const over = dragEvent("dragover", { dataTransfer: state.dt, clientX: x, clientY: y });
+        target.dispatchEvent(over);
+        state.accepted = over.defaultPrevented;
+      }
+
+      function finish(cancelled) {
+        const { x, y } = state.last ?? { x: 0, y: 0 };
+        if (!cancelled && state.accepted && state.target) {
+          state.target.dispatchEvent(dragEvent("drop", { dataTransfer: state.dt, clientX: x, clientY: y }));
+        }
+        state.source.dispatchEvent(dragEvent("dragend", { dataTransfer: state.dt, clientX: x, clientY: y }));
+        abort();
+      }
+
+      const onStart = guard(e => {
+        if (state) { if (state.phase !== "dragging") abort(); return; } // second finger
+        if ((e.touches?.length ?? 1) !== 1) return;
+        const target = e.target instanceof Element ? e.target : null;
+        const source = target?.closest('[draggable="true"]');
+        if (!source || target.closest(EXCLUDED)) return;
+        const t = point(e);
+        state = { phase: "pending", source, x0: t.clientX, y0: t.clientY };
+        state.timer = setTimer(guard(() => { if (state?.phase === "pending") state.phase = "armed"; }), HOLD_MS);
+      });
+      const onMove = guard(e => {
+        if (!state) return;
+        const t = point(e);
+        if (!t) return;
+        const moved = Math.hypot(t.clientX - state.x0, t.clientY - state.y0) > SLOP_PX;
+        if (state.phase === "pending") { if (moved) abort(); return; }
+        if (state.phase === "armed") {
+          if (!moved || !start(t)) return;
+        }
+        e.preventDefault();
+        update(t);
+      });
+      const onEnd = guard(e => {
+        if (state?.phase === "dragging") finish(e.type === "touchcancel");
+        else abort();
+      });
+      const onMenu = guard(() => { if (state && state.phase !== "dragging") abort(); });
+
+      const listeners = [
+        [window, "touchstart", onStart, { capture: true, passive: true }],
+        [window, "touchmove", onMove, { capture: true, passive: false }],
+        [window, "touchend", onEnd, { capture: true, passive: true }],
+        [window, "touchcancel", onEnd, { capture: true, passive: true }],
+        [document, "contextmenu", onMenu, { capture: true }]
+      ];
+      for (const [target, type, fn, options] of listeners) target.addEventListener(type, fn, options);
+      cleanup = [
+        () => { for (const [target, type, fn, options] of listeners) target.removeEventListener(type, fn, options); },
+        () => { if (state?.phase === "dragging") finish(true); else abort(); }
+      ];
+    },
+
+    disable() {
+      const steps = cleanup;
+      cleanup = [];
+      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+    }
+  };
+}

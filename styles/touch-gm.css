@@ -141,3 +141,14 @@ body.touch-gm.tgm-f-ui-touch :is(#interface, .application, .app) {
 body.touch-gm.tgm-f-ui-touch :is(#interface, .application, .app) :is(input, textarea, [contenteditable]) {
   -webkit-touch-callout: default;
 }
+
+/* ---- Feature: drag-drop (optional touch drag-and-drop helper) ---- */
+body.touch-gm.tgm-f-drag-drop [draggable="true"] {
+  -webkit-user-drag: none; /* the helper drives the drag; don't let Safari start its own */
+}
+body.touch-gm .tgm-drag-ghost {
+  opacity: 0.75;
+  z-index: 10001;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+}
