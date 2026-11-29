@@ -26,13 +26,13 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 0 — Foundations (merged; record: `plans/2026-11-29-touch-gm-stage-0-1-record.md`)
 - [x] Stage 1 — Map & tokens (merged; same record)
 - [x] Stage 2 — Windows & sheets (merged; record: `plans/2026-11-29-touch-gm-stage-2-record.md`)
-- [ ] Stage 3 — Combat & rolling (+ Token Action HUD sizing, bar → dnd5e roll keys)
+- [x] Stage 3 — Combat & rolling (merged; record: `plans/2026-11-29-touch-gm-stage-3-record.md`)
 - [ ] Stage 4 — Scene setup tools
 - [ ] Stage 5 — Tablet layout (slide-out panels, Foundry's own apps)
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 3: tasks 1–3 complete on `feat/stage-3` (285 tests). Next: final review → fix pass → record → merge.
+Stage 4 (Scene setup tools): research + write the plan.
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -51,3 +51,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 2 reviewed (3 Important fixed test-first, 11 minors deferred) and merged to `main`; 269 tests.
 - 2026-11-29: Stage 3 researched (dnd5e areKeysPressed reads downKeys; target-pill needs pointerup button 2; TAH drags by touch already) and planned.
 - 2026-11-29: Stage 3 Tasks 1–3 done (full right-click on long-press, bar modifiers for dnd5e rolls, combat/chat/TAH sizing); 285 tests.
+- 2026-11-29: Stage 3 reviewed (1 Critical + 4 Important fixed test-first, 5 minors deferred) and merged; 289 tests.
