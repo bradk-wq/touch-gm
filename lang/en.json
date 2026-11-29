@@ -89,6 +89,10 @@
       "escape": "Escape: deselect / close",
       "collapse": "Collapse or expand the bar",
       "DeleteConfirm": "Delete everything selected on this layer? You can undo with the Undo button."
+    },
+    "Hud": {
+      "RotateLeft": "Rotate left 45° (15° with Shift)",
+      "RotateRight": "Rotate right 45° (15° with Shift)"
     }
   }
 }

@@ -67,3 +67,14 @@ tap **Copy report**, and paste it into the issue.
 - [ ] **Esc** clears the selection / closes the token HUD.
 - [ ] Attach the Magic Keyboard and press a key: the bar hides; touch the screen: it comes back.
 - [ ] Typing in chat with the on-screen keyboard does **not** hide the bar.
+
+## Token HUD
+- [ ] Long-press a token: the HUD buttons are big enough to hit with a finger on the first try.
+- [ ] The two rotate buttons turn the token 45°; with Shift on, 15°.
+- [ ] The status-effect picker icons are tappable without hitting the wrong one.
+- [ ] Token Action HUD still appears on select and its buttons work.
+
+## Before moving on
+- [ ] Every section above checked; anything ❌ reported with a copied status report.
+- [ ] A desktop browser in the same game sees no change.
+- [ ] Settings → Touch GM → **Off (safe mode)** → reload restores stock Foundry on the iPad.

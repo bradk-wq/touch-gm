@@ -93,3 +93,15 @@ body.touch-gm .tgm-bar button.is-locked { background: #b35f1f; border-color: #f0
 body.touch-gm .tgm-bar button.is-active { background: #2e7d32; border-color: #8fd694; }
 body.touch-gm .tgm-bar.is-collapsed button:not([data-tgm="collapse"]) { display: none; }
 body.touch-gm .tgm-bar.is-collapsed [data-tgm="collapse"] i { transform: rotate(180deg); }
+
+/* ---- Feature: token-hud (touch-sized token HUD) ---- */
+/* VERIFY selectors against the v14 Token HUD markup. */
+body.touch-gm.tgm-f-token-hud #token-hud .control-icon {
+  min-width: 48px;
+  min-height: 48px;
+  font-size: 1.35em;
+}
+body.touch-gm.tgm-f-token-hud #token-hud .status-effects .effect-control {
+  min-width: 36px;
+  min-height: 36px;
+}

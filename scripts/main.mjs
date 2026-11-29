@@ -12,6 +12,7 @@ import { createPerfFeature, applyPreset, revertPreset } from "./features/perf.mj
 import { createCanvasTouchFeature } from "./features/canvas-touch.mjs";
 import { createPencilFeature } from "./features/pencil.mjs";
 import { createModifierBarFeature } from "./features/modifier-bar.mjs";
+import { createTokenHudFeature } from "./features/token-hud.mjs";
 
 let boot = null;
 
@@ -22,7 +23,7 @@ Hooks.once("init", () => {
     maxTouchPoints: globalThis.navigator?.maxTouchPoints ?? 0,
     anyCoarse: globalThis.matchMedia?.("(any-pointer: coarse)")?.matches ?? false
   };
-  const features = [createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature()];
+  const features = [createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature()];
   boot = createBootstrap({ adapter, features, env });
   captureWindowErrors(boot.ctx.log);
   const ctx = boot.ctx;
