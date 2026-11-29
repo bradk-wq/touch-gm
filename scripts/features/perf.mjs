@@ -67,8 +67,10 @@ export function createPerfFeature() {
     label: "TOUCHGM.Feature.perf",
     requires: () => true,
     async enable(ctx) {
-      if (!ctx.settings.get("presetApplied", false)) {
+      // Only ever applied automatically once per device, so a Revert sticks.
+      if (!ctx.settings.get("presetOffered", false) && !ctx.settings.get("presetApplied", false)) {
         await applyPreset(ctx);
+        await ctx.settings.set("presetOffered", true);
         ctx.notify.info(ctx.t("TOUCHGM.Notify.PresetApplied"));
       }
       off = ctx.adapter.whenCanvasReady(ctx.registry.guard("perf", () => check(ctx)));

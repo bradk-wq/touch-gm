@@ -68,6 +68,14 @@ test("maximize fills the screen and restore returns the previous position", asyn
   expect(app.element.classList.contains("tgm-maximized")).toBe(false);
 });
 
+test("maximize leaves the bar's column free", async () => {
+  ctx.bar = { rect: () => ({ left: 1100, right: 1172, top: 100, bottom: 700, width: 72, height: 600 }) };
+  const app = makeApp();
+  render(app);
+  app.element.querySelector(".tgm-maximize").click(); await flush();
+  expect(positions().at(-1)).toEqual({ left: 8, top: 8, width: 1084, height: 804 });
+});
+
 test("maximize restores a minimized window first", async () => {
   const app = makeApp(); app.minimized = true;
   render(app);

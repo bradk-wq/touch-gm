@@ -29,7 +29,8 @@ your world. It switches itself on only on tablets; desktop browsers (including t
 change.
 
 On the iPad's first launch you'll see a welcome notice and an **iPad performance preset** notice
-(medium quality, 30 fps, no pixel-ratio scaling) — reload once to finish applying it.
+(medium quality, 30 fps, no pixel-ratio scaling) — reload once to finish applying it. It's applied
+automatically only that once; **Revert preset** in the status panel sticks.
 
 ## Using it
 
@@ -62,7 +63,8 @@ Drag it by its grip; it remembers where you put it.
 - **Undo**, **Delete** (asks first), **Esc**.
 - **Panels** (top of the bar): **Chat** and **Combat** slide out Foundry's sidebar on that tab (tap again to
   hide it); **Sheet** docks the selected token's sheet on the left and follows your selection.
-- With a hardware keyboard the bar hides while you type on it and comes back when you touch the screen.
+- With a hardware keyboard the bar hides while you type on it and comes back when you touch the screen
+  (map included). Maximized windows leave the bar's column free.
 
 ### Everywhere else
 - **Long-press** anywhere outside the map opens the right-click menu (sidebar entries, sheet items, chat
@@ -83,7 +85,7 @@ All settings are **per device** (stored in this browser only; nothing is saved i
 | Long-press time (ms) | 500 | How long to hold before it counts as a right-click. |
 | On-screen Shift/Ctrl/Alt bar | Auto | Auto hides it while you use a hardware keyboard. Never removes it (and the panels). |
 | Bar side | Right | Where the bar starts. |
-| One switch per feature | On (drag-drop helper: Off) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default because iPad Safari is reported to support dragging from the sidebar natively — turn it on if dragging actors/items doesn't work. |
+| One switch per feature | On (drag-drop helper: Off) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default because iPad Safari is reported to support dragging from the sidebar natively — turn it on if dragging actors/items doesn't work. With it on, hold a draggable item about ⅓ s and move to drag it; hold and lift without moving for its right-click menu. |
 | **Touch GM status** (button) | | Opens the status panel (below). |
 
 ## Troubleshooting

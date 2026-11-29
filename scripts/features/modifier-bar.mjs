@@ -146,7 +146,11 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         if (el.hidden && (e.pointerType === "touch" || e.pointerType === "pen")) el.hidden = false;
       });
       window.addEventListener("keydown", onKey, true);
-      window.addEventListener("pointerdown", onAnyPointer, { capture: true, passive: true });
+      // Through the hub when there is one: it sees map taps before canvas-touch consumes them.
+      const offAnyPointer = ctx.hub?.onPointerDown
+        ? ctx.hub.onPointerDown(onAnyPointer)
+        : (window.addEventListener("pointerdown", onAnyPointer, { capture: true, passive: true }),
+          () => window.removeEventListener("pointerdown", onAnyPointer, { capture: true, passive: true }));
 
       // Extension point for other features (e.g. tablet-layout's panel tabs).
       const panels = el.querySelector(".tgm-bar-panels");
@@ -187,7 +191,9 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         () => el.remove(),
         () => window.removeEventListener("resize", onResize),
         () => window.removeEventListener("keydown", onKey, true),
-        () => window.removeEventListener("pointerdown", onAnyPointer, { capture: true, passive: true }),
+        offAnyPointer,
+        // Without the bar there's no way to see or turn off a locked key: turn them all off.
+        () => input.modifiers?.clear(),
         offModifiers, offArmed, offControls
       ];
     },

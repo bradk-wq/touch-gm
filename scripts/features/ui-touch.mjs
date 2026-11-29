@@ -63,7 +63,10 @@ export function createUiTouchFeature({
         if (release) { const up = release; release = null; up(); }
         if (press) { cancel(); return; }  // a second finger: not a long-press
         if (!(e.target instanceof Element) || e.target.closest(EXCLUDED)) return;
-        press = { id: e.pointerId, target: e.target, x: e.clientX, y: e.clientY };
+        // With the drag helper on, a held draggable item may still become a drag: its menu
+        // waits for the release (if the finger moves instead, the helper drags it).
+        const deferred = !!(input.dragHelper && e.target.closest('[draggable="true"]'));
+        press = { id: e.pointerId, target: e.target, x: e.clientX, y: e.clientY, deferred, ripe: false };
         ring = document.createElement("div");
         ring.className = "tgm-press-ring";
         ring.style.left = `${e.clientX}px`;
@@ -71,7 +74,10 @@ export function createUiTouchFeature({
         const ms = settings.get("longPressMs", 500);
         ring.style.setProperty("--tgm-press-ms", `${ms}ms`);
         document.body.appendChild(ring);
-        press.timer = setTimer(guard(() => { if (press) fire(); }), ms);
+        press.timer = setTimer(guard(() => {
+          if (!press) return;
+          if (press.deferred) { press.ripe = true; removeRing(); } else fire();
+        }), ms);
       });
       // Only real finger/Pencil events count: our own synthetic right-click uses pointerId 1 too.
       const real = e => TYPES.has(e.pointerType) && !isSynthetic(e);
@@ -81,6 +87,10 @@ export function createUiTouchFeature({
       });
       const onEnd = guard(e => {
         if (!real(e)) return;
+        if (press && e.pointerId === press.id) {
+          if (e.type === "pointerup" && press.ripe) fire();   // deferred menu: fire now, release below
+          else { cancel(); return; }
+        }
         if (e.pointerId === awaitingRelease) {
           awaitingRelease = null;
           const up = release;
@@ -89,7 +99,6 @@ export function createUiTouchFeature({
           if (e.type === "pointerup") swallowUntil = now() + CLICK_SWALLOW_MS;
           return;
         }
-        if (press && e.pointerId === press.id) cancel();
       });
       const onNativeDrag = guard(() => { if (press) cancel(); });
       const onClick = guard(e => {

@@ -16,6 +16,12 @@ test("status HTML lists each feature state", () => {
   expect(html).toContain('data-action="copy"');
 });
 
+test("on a device where Touch GM is off, the preset section explains instead of offering Apply", () => {
+  const html = renderStatusHTML({ status, probe, entries: [], preset: { applied: false, available: false } });
+  expect(html).not.toContain('data-action="applyPreset"');
+  expect(html).toContain("TOUCHGM.Status.PresetInactive");
+});
+
 test("status report lists conflicting modules", () => {
   const text = statusReport({ status, probe, entries: [], versionInfo: {}, userAgent: "", conflicts: [{ id: "touch-vtt", name: "Touch VTT" }] });
   expect(text).toContain("Other touch modules: Touch VTT (touch-vtt)");

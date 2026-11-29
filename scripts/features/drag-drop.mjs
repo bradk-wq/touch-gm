@@ -53,6 +53,7 @@ export function createDragDropFeature({
 
     enable(ctx) {
       const guard = fn => ctx.registry.guard("drag-drop", fn);
+      if (ctx.input) ctx.input.dragHelper = true; // ui-touch then defers menus on draggable items
       let state = null; // {phase, source, x0, y0, timer, dt, target, accepted, ghost, last}
 
       const abort = () => {
@@ -141,6 +142,7 @@ export function createDragDropFeature({
       ];
       for (const [target, type, fn, options] of listeners) target.addEventListener(type, fn, options);
       cleanup = [
+        () => { if (ctx.input) ctx.input.dragHelper = false; },
         () => { for (const [target, type, fn, options] of listeners) target.removeEventListener(type, fn, options); },
         () => { if (state?.phase === "dragging") finish(true); else abort(); }
       ];

@@ -74,11 +74,6 @@ tap **Copy report**, and paste it into the issue.
 - [ ] The status-effect picker icons are tappable without hitting the wrong one.
 - [ ] Token Action HUD still appears on select and its buttons work.
 
-## Before moving on
-- [ ] Every section above checked; anything ❌ reported with a copied status report.
-- [ ] A desktop browser in the same game sees no change.
-- [ ] Settings → Touch GM → **Off (safe mode)** → reload restores stock Foundry on the iPad.
-
 ## Windows
 - [ ] Open a big window (a character sheet, the settings window): it fits inside the screen.
 - [ ] Drag a window by its title bar with a finger; resize it from the corner handle.
@@ -153,3 +148,22 @@ tap **Copy report**, and paste it into the issue.
 - [ ] On a small iPad or in Split View, the whole bar is reachable (it continues in a second column if needed).
 - [ ] Tap token A, open its sheet, then quickly tap B and C: the panel ends on C's sheet.
 - [ ] A dnd5e character sheet at the docked width (≈480 px) is usable (note if it's too narrow).
+
+## Hardware keyboard and trackpad (Magic Keyboard)
+- [ ] Trackpad click, drag and two-finger right-click on the map behave like a desktop mouse.
+- [ ] Hold the keyboard's Shift and tap two tokens with a finger: both stay selected.
+- [ ] Type in chat, then use the bar's Esc / Undo: note whether they act (Foundry ignores keys while a text field has focus — tap the map first if not).
+
+## More checks
+- [ ] Install another touch module (e.g. Touch VTT) in a test world: Touch GM shows one warning naming it.
+- [ ] Turn off a single Touch GM feature in its settings and reload: just that part goes back to stock Foundry.
+- [ ] The bar's collapse button folds it down to the grip and back.
+- [ ] Maximize a sheet: the bar stays visible beside it; Alt on the bar + an attack on the maximized sheet rolls with advantage.
+- [ ] Rest your palm on the screen first, then draw with the Pencil: the palm doesn't pan, select or right-click.
+- [ ] Hide the bar with a hardware key press, then tap the map: the bar comes back.
+- [ ] Status panel → Revert preset → reload: the preset stays reverted (it isn't applied again).
+
+## Before moving on
+- [ ] Every section above checked; anything ❌ reported with a copied status report.
+- [ ] A desktop browser in the same game sees no change.
+- [ ] Settings → Touch GM → **Off (safe mode)** → reload restores stock Foundry on the iPad.

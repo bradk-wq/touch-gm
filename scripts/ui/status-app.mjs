@@ -12,11 +12,11 @@ export function renderStatusHTML({ status = [], probe = [], entries = [], preset
   const rows = status.map(s => `<tr><td>${escapeHtml(s.id)}</td><td>${escapeHtml(t(s.label))}</td><td class="tgm-state-${escapeHtml(s.state)}">${escapeHtml(s.state)}</td><td>${escapeHtml(s.reason ?? "")}</td></tr>`).join("");
   const checks = probe.map(p => `<li class="${p.ok ? "ok" : "missing"}">${escapeHtml(p.name)}: ${p.ok ? "ok" : "missing"}</li>`).join("");
   const log = entries.map(e => `<li class="tgm-log-${escapeHtml(e.level)}">${escapeHtml(new Date(e.time).toLocaleTimeString())} ${escapeHtml(e.level)} [${escapeHtml(e.source)}] ${escapeHtml(e.message)}</li>`).join("");
-  const presetHtml = preset
-    ? `<section><h3>${escapeHtml(t("TOUCHGM.Status.Preset"))}</h3><p>${escapeHtml(preset.applied ? t("TOUCHGM.Status.PresetOn") : t("TOUCHGM.Status.PresetOff"))}</p>
+  const presetHtml = !preset ? "" : preset.available === false
+    ? `<section><h3>${escapeHtml(t("TOUCHGM.Status.Preset"))}</h3><p>${escapeHtml(t("TOUCHGM.Status.PresetInactive"))}</p></section>`
+    : `<section><h3>${escapeHtml(t("TOUCHGM.Status.Preset"))}</h3><p>${escapeHtml(preset.applied ? t("TOUCHGM.Status.PresetOn") : t("TOUCHGM.Status.PresetOff"))}</p>
        <button type="button" data-action="applyPreset">${escapeHtml(t("TOUCHGM.Status.Apply"))}</button>
-       <button type="button" data-action="revertPreset">${escapeHtml(t("TOUCHGM.Status.Revert"))}</button></section>`
-    : "";
+       <button type="button" data-action="revertPreset">${escapeHtml(t("TOUCHGM.Status.Revert"))}</button></section>`;
   const conflictHtml = conflicts.length
     ? `<section class="tgm-conflicts"><h3>${escapeHtml(t("TOUCHGM.Status.Conflicts"))}</h3><p>${conflicts.map(c => escapeHtml(c.name)).join(", ")}</p></section>`
     : "";
@@ -96,7 +96,7 @@ export function createStatusAppClass(ctx, extras = {}) {
 
     async _renderHTML() {
       const el = document.createElement("div");
-      const preset = extras.preset ? { applied: extras.preset.applied() } : null;
+      const preset = extras.preset ? { applied: extras.preset.applied(), available: extras.preset.available?.() ?? true } : null;
       el.innerHTML = renderStatusHTML({ ...data(), preset, t: key => ctx.t(key) });
       return el;
     }

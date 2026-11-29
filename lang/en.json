@@ -82,7 +82,8 @@
       "Apply": "Apply preset",
       "Revert": "Revert preset",
       "CopyFailed": "Touch GM couldn't copy automatically. Select the report text below and copy it.",
-      "Conflicts": "Other touch modules active"
+      "Conflicts": "Other touch modules active",
+      "PresetInactive": "Touch GM is off on this device, so the iPad performance preset isn't used here."
     },
     "Perf": {
       "Reason": {

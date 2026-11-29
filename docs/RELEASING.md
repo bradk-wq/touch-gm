@@ -7,7 +7,8 @@
 3. **Version.** Bump `version` in `module.json` and add a `CHANGELOG.md` entry.
 4. **Commit and push** to the GitHub repository's default branch.
 5. **Release.** On GitHub: Releases → Draft a new release → tag `v<version>` (e.g. `v0.7.0`) → Publish.
-   The `Release` workflow runs the tests, writes the version and the GitHub URLs (manifest, download, issues,
+   Don't tick "Set as a pre-release": GitHub's `releases/latest` link (the manifest URL) skips pre-releases,
+   so Foundry would get a 404. The `Release` workflow runs the tests, writes the version and the GitHub URLs (manifest, download, issues,
    readme, licence, changelog) into `module.json`, zips the module and attaches `module.json` + `module.zip`.
 6. **Check the install.** In Foundry, install from
    `https://github.com/<owner>/<repo>/releases/latest/download/module.json` (or update), and confirm the

@@ -54,6 +54,7 @@ Hooks.once("init", () => {
   const ctx = boot.ctx;
   const preset = {
     applied: () => ctx.settings.get("presetApplied", false),
+    available: () => boot.active, // on a device where Touch GM is off, an applied preset is undone at load
     apply: async () => { await applyPreset(ctx); adapter.reload(); },
     revert: async () => { await revertPreset(ctx); adapter.reload(); }
   };

@@ -62,6 +62,21 @@ test("enable applies the preset only the first time and says how to revert", asy
   expect(ctx.notices.filter(n => n[0] === "info")).toHaveLength(1);
 });
 
+test("Revert sticks: the next load doesn't re-apply the preset", async () => {
+  const { ctx, store } = ctxWithCore();
+  await createPerfFeature().enable(ctx);       // first load: applied
+  await revertPreset(ctx);                     // user taps Revert
+  await createPerfFeature().enable(ctx);       // next load
+  expect(store["core.maxFPS"]).toBe(60);
+});
+
+test("the first load on a device still applies the preset", async () => {
+  const { ctx, store } = ctxWithCore();
+  await createPerfFeature().enable(ctx);
+  expect(store["core.maxFPS"]).toBe(30);
+  expect(store["touch-gm.presetOffered"]).toBe(true);
+});
+
 test("warns once per scene", async () => {
   const heavy = { id: "s1", width: 9000, height: 9000, videoCount: 0, tileSrcs: [] };
   const { ctx, adapter } = ctxWithCore(undefined, { sceneInfo: () => heavy });

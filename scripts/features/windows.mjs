@@ -31,9 +31,16 @@ export function createWindowsFeature() {
       const guard = fn => registry.guard("windows", fn);
       const seen = new WeakSet();
       const saved = new WeakMap();   // app → position before maximize (weak: closed windows can be freed)
+      // Full screen, minus the on-screen bar's column so Shift/Ctrl/Alt stay usable on the sheet.
       const maximizedRect = () => {
         const { w, h } = adapter.viewport();
-        return { left: MARGIN, top: MARGIN, width: w - 2 * MARGIN, height: h - 2 * MARGIN };
+        let left = MARGIN, right = w - MARGIN;
+        const r = ctx.bar?.rect?.();
+        if (r && r.width > 0) {
+          if (r.left + r.width / 2 > w / 2) right = Math.min(right, Math.round(r.left - MARGIN));
+          else left = Math.max(left, Math.round(r.right + MARGIN));
+        }
+        return { left, top: MARGIN, width: right - left, height: h - 2 * MARGIN };
       };
 
       async function toggleMaximize(app, element) {

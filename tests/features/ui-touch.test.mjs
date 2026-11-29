@@ -141,6 +141,24 @@ test("never stops a touch from reaching Foundry", () => {
   expect(seen).toHaveBeenCalled();
 });
 
+test("with the drag helper on, a draggable item's menu waits for the release", () => {
+  ctx.input.dragHelper = true;
+  $("entry").setAttribute("draggable", "true");
+  ptr("pointerdown", $("entry")); clock.advance(800);
+  expect(menus).toEqual([]);
+  ptr("pointerup", $("entry"));
+  expect(menus).toHaveLength(1);
+  $("entry").click();
+  expect(clicks).toBe(0);
+});
+
+test("with the drag helper on, moving after the hold starts a drag instead of a menu", () => {
+  ctx.input.dragHelper = true;
+  $("entry").setAttribute("draggable", "true");
+  ptr("pointerdown", $("entry"), 50, 60); clock.advance(800); ptr("pointermove", $("entry"), 90, 60); ptr("pointerup", $("entry"), 90, 60);
+  expect(menus).toEqual([]);
+});
+
 test("disable stops listening", () => {
   feature.disable(ctx);
   ptr("pointerdown", $("entry")); clock.advance(500);
