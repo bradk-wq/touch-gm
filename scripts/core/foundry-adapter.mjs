@@ -19,6 +19,12 @@ export function createFoundryAdapter(g = globalThis) {
     return key ? km.MODIFIER_CODES?.[key]?.[0] : undefined;
   };
   const MODS = { shift: "SHIFT", ctrl: "CONTROL", alt: "ALT" };
+  // Centre of a PIXI display object's global bounds, offset by where #board sits on the page.
+  const boundsCenter = obj => {
+    const b = obj.getBounds();
+    const r = g.document?.getElementById("board")?.getBoundingClientRect?.() ?? { left: 0, top: 0 };
+    return { x: r.left + b.x + b.width / 2, y: r.top + b.y + b.height / 2 };
+  };
   const ours = new Set(); // modifier key codes this module added to downKeys
 
   const adapter = {
@@ -68,6 +74,19 @@ export function createFoundryAdapter(g = globalThis) {
     },
 
     // Only ever removes codes it added itself, so a Shift held on a hardware keyboard survives.
+    /** Light/sound/note control icons in the active layer, as client points. */
+    controlIconPoints() {
+      const placeables = cv()?.activeLayer?.placeables ?? [];
+      return placeables.filter(p => p.visible && p.controlIcon && p.controlIcon.visible !== false).map(p => boundsCenter(p.controlIcon));
+    },
+    // VERIFY: v14 ShapeControls#handles children and Tile/Drawing frame.handle.
+    /** Resize/shape handles of the controlled placeables, as client points. */
+    handlePoints() {
+      const controlled = cv()?.activeLayer?.controlled ?? [];
+      const handles = controlled.flatMap(p => [...(p.controls?.handles?.children ?? []), p.frame?.handle].filter(Boolean));
+      return handles.filter(h => h.visible !== false).map(boundsCenter);
+    },
+
     setModifierKeys(active = {}) {
       const keys = g.game?.keyboard?.downKeys;
       if (!keys) return;

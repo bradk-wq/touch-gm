@@ -142,6 +142,28 @@ test("door control points are their centres in client coordinates", () => {
   expect(a.doorControlPoints()).toEqual([{ x: 60, y: 60 }]);
 });
 
+test("controlIconPoints lists visible icons in client coordinates", () => {
+  const icon = (x, y, visible = true) => ({ visible, getBounds: () => ({ x, y, width: 40, height: 40 }) });
+  env.g.canvas.activeLayer.placeables = [
+    { visible: true, controlIcon: icon(100, 100) }, { visible: false, controlIcon: icon(0, 0) },
+    { visible: true }, { visible: true, controlIcon: icon(5, 5, false) }
+  ];
+  expect(a.controlIconPoints()).toEqual([{ x: 120, y: 120 }]);
+});
+
+test("handlePoints covers shape-control handles and frame handles of controlled placeables only", () => {
+  const h = (x, y, visible = true) => ({ visible, getBounds: () => ({ x, y, width: 10, height: 10 }) });
+  env.g.canvas.activeLayer.placeables = [{ visible: true, controls: { handles: { children: [h(900, 900)] } } }];
+  env.g.canvas.activeLayer.controlled = [{ controls: { handles: { children: [h(0, 0), h(50, 50, false)] } }, frame: { handle: h(200, 100) } }];
+  expect(a.handlePoints()).toEqual([{ x: 5, y: 5 }, { x: 205, y: 105 }]);
+});
+
+test("snap point helpers return [] without a canvas", () => {
+  env.g.canvas = null;
+  expect(a.controlIconPoints()).toEqual([]);
+  expect(a.handlePoints()).toEqual([]);
+});
+
 test("rotateToken adds the delta to the current rotation", async () => {
   await a.rotateToken(env.token, -45);
   expect(env.token.rotate).toHaveBeenCalledWith(45, 45);

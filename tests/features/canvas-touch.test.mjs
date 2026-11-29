@@ -150,6 +150,26 @@ test("tap near a door snaps to it", async () => {
   expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 110, 100, 0]);
 });
 
+test("tap near a light icon snaps to it", async () => {
+  await setup({ controlIconPoints: () => [{ x: 115, y: 100 }] });
+  tapAt(100, 100);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 115, 100, 0]);
+});
+
+test("drag starting near a resize handle starts on the handle", async () => {
+  await setup({ activeLayerName: () => "lighting", handlePoints: () => [{ x: 110, y: 100 }] });
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 110, 100, 0]);
+  touch("pointerdown", 2, 300, 300); touch("pointermove", 2, 320, 300);
+  expect(fake.calls.some(c => c[0] === "pan")).toBe(false);
+});
+
+test("drag starting on a placeable body away from handles isn't snapped", async () => {
+  await setup({ placeableAt: () => true, handlePoints: () => [{ x: 300, y: 300 }] });
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 100, 100, 0]);
+});
+
 test("tap on a token near a door selects the token, not the door", async () => {
   await setup({ doorControlPoints: () => [{ x: 110, y: 100 }], placeableAt: () => true });
   tapAt(100, 100);

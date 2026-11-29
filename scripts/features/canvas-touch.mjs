@@ -95,7 +95,7 @@ export function createCanvasTouchFeature({
               break;
             }
             const onPlaceable = adapter.placeableAt(adapter.clientToCanvas({ x: g.x, y: g.y }));
-            const p = onPlaceable ? { x: g.x, y: g.y } : snapToTargets({ x: g.x, y: g.y }, adapter.doorControlPoints());
+            const p = onPlaceable ? { x: g.x, y: g.y } : snapToTargets({ x: g.x, y: g.y }, [...adapter.doorControlPoints(), ...adapter.controlIconPoints()]);
             synth.down(p.x, p.y);
             synth.up(p.x, p.y);
             consume();
@@ -107,8 +107,12 @@ export function createCanvasTouchFeature({
             consume();
             break;
           case "drag-start": {
+            // Small shape/resize handles: start the drag exactly on a nearby handle.
+            const start = snapToTargets({ x: g.x0, y: g.y0 }, adapter.handlePoints());
+            const onHandle = start.x !== g.x0 || start.y !== g.y0;
+            g = { ...g, x0: start.x, y0: start.y };
             const startWorld = adapter.clientToCanvas({ x: g.x0, y: g.y0 });
-            const onPlaceable = adapter.placeableAt(startWorld);
+            const onPlaceable = onHandle || adapter.placeableAt(startWorld);
             drag = decideDragMode({ layer: adapter.activeLayerName(), tool: adapter.activeToolName(), fingerDrag: settings.get("fingerDrag", "pan"), onPlaceable });
             if (drag === "left") {
               synth.down(g.x0, g.y0);
