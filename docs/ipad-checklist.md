@@ -99,3 +99,9 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Drag an item from the Items tab onto a character sheet. Note yes/no.
 - [ ] If either was "no": Settings → Touch GM → "Touch drag-and-drop helper" → on → reload, and try both again.
 - [ ] With the helper on, a quick swipe on the sidebar still scrolls; hold ~⅓ second before dragging.
+
+## Touch-sized controls and D&D 5e sheets
+- [ ] Sidebar tabs, scene control buttons, chat buttons and hotbar slots are easy to hit with a finger.
+- [ ] Right-click menu items (from a long-press) are tall enough to pick the right one.
+- [ ] On a character sheet: the item "…" menu buttons, equip/prepare toggles, config cog and tabs are easy to tap.
+- [ ] Nothing on the sheet overlaps or is cut off after the sizing changes (note any spot that looks broken).
