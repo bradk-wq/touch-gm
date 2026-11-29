@@ -30,3 +30,17 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Open your biggest scene: if it's very large or uses video, a "may be too heavy" warning appears once.
 - [ ] Play a normal session's worth of scenes: note any time Safari reloads the page by itself, and which scene was open.
 - [ ] If the map ever shows a black overlay, note it (we may need the "Low" performance mode).
+
+## Map & tokens (fingers)
+- [ ] Tap a token: it's selected. Tap empty map: selection clears.
+- [ ] Double-tap a token: its sheet opens (try it 5 times; note how many worked).
+- [ ] Drag a token with one finger: it moves and drops where you lift.
+- [ ] One-finger drag on empty map pans; two-finger drag pans; pinch zooms around your fingers.
+- [ ] Hold a finger still on a token: a ring fills, then the token HUD (right-click menu) opens.
+- [ ] Long-press an empty spot and a wall/door: whatever right-click normally does there happens.
+- [ ] Tap a door icon (open/close): works on the first try, even slightly off the icon.
+- [ ] Settings → "Finger drag on empty map" = **Box-select**: one-finger drag now draws a selection box; two fingers still pan.
+- [ ] Wall tool: one-finger drag draws a wall; two fingers pan/zoom without drawing.
+- [ ] Token Action HUD still appears when you select a token, and its buttons work by tap.
+- [ ] Switch scenes mid-gesture (or let a scene load): nothing gets stuck.
+- [ ] Swipe up to the home screen in the middle of a drag, come back: the token isn't stuck to your finger.

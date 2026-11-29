@@ -9,6 +9,7 @@ import { captureWindowErrors } from "./core/log.mjs";
 import { createStatusAppClass } from "./ui/status-app.mjs";
 import { createBrowserFeature } from "./features/browser.mjs";
 import { createPerfFeature, applyPreset, revertPreset } from "./features/perf.mjs";
+import { createCanvasTouchFeature } from "./features/canvas-touch.mjs";
 
 let boot = null;
 
@@ -19,7 +20,7 @@ Hooks.once("init", () => {
     maxTouchPoints: globalThis.navigator?.maxTouchPoints ?? 0,
     anyCoarse: globalThis.matchMedia?.("(any-pointer: coarse)")?.matches ?? false
   };
-  const features = [createBrowserFeature(), createPerfFeature()];
+  const features = [createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature()];
   boot = createBootstrap({ adapter, features, env });
   captureWindowErrors(boot.ctx.log);
   const ctx = boot.ctx;

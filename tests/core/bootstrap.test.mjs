@@ -52,3 +52,10 @@ test("welcome notice only the first time", async () => {
   await createBootstrap({ adapter, features: [], env: touchEnv }).start();
   expect(adapter.calls.filter(c => c[0] === "notify" && c[1] === "info")).toHaveLength(1);
 });
+
+test("ctx.input.modifiers keeps Foundry's held keys in sync", () => {
+  const adapter = createFakeAdapter();
+  const boot = createBootstrap({ adapter, features: [], env: touchEnv });
+  boot.ctx.input.modifiers.tap("alt");
+  expect(adapter.calls).toContainEqual(["setModifierKeys", { shift: false, ctrl: false, alt: true }]);
+});
