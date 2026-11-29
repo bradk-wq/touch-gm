@@ -32,6 +32,23 @@ test("long-press on a sidebar entry opens its context menu", () => {
   expect([menus[0].target.id, menus[0].clientX, menus[0].clientY, menus[0].button]).toEqual(["entry", 50, 60, 2]);
 });
 
+test("sends pointerdown(2), contextmenu, pointerup(2) in order", () => {
+  const order = [];
+  for (const type of ["pointerdown", "contextmenu", "pointerup"]) $("entry").addEventListener(type, e => { if (e.button === 2) order.push(`${type}:${e.pointerType ?? "mouse"}`); });
+  ptr("pointerdown", $("entry")); clock.advance(500);
+  expect(order).toEqual(["pointerdown:mouse", "contextmenu:mouse", "pointerup:mouse"]);
+});
+
+test("a target-pill-like element that listens for pointerup button 2 opens", () => {
+  const pill = document.createElement("target-pill");
+  pill.id = "pill";
+  document.body.appendChild(pill);
+  let opened = 0;
+  pill.addEventListener("pointerup", e => { if (e.button === 2) opened++; });
+  longPress(pill);
+  expect(opened).toBe(1);
+});
+
 test("the progress ring shows while holding and goes away", () => {
   ptr("pointerdown", $("entry"));
   expect(document.querySelector(".tgm-press-ring")).not.toBe(null);

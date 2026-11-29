@@ -3,7 +3,10 @@
  * sheet items, chat messages, HUD effects…). iOS Safari never fires `contextmenu` for a
  * long press, so we time it and dispatch one. Listeners are passive: taps and scrolling
  * stay completely native; the only thing we stop is the click that follows a long-press.
+ * The long-press sends what a mouse right-click sends — pointerdown(2), contextmenu,
+ * pointerup(2) — because some widgets (dnd5e target pills) only react to the pointer events.
  */
+import { createSynth } from "../input/synth.mjs";
 const SLOP_PX = 10;
 const CLICK_SWALLOW_MS = 400; // after the long-pressing finger lifts
 const EXCLUDED = "#board, .tgm-bar, input, textarea, select, [contenteditable=''], [contenteditable='true']";
@@ -38,11 +41,15 @@ export function createUiTouchFeature({
         press = null;
         awaitingRelease = id;
         removeRing();
-        const { shift = false, ctrl = false, alt = false } = input.modifiers?.active() ?? {};
+        const mods = input.modifiers?.active() ?? {};
+        const { shift = false, ctrl = false, alt = false } = mods;
+        const synth = createSynth({ target, getModifiers: () => mods });
+        synth.down(x, y, 2);
         target.dispatchEvent(new MouseEvent("contextmenu", {
           bubbles: true, cancelable: true, composed: true, button: 2, buttons: 2,
           clientX: x, clientY: y, screenX: x, screenY: y, shiftKey: shift, ctrlKey: ctrl, altKey: alt
         }));
+        synth.up(x, y, 2);
         input.modifiers?.consume();
       };
 
