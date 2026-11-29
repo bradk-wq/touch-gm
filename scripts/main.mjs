@@ -15,6 +15,7 @@ import { createPencilFeature } from "./features/pencil.mjs";
 import { createModifierBarFeature } from "./features/modifier-bar.mjs";
 import { createTokenHudFeature } from "./features/token-hud.mjs";
 import { createWindowsFeature } from "./features/windows.mjs";
+import { createUiTouchFeature } from "./features/ui-touch.mjs";
 
 let boot = null;
 
@@ -33,7 +34,7 @@ Hooks.once("init", () => {
   };
   const features = [
     createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature(),
-    createWindowsFeature()
+    createWindowsFeature(), createUiTouchFeature()
   ];
   boot = createBootstrap({ adapter, features, env, hub, onInactive: undoPresetWhenInactive });
   captureWindowErrors(boot.ctx.log);

@@ -86,3 +86,10 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Minimize a window (double-tap its title bar), then tap maximize: it opens full screen.
 - [ ] Rotate the iPad with windows open: none ends up with its title bar off-screen.
 - [ ] Header buttons (close, menu, maximize) are easy to hit.
+
+## Long-press menus (outside the map)
+- [ ] Long-press an actor in the sidebar: its right-click menu opens (and the sheet does **not** also open).
+- [ ] Long-press an item on a character sheet, a chat message, a scene in the Scenes tab: their menus open.
+- [ ] A quick swipe on the sidebar or a sheet scrolls normally; no menu appears.
+- [ ] Long-press inside a text box still lets you select text / move the cursor as usual.
+- [ ] In the token HUD, long-press a status effect: it toggles as an overlay (Foundry's right-click action).

@@ -1,0 +1,93 @@
+/**
+ * Long-press anywhere outside the map opens Foundry's right-click menu (sidebar entries,
+ * sheet items, chat messages, HUD effects…). iOS Safari never fires `contextmenu` for a
+ * long press, so we time it and dispatch one. Listeners are passive: taps and scrolling
+ * stay completely native; the only thing we stop is the click that follows a long-press.
+ */
+const SLOP_PX = 10;
+const CLICK_SWALLOW_MS = 600;
+const EXCLUDED = "#board, .tgm-bar, input, textarea, select, [contenteditable=''], [contenteditable='true']";
+const TYPES = new Set(["touch", "pen"]);
+
+export function createUiTouchFeature({
+  now = () => performance.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = id => clearTimeout(id)
+} = {}) {
+  let cleanup = [];
+  return {
+    id: "ui-touch",
+    label: "TOUCHGM.Feature.ui-touch",
+    requires: () => true,
+
+    enable(ctx) {
+      const { settings, input, registry } = ctx;
+      const guard = fn => registry.guard("ui-touch", fn);
+      let press = null;            // {id, target, x, y, timer}
+      let ring = null;
+      let swallowUntil = -Infinity;
+
+      const removeRing = () => { ring?.remove(); ring = null; };
+      const cancel = () => {
+        if (press?.timer !== undefined) clearTimer(press.timer);
+        press = null;
+        removeRing();
+      };
+
+      const fire = () => {
+        const { target, x, y } = press;
+        press = null;
+        removeRing();
+        const { shift = false, ctrl = false, alt = false } = input.modifiers?.active() ?? {};
+        target.dispatchEvent(new MouseEvent("contextmenu", {
+          bubbles: true, cancelable: true, composed: true, button: 2, buttons: 2,
+          clientX: x, clientY: y, screenX: x, screenY: y, shiftKey: shift, ctrlKey: ctrl, altKey: alt
+        }));
+        input.modifiers?.consume();
+        swallowUntil = now() + CLICK_SWALLOW_MS;
+      };
+
+      const onDown = guard(e => {
+        if (!TYPES.has(e.pointerType)) return;
+        if (press) { cancel(); return; }  // a second finger: not a long-press
+        if (!(e.target instanceof Element) || e.target.closest(EXCLUDED)) return;
+        press = { id: e.pointerId, target: e.target, x: e.clientX, y: e.clientY };
+        ring = document.createElement("div");
+        ring.className = "tgm-press-ring";
+        ring.style.left = `${e.clientX}px`;
+        ring.style.top = `${e.clientY}px`;
+        const ms = settings.get("longPressMs", 500);
+        ring.style.setProperty("--tgm-press-ms", `${ms}ms`);
+        document.body.appendChild(ring);
+        press.timer = setTimer(guard(() => { if (press) fire(); }), ms);
+      });
+      const onMove = guard(e => {
+        if (!press || e.pointerId !== press.id) return;
+        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP_PX) cancel();
+      });
+      const onEnd = guard(e => { if (press && e.pointerId === press.id) cancel(); });
+      const onClick = guard(e => {
+        if (now() > swallowUntil) return;
+        swallowUntil = -Infinity;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      });
+
+      const passive = { capture: true, passive: true };
+      const listeners = [
+        ["pointerdown", onDown, passive], ["pointermove", onMove, passive],
+        ["pointerup", onEnd, passive], ["pointercancel", onEnd, passive],
+        ["click", onClick, { capture: true }]
+      ];
+      for (const [type, fn, options] of listeners) window.addEventListener(type, fn, options);
+      cleanup = [
+        () => { for (const [type, fn, options] of listeners) window.removeEventListener(type, fn, options); },
+        cancel
+      ];
+    },
+
+    disable() {
+      const steps = cleanup;
+      cleanup = [];
+      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+    }
+  };
+}

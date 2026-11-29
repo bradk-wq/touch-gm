@@ -132,3 +132,12 @@ body.touch-gm.tgm-f-windows :is(.application, .app) .window-resize-handle {
 body.touch-gm.tgm-f-windows :is(.application, .app) .window-content {
   overscroll-behavior: contain;
 }
+
+/* ---- Feature: ui-touch (long-press = right-click outside the map) ---- */
+/* Keep iOS's own long-press callout from covering Foundry's context menus. */
+body.touch-gm.tgm-f-ui-touch :is(#interface, .application, .app) {
+  -webkit-touch-callout: none;
+}
+body.touch-gm.tgm-f-ui-touch :is(#interface, .application, .app) :is(input, textarea, [contenteditable]) {
+  -webkit-touch-callout: default;
+}
