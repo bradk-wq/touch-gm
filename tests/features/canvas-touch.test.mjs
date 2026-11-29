@@ -5,7 +5,10 @@ import { createTestCtx } from "../helpers/make-ctx.mjs";
 import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
 import { createFakeClock } from "../helpers/fake-clock.mjs";
 
-let clock, fake, ctx, feature, pixi, board, input;
+let clock, fake, ctx, feature, board, input;
+const pixi = [];
+const PIXI_TYPES = ["pointerdown", "pointermove", "pointerup", "pointercancel", "pointerover", "pointerout"];
+const pixiSpy = e => pixi.push(e);
 
 async function setup(overrides = {}) {
   document.body.innerHTML = '<canvas id="board"></canvas><input id="chat">';
@@ -15,15 +18,20 @@ async function setup(overrides = {}) {
   fake = createFakeAdapter(overrides);
   ctx = createTestCtx({ adapter: fake, settings: { fingerDrag: "pan", longPressMs: 500 } });
   ctx.input.modifiers = createModifiers({ now: clock.now, onChange: a => fake.setModifierKeys(a) });
+  for (const type of PIXI_TYPES) window.addEventListener(type, pixiSpy, true);
   feature = createCanvasTouchFeature({ now: clock.now, setTimer: clock.setTimer, clearTimer: clock.clearTimer, raf: fn => fn() });
   ctx.registry.register(feature);
   await ctx.registry.enableAll(ctx);
 }
-afterEach(() => { try { feature.disable(ctx); } catch { /* already disabled */ } pixi.length = 0; });
+afterEach(() => {
+  try { feature.disable(ctx); } catch { /* already disabled */ }
+  for (const type of PIXI_TYPES) window.removeEventListener(type, pixiSpy, true);
+  ctx.hub?.destroy();
+  pixi.length = 0;
+});
 
-// Stand-in for PIXI/Foundry: sees whatever gets past our window capture listener.
-pixi = [];
-for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) document.addEventListener(type, e => pixi.push(e), true);
+// Stand-in for PIXI/Foundry: like PIXI, it listens on window (capture) and was registered
+// after Touch GM's pointer hub (module load) but before the feature was enabled (ready).
 const pixiSeen = () => pixi.map(e => [e.type, e.pointerType, e.clientX, e.clientY, e.button]);
 
 function touch(type, id, x, y, { target = board } = {}) {
@@ -32,12 +40,30 @@ function touch(type, id, x, y, { target = board } = {}) {
   return e;
 }
 const tapAt = (x, y) => { touch("pointerdown", 1, x, y); touch("pointerup", 1, x, y); };
+const hover = (x, y) => ["pointermove", "mouse", x, y, -1];
+const noTouchReached = () => pixi.every(e => e.pointerType === "mouse");
 const state = () => ctx.registry.status().find(s => s.id === "canvas-touch").state;
 
 test("finger tap becomes a mouse down+up at the same point", async () => {
   await setup();
   tapAt(100, 100);
-  expect(pixiSeen()).toEqual([["pointerdown", "mouse", 100, 100, 0], ["pointerup", "mouse", 100, 100, 0]]);
+  expect(pixiSeen()).toEqual([hover(100, 100), ["pointerdown", "mouse", 100, 100, 0], ["pointerup", "mouse", 100, 100, 0]]);
+});
+
+test("PIXI listening on window capture before enable never sees real touch events", async () => {
+  await setup({ placeableAt: () => true });
+  tapAt(100, 100);
+  touch("pointerdown", 1, 10, 10); touch("pointermove", 1, 40, 10); touch("pointerup", 1, 40, 10);
+  touch("pointerover", 1, 40, 10); touch("pointerout", 1, 40, 10);
+  expect(pixi.length).toBeGreaterThan(0);
+  expect(noTouchReached()).toBe(true);
+});
+
+test("touch hover events on the map are swallowed", async () => {
+  await setup();
+  const e = touch("pointerover", 1, 5, 5);
+  expect(e.defaultPrevented).toBe(true);
+  expect(pixi).toEqual([]);
 });
 
 test("real touch events never reach Foundry", async () => {
@@ -54,6 +80,13 @@ test("ignores touches outside #board", async () => {
   expect(pixiSeen()).toEqual([["pointerdown", "touch", 5, 5, 0]]);
 });
 
+test("hardware Shift is carried on synthetic events", async () => {
+  await setup({ heldModifiers: () => ({ shift: true, ctrl: false, alt: false }) });
+  tapAt(1, 1);
+  expect(pixi.filter(e => e.type === "pointerdown")[0].shiftKey).toBe(true);
+  expect(fake.calls.filter(c => c[0] === "setModifierKeys").every(c => c[1].shift === false)).toBe(true);
+});
+
 test("drag on empty token layer pans", async () => {
   await setup();
   touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 150, 100);
@@ -65,26 +98,33 @@ test("finger drag set to select box-selects on the token layer", async () => {
   await setup();
   fake.settings.set("touch-gm.fingerDrag", "select");
   touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 150, 100); touch("pointerup", 1, 150, 100);
-  expect(pixiSeen().map(e => e[0])).toEqual(["pointerdown", "pointermove", "pointerup"]);
+  expect(pixiSeen().map(e => e[0])).toEqual(["pointermove", "pointerdown", "pointermove", "pointerup"]);
 });
 
 test("drag on a placeable is a left drag", async () => {
   await setup({ placeableAt: () => true });
   touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 130, 100); touch("pointerup", 1, 130, 100);
-  expect(pixiSeen()).toEqual([["pointerdown", "mouse", 100, 100, 0], ["pointermove", "mouse", 130, 100, -1], ["pointerup", "mouse", 130, 100, 0]]);
+  expect(pixiSeen()).toEqual([hover(100, 100), ["pointerdown", "mouse", 100, 100, 0], ["pointermove", "mouse", 130, 100, -1], ["pointerup", "mouse", 130, 100, 0]]);
   expect(fake.calls.some(c => c[0] === "pan")).toBe(false);
 });
 
 test("drag on the walls layer draws instead of panning", async () => {
   await setup({ activeLayerName: () => "walls" });
   touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 130, 100);
-  expect(pixiSeen()[0]).toEqual(["pointerdown", "mouse", 100, 100, 0]);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 100, 100, 0]);
+});
+
+test("a second finger cancels an unlocked wall drag instead of committing it", async () => {
+  await setup({ activeLayerName: () => "walls" });
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 130, 100); touch("pointerdown", 2, 300, 100);
+  expect(fake.calls.some(c => c[0] === "cancelDrag")).toBe(true);
+  expect(pixiSeen().some(e => e[0] === "pointerup")).toBe(false);
 });
 
 test("long-press is a right click", async () => {
   await setup();
   touch("pointerdown", 1, 20, 30); clock.advance(500); touch("pointerup", 1, 20, 30);
-  expect(pixiSeen()).toEqual([["pointerdown", "mouse", 20, 30, 2], ["pointerup", "mouse", 20, 30, 2]]);
+  expect(pixiSeen()).toEqual([hover(20, 30), ["pointerdown", "mouse", 20, 30, 2], ["pointerup", "mouse", 20, 30, 2]]);
 });
 
 test("long-press shows a progress ring that goes away", async () => {
@@ -107,7 +147,13 @@ test("tap while ping armed pings and disarms", async () => {
 test("tap near a door snaps to it", async () => {
   await setup({ doorControlPoints: () => [{ x: 110, y: 100 }] });
   tapAt(100, 100);
-  expect(pixiSeen()[0]).toEqual(["pointerdown", "mouse", 110, 100, 0]);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 110, 100, 0]);
+});
+
+test("tap on a token near a door selects the token, not the door", async () => {
+  await setup({ doorControlPoints: () => [{ x: 110, y: 100 }], placeableAt: () => true });
+  tapAt(100, 100);
+  expect(pixiSeen()[1]).toEqual(["pointerdown", "mouse", 100, 100, 0]);
 });
 
 test("pinch zooms around the midpoint", async () => {
@@ -116,10 +162,45 @@ test("pinch zooms around the midpoint", async () => {
   expect(fake.calls.filter(c => c[0] === "pan").at(-1)[1].scale).toBeCloseTo(2);
 });
 
-test("pointercancel ends synthetic drag", async () => {
+test("pointercancel ends synthetic drag by cancelling it, not committing it", async () => {
   await setup({ placeableAt: () => true });
   touch("pointerdown", 1, 10, 10); touch("pointermove", 1, 40, 10); touch("pointercancel", 1, 40, 10);
+  expect(fake.calls.some(c => c[0] === "cancelDrag")).toBe(true);
+  expect(pixiSeen().some(e => e[0] === "pointerup")).toBe(false);
+});
+
+test("falls back to mouse-up when Foundry has no drag to cancel", async () => {
+  await setup({ placeableAt: () => true, cancelDrag: () => false });
+  touch("pointerdown", 1, 10, 10); touch("pointermove", 1, 40, 10); touch("pointercancel", 1, 40, 10);
   expect(pixiSeen().at(-1)).toEqual(["pointerup", "mouse", 40, 10, 0]);
+});
+
+test("disable mid-drag cancels the drag", async () => {
+  await setup({ placeableAt: () => true });
+  touch("pointerdown", 1, 10, 10); touch("pointermove", 1, 40, 10);
+  feature.disable(ctx);
+  expect(fake.calls.some(c => c[0] === "cancelDrag")).toBe(true);
+});
+
+test("touches are ignored while the Pencil is down (palm rejection)", async () => {
+  await setup();
+  ctx.input.pen.down = true;
+  const e = touch("pointerdown", 1, 50, 50);
+  clock.advance(600);
+  touch("pointerup", 1, 50, 50);
+  expect(e.defaultPrevented).toBe(true);
+  expect(pixi).toEqual([]);
+});
+
+test("palm touches right after the Pencil lifts are ignored", async () => {
+  await setup();
+  ctx.input.pen.lastAt = clock.now();
+  clock.advance(200);
+  tapAt(50, 50);
+  expect(pixi).toEqual([]);
+  clock.advance(400);
+  tapAt(50, 50);
+  expect(pixi.length).toBe(3);
 });
 
 test("ignores input while canvas not ready", async () => {
@@ -151,7 +232,7 @@ test("Shift once applies to the next tap only", async () => {
   await setup();
   ctx.input.modifiers.tap("shift");
   tapAt(1, 1); tapAt(300, 300);
-  expect(pixi.map(e => e.shiftKey)).toEqual([true, true, false, false]);
+  expect(pixi.map(e => e.shiftKey)).toEqual([true, true, true, false, false, false]);
 });
 
 test("downKeys resynced after external clear", async () => {

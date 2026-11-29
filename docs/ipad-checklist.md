@@ -9,9 +9,9 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Foundry shows the installed version matching the GitHub release.
 
 ## Safe mode
-- [ ] Settings → Touch GM → "Touch GM on this device" = **Off (safe mode)** → reload → Foundry behaves exactly as without the module.
+- [ ] Settings → Touch GM → "Touch GM on this device" = **Off (safe mode)** → reload → a notice says your previous performance settings were put back → reload again → Foundry behaves exactly as without the module.
 - [ ] Set it back to **Auto** → reload → the welcome notice appeared only the first time.
-- [ ] On a desktop browser (no touch screen), nothing looks or behaves differently.
+- [ ] On a desktop browser, nothing looks or behaves differently — including a touchscreen laptop if you have one.
 
 ## Browser setup
 - [ ] Tapping into a text box (chat, a sheet field) does **not** zoom the page.

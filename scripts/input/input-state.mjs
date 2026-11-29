@@ -7,6 +7,8 @@ export function createInputState({ modifiers }) {
   const listeners = new Set();
   return {
     modifiers,
+    /** Apple Pencil activity, for palm rejection: {down, lastAt (ms, performance.now)} */
+    pen: { down: false, lastAt: -Infinity },
     get armed() { return armed; },
     set armed(value) {
       if (value === armed) return;

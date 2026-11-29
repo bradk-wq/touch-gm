@@ -6,15 +6,22 @@
  *   tap → click (snapped to a nearby door icon)   long-press → right-click
  *   drag on a token/placeable or in a drawing tool → left-drag
  *   drag on empty map (token tools) → pan          two fingers → pan + pinch zoom
+ *
+ * Events arrive through ctx.hub, whose window listener is installed at module load —
+ * before PIXI's — so consumed touch events never reach Foundry. An interrupted drag
+ * (iOS gesture, second finger, feature turned off) is cancelled, not committed.
+ * Touches while the Pencil is in use (or just after) are treated as a resting palm.
  */
 import { createGestureRecognizer } from "../input/gestures.mjs";
 import { createSynth, isSynthetic } from "../input/synth.mjs";
 import { decideDragMode, snapToTargets } from "../input/router.mjs";
 import { viewForGesture } from "../input/view-math.mjs";
+import { combineModifiers } from "../input/modifiers.mjs";
 
 const REQUIRED = ["canvas.pan", "canvas.canvasCoordinatesFromClient", "MouseInteractionManager.DOUBLE_CLICK_TIME_MS"];
-const EVENTS = ["pointerdown", "pointermove", "pointerup", "pointercancel"];
+const HOVER = new Set(["pointerover", "pointerout", "pointerenter", "pointerleave"]);
 const DOUBLE_CLICK_MS = 400;
+const PALM_MS = 300;
 
 export function createCanvasTouchFeature({
   now = () => performance.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = id => clearTimeout(id),
@@ -27,6 +34,7 @@ export function createCanvasTouchFeature({
     label: "TOUCHGM.Feature.canvas-touch",
 
     requires(ctx) {
+      if (!ctx.hub) return "the pointer hub was not installed at module load";
       if (!ctx.adapter.boardElement()) return "the map canvas (#board) was not found";
       const probe = new Map(ctx.adapter.probe().map(p => [p.name, p.ok]));
       const missing = REQUIRED.filter(name => probe.get(name) === false);
@@ -36,10 +44,17 @@ export function createCanvasTouchFeature({
     enable(ctx) {
       const { adapter, input, settings, registry } = ctx;
       const board = adapter.boardElement();
-      const activeMods = () => input.modifiers?.active() ?? { shift: false, ctrl: false, alt: false };
+      const barMods = () => input.modifiers?.active() ?? { shift: false, ctrl: false, alt: false };
       const consume = () => input.modifiers?.consume();
-      const synth = createSynth({ target: board, getModifiers: activeMods, beforeEmit: () => adapter.setModifierKeys(activeMods()) });
+      const synth = createSynth({
+        target: board,
+        getModifiers: () => combineModifiers(barMods(), adapter.heldModifiers()),
+        beforeEmit: () => adapter.setModifierKeys(barMods())
+      });
       const tracked = new Set();
+      const palms = new Set();
+      const penBusy = () => !!input.pen?.down || now() - (input.pen?.lastAt ?? -Infinity) < PALM_MS;
+      let last = { x: 0, y: 0 };
       let drag = null;      // "left" | "pan" | null
       let gesture = null;   // {startView, startWorld, startDist?}
       let frame = null;     // pending view for the next animation frame
@@ -79,7 +94,8 @@ export function createCanvasTouchFeature({
               input.armed = null;
               break;
             }
-            const p = snapToTargets({ x: g.x, y: g.y }, adapter.doorControlPoints());
+            const onPlaceable = adapter.placeableAt(adapter.clientToCanvas({ x: g.x, y: g.y }));
+            const p = onPlaceable ? { x: g.x, y: g.y } : snapToTargets({ x: g.x, y: g.y }, adapter.doorControlPoints());
             synth.down(p.x, p.y);
             synth.up(p.x, p.y);
             consume();
@@ -109,7 +125,7 @@ export function createCanvasTouchFeature({
             else if (drag === "pan") schedulePan({ x: g.x, y: g.y }, 1);
             break;
           case "drag-end":
-            if (drag === "left") { synth.up(g.x, g.y); consume(); }
+            if (drag === "left") { finishLeft(g.x, g.y, g.cancelled); consume(); }
             drag = null; gesture = null;
             break;
           case "two-start":
@@ -124,34 +140,51 @@ export function createCanvasTouchFeature({
         }
       };
 
+      // Cancelled drags are undone through Foundry's own cancel; mouse-up only if there's none.
+      function finishLeft(x, y, cancelled) {
+        if (cancelled && adapter.cancelDrag()) synth.reset();
+        else synth.up(x, y);
+      }
+
       const recognizer = createGestureRecognizer({ longPressMs: settings.get("longPressMs", 500), onGesture, now, setTimer, clearTimer });
 
+      /** @returns {boolean} true = consumed (Foundry never sees it) */
       const onPointer = registry.guard("canvas-touch", e => {
-        if (isSynthetic(e) || e.pointerType !== "touch") return;
+        if (isSynthetic(e) || e.pointerType !== "touch") return false;
+        const id = e.pointerId;
         if (e.type === "pointerdown") {
-          if (e.target !== board || !adapter.canvasReady()) return;
-          tracked.add(e.pointerId);
-        } else if (!tracked.has(e.pointerId)) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        const p = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          if (e.target !== board || !adapter.canvasReady()) return false;
+          if (penBusy()) { palms.add(id); return true; }
+          tracked.add(id);
+        } else if (palms.has(id)) {
+          if (e.type === "pointerup" || e.type === "pointercancel") palms.delete(id);
+          return true;
+        } else if (HOVER.has(e.type)) {
+          return e.target === board || tracked.has(id);
+        } else if (!tracked.has(id)) {
+          return false;
+        }
+        const p = { id, x: e.clientX, y: e.clientY };
+        if (id === [...tracked][0]) last = { x: p.x, y: p.y };
         if (e.type === "pointerdown") recognizer.down(p);
         else if (e.type === "pointermove") recognizer.move(p);
         else {
-          tracked.delete(e.pointerId);
+          tracked.delete(id);
           if (e.type === "pointerup") recognizer.up(p); else recognizer.cancel(p);
         }
+        return true;
       });
 
-      const options = { capture: true, passive: false };
-      for (const type of EVENTS) window.addEventListener(type, onPointer, options);
+      const offHandler = ctx.hub.setHandler("touch", onPointer);
       const previousDoubleClick = adapter.setDoubleClickTime(DOUBLE_CLICK_MS);
       const offTearDown = adapter.onHook("canvasTearDown", registry.guard("canvas-touch", () => {
         recognizer.reset(); tracked.clear(); removeRing(); drag = null; gesture = null;
       }));
 
       cleanup = [
-        () => { for (const type of EVENTS) window.removeEventListener(type, onPointer, options); },
+        () => { if (drag === "left") finishLeft(last.x, last.y, true); drag = null; },
+        offHandler,
+        () => { tracked.clear(); palms.clear(); },
         () => adapter.setDoubleClickTime(previousDoubleClick),
         offTearDown,
         () => { recognizer.reset(); removeRing(); }

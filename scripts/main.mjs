@@ -8,7 +8,8 @@ import { createBootstrap } from "./core/bootstrap.mjs";
 import { captureWindowErrors } from "./core/log.mjs";
 import { createStatusAppClass } from "./ui/status-app.mjs";
 import { createBrowserFeature } from "./features/browser.mjs";
-import { createPerfFeature, applyPreset, revertPreset } from "./features/perf.mjs";
+import { createPerfFeature, applyPreset, revertPreset, undoPresetWhenInactive } from "./features/perf.mjs";
+import { createPointerHub } from "./input/pointer-hub.mjs";
 import { createCanvasTouchFeature } from "./features/canvas-touch.mjs";
 import { createPencilFeature } from "./features/pencil.mjs";
 import { createModifierBarFeature } from "./features/modifier-bar.mjs";
@@ -16,15 +17,21 @@ import { createTokenHudFeature } from "./features/token-hud.mjs";
 
 let boot = null;
 
+// Installed at module load, before Foundry creates the canvas: PIXI's own window listeners
+// come later, so this one runs first and can keep real touch/pen events away from Foundry.
+// It does nothing until a feature plugs in a handler (only on active devices).
+const hub = createPointerHub(window, { onError: err => boot?.ctx.log.add("error", "pointer-hub", err?.message ?? String(err), err?.stack) });
+
 Hooks.once("init", () => {
   registerSettings(game.settings);
   const adapter = createFoundryAdapter();
   const env = {
     maxTouchPoints: globalThis.navigator?.maxTouchPoints ?? 0,
-    anyCoarse: globalThis.matchMedia?.("(any-pointer: coarse)")?.matches ?? false
+    primaryCoarse: globalThis.matchMedia?.("(pointer: coarse)")?.matches ?? false,
+    platform: globalThis.navigator?.platform ?? ""
   };
   const features = [createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature()];
-  boot = createBootstrap({ adapter, features, env });
+  boot = createBootstrap({ adapter, features, env, hub, onInactive: undoPresetWhenInactive });
   captureWindowErrors(boot.ctx.log);
   const ctx = boot.ctx;
   const preset = {

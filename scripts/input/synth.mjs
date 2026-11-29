@@ -27,9 +27,17 @@ export function createSynth({ target, getModifiers, beforeEmit = () => {} }) {
 
   const bit = button => (button === 2 ? 2 : button === 1 ? 4 : 1);
   return {
-    down(x, y, button = 0) { pressed |= bit(button); return emit("pointerdown", x, y, button, pressed); },
+    // From rest, hover first: Foundry only arms click handlers after the pointer is over an object.
+    down(x, y, button = 0) {
+      if (pressed === 0) emit("pointermove", x, y, -1, 0);
+      pressed |= bit(button);
+      return emit("pointerdown", x, y, button, pressed);
+    },
     move(x, y) { return emit("pointermove", x, y, -1, pressed); },
     up(x, y, button = 0) { pressed &= ~bit(button); return emit("pointerup", x, y, button, pressed); },
-    rightClick(x, y) { this.down(x, y, 2); this.up(x, y, 2); }
+    rightClick(x, y) { this.down(x, y, 2); this.up(x, y, 2); },
+    /** Forget held buttons without dispatching (after Foundry cancelled the drag). */
+    reset() { pressed = 0; },
+    get pressed() { return pressed !== 0; }
   };
 }

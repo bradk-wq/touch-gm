@@ -1,13 +1,14 @@
 /**
  * Decide whether Touch GM runs on this device.
- * Auto = a multi-touch device whose input includes a coarse pointer (iPadOS reports
- * itself as a Mac, so user-agent sniffing is unreliable).
- * @param {{mode: string, maxTouchPoints: number, anyCoarse: boolean}} info
+ * Auto = a multi-touch device whose PRIMARY pointer is coarse (a tablet), so touchscreen
+ * laptops stay untouched. iPadOS reports itself as "MacIntel" (with touch points, unlike a
+ * real Mac) and its primary pointer turns fine when a Magic Keyboard trackpad is attached.
+ * @param {{mode: string, maxTouchPoints: number, primaryCoarse: boolean, platform: string}} info
  */
-export function shouldActivate({ mode, maxTouchPoints, anyCoarse }) {
+export function shouldActivate({ mode, maxTouchPoints, primaryCoarse, platform }) {
   if (mode === "on") return true;
   if (mode === "off") return false;
-  return maxTouchPoints > 1 && anyCoarse;
+  return maxTouchPoints > 1 && (primaryCoarse || platform === "MacIntel");
 }
 
 /** True when dotted version `a` is newer than `b` (numeric, segment by segment). */

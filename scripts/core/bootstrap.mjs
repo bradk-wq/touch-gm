@@ -10,9 +10,10 @@ import { createModifiers } from "../input/modifiers.mjs";
 import { createInputState } from "../input/input-state.mjs";
 
 /**
- * @param {{adapter: object, features: object[], env: {maxTouchPoints: number, anyCoarse: boolean}}} deps
+ * @param {{adapter: object, features: object[], env: {maxTouchPoints: number, primaryCoarse: boolean, platform: string},
+ *   hub?: object, onInactive?: (ctx: object) => Promise<void>|void}} deps
  */
-export function createBootstrap({ adapter, features, env }) {
+export function createBootstrap({ adapter, features, env, hub = null, onInactive = null }) {
   const settings = createModuleSettings(adapter);
   const t = (key, data) => adapter.localize(key, data);
   const notify = { info: msg => adapter.notify("info", msg), warn: msg => adapter.notify("warn", msg) };
@@ -22,7 +23,7 @@ export function createBootstrap({ adapter, features, env }) {
     isOn: id => settings.get(`feature-${id}`, true) !== false
   });
   const modifiers = createModifiers({ onChange: active => adapter.setModifierKeys(active) });
-  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, input: createInputState({ modifiers }) };
+  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, input: createInputState({ modifiers }) };
 
   const active = shouldActivate({ mode: settings.get("enabled", "auto"), ...env });
   if (active) globalThis.document?.body?.classList.add("touch-gm");
@@ -32,7 +33,7 @@ export function createBootstrap({ adapter, features, env }) {
   return {
     active, ctx,
     async start() {
-      if (!active) return;
+      if (!active) { await onInactive?.(ctx); return; }
       await registry.enableAll(ctx);
       const { current, verified } = adapter.versionInfo();
       if (needsVersionReminder({ current, verified, lastAck: settings.get("lastVersionAck", "") })) {

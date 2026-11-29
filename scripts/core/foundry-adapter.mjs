@@ -19,6 +19,7 @@ export function createFoundryAdapter(g = globalThis) {
     return key ? km.MODIFIER_CODES?.[key]?.[0] : undefined;
   };
   const MODS = { shift: "SHIFT", ctrl: "CONTROL", alt: "ALT" };
+  const ours = new Set(); // modifier key codes this module added to downKeys
 
   const adapter = {
     versionInfo: () => ({
@@ -65,15 +66,35 @@ export function createFoundryAdapter(g = globalThis) {
       return doors.map(d => adapter.canvasToClient({ x: d.x + (d.width ?? 0) / 2, y: d.y + (d.height ?? 0) / 2 }));
     },
 
+    // Only ever removes codes it added itself, so a Shift held on a hardware keyboard survives.
     setModifierKeys(active = {}) {
       const keys = g.game?.keyboard?.downKeys;
       if (!keys) return;
       for (const [flag, name] of Object.entries(MODS)) {
         const code = modifierCode(name);
         if (!code) continue;
-        if (active[flag]) keys.add(code); else keys.delete(code);
+        if (active[flag]) {
+          if (!keys.has(code)) { keys.add(code); ours.add(code); }
+        } else if (ours.has(code)) {
+          keys.delete(code); ours.delete(code);
+        }
       }
     },
+    /** Modifiers held on a hardware keyboard (not the ones this module added). */
+    heldModifiers() {
+      const keys = g.game?.keyboard?.downKeys ?? new Set();
+      const km = KM();
+      const held = name => (km?.MODIFIER_CODES?.[km.MODIFIER_KEYS?.[name]] ?? []).some(code => keys.has(code) && !ours.has(code));
+      return { shift: held("SHIFT"), ctrl: held("CONTROL"), alt: held("ALT") };
+    },
+    /** Cancel Foundry's in-progress mouse workflow (e.g. a token drag). True if one was cancelled. */
+    cancelDrag() {
+      const manager = cv()?.currentMouseManager;
+      if (!manager?.cancel) return false;
+      manager.cancel();
+      return true;
+    },
+    copyText: text => g.game.clipboard.copyPlainText(text),
     pressKey(code, { shift = false, ctrl = false, alt = false } = {}) {
       const options = { shiftKey: shift, ctrlKey: ctrl, altKey: alt };
       KM().emulateKeypress(false, code, options);
@@ -121,6 +142,8 @@ export function createFoundryAdapter(g = globalThis) {
         "KeyboardManager.MODIFIER_CODES": () => modifierCode("SHIFT"),
         "KeyboardManager.emulateKeypress": () => typeof KM()?.emulateKeypress === "function",
         "MouseInteractionManager.DOUBLE_CLICK_TIME_MS": () => typeof MIM()?.DOUBLE_CLICK_TIME_MS === "number",
+        "MouseInteractionManager.cancel": () => typeof MIM()?.prototype?.cancel === "function",
+        "game.clipboard.copyPlainText": () => typeof g.game?.clipboard?.copyPlainText === "function",
         "ui.controls.activate": () => typeof g.ui?.controls?.activate === "function",
         "DialogV2.confirm": () => typeof g.foundry?.applications?.api?.DialogV2?.confirm === "function"
       };

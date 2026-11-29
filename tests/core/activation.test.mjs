@@ -1,14 +1,17 @@
 import { shouldActivate, isNewerVersion, needsVersionReminder } from "../../scripts/core/activation.mjs";
 
 test.each([
-  ["on", 0, false, true], ["off", 5, true, false], ["auto", 5, true, true],
-  ["auto", 5, false, false], ["auto", 0, true, false], ["auto", 1, true, false]
-])("shouldActivate(%s, %i, %s) = %s", (mode, maxTouchPoints, anyCoarse, want) => {
-  expect(shouldActivate({ mode, maxTouchPoints, anyCoarse })).toBe(want);
+  ["on", 0, false, "Win32", true], ["off", 5, true, "iPad", false], ["auto", 5, true, "Linux armv8l", true],
+  ["auto", 0, true, "Win32", false], ["auto", 1, true, "Win32", false],
+  ["auto", 10, false, "Win32", false],   // touchscreen laptop: primary pointer is a mouse/trackpad
+  ["auto", 5, false, "MacIntel", true],  // iPad with Magic Keyboard trackpad reports a fine pointer
+  ["auto", 0, false, "MacIntel", false]  // a real Mac has no touch points
+])("shouldActivate(%s, %i, %s, %s) = %s", (mode, maxTouchPoints, primaryCoarse, platform, want) => {
+  expect(shouldActivate({ mode, maxTouchPoints, primaryCoarse, platform })).toBe(want);
 });
 
 test("unknown mode behaves like auto", () => {
-  expect(shouldActivate({ mode: "weird", maxTouchPoints: 5, anyCoarse: true })).toBe(true);
+  expect(shouldActivate({ mode: "weird", maxTouchPoints: 5, primaryCoarse: true, platform: "iPad" })).toBe(true);
 });
 
 test("isNewerVersion", () => {

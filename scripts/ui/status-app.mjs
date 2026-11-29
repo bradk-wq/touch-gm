@@ -2,6 +2,8 @@
  * Touch GM status panel (Settings → Touch GM → Status): feature states, Foundry
  * checks, the diagnostics log, and a Copy button so the user can send a report.
  */
+import { copyWithFallback } from "./clipboard.mjs";
+
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const same = key => key;
 
@@ -63,7 +65,23 @@ export function createStatusAppClass(ctx, extras = {}) {
       window: { title: "TOUCHGM.Status.Title", resizable: true },
       position: { width: 560, height: "auto" },
       actions: {
-        async copy() { await globalThis.navigator?.clipboard?.writeText(statusReport(data())); ctx.notify.info(ctx.t("TOUCHGM.Status.Copied")); },
+        async copy() {
+          const report = statusReport(data());
+          if (await copyWithFallback(report, { primary: text => ctx.adapter.copyText(text) })) {
+            ctx.notify.info(ctx.t("TOUCHGM.Status.Copied"));
+            return;
+          }
+          // Couldn't copy (e.g. plain-HTTP server): show the text so it can be copied by hand.
+          ctx.notify.warn(ctx.t("TOUCHGM.Status.CopyFailed"));
+          const area = document.createElement("textarea");
+          area.className = "tgm-report";
+          area.readOnly = true;
+          area.rows = 10;
+          area.value = report;
+          this.element.querySelector(".tgm-status footer")?.after(area);
+          area.focus();
+          area.select();
+        },
         clear() { ctx.log.clear(); this.render(); },
         async applyPreset() { await extras.preset?.apply(); this.render(); },
         async revertPreset() { await extras.preset?.revert(); this.render(); }

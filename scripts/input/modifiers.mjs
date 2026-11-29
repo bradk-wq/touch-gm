@@ -4,6 +4,9 @@
  */
 const KEYS = ["shift", "ctrl", "alt"];
 
+/** OR two {shift, ctrl, alt} sets (e.g. on-screen bar + hardware keyboard). */
+export const combineModifiers = (a = {}, b = {}) => ({ shift: !!(a.shift || b.shift), ctrl: !!(a.ctrl || b.ctrl), alt: !!(a.alt || b.alt) });
+
 export function createModifiers({ lockMs = 300, now = () => performance.now(), onChange = () => {} } = {}) {
   const state = { shift: "off", ctrl: "off", alt: "off" };
   const lastTap = { shift: -Infinity, ctrl: -Infinity, alt: -Infinity };

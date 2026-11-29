@@ -2,13 +2,13 @@
 import { createBootstrap } from "../../scripts/core/bootstrap.mjs";
 import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
 
-const touchEnv = { maxTouchPoints: 5, anyCoarse: true };
+const touchEnv = { maxTouchPoints: 5, primaryCoarse: true, platform: "MacIntel" };
 const feature = () => ({ id: "browser", label: "B", requires: () => true, enable: vi.fn(), disable: vi.fn() });
 beforeEach(() => { document.body.className = ""; });
 
 test("inactive device: no body class, features never enabled", async () => {
   const f = feature();
-  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [f], env: { maxTouchPoints: 0, anyCoarse: false } });
+  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [f], env: { maxTouchPoints: 0, primaryCoarse: false, platform: "Win32" } });
   await boot.start();
   expect(boot.active).toBe(false);
   expect(document.body.classList.contains("touch-gm")).toBe(false);
@@ -58,4 +58,22 @@ test("ctx.input.modifiers keeps Foundry's held keys in sync", () => {
   const boot = createBootstrap({ adapter, features: [], env: touchEnv });
   boot.ctx.input.modifiers.tap("alt");
   expect(adapter.calls).toContainEqual(["setModifierKeys", { shift: false, ctrl: false, alt: true }]);
+});
+
+test("an inactive device runs onInactive (e.g. to undo the performance preset)", async () => {
+  const onInactive = vi.fn();
+  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [], env: { maxTouchPoints: 0, primaryCoarse: false, platform: "Win32" }, onInactive });
+  await boot.start();
+  expect(onInactive).toHaveBeenCalledWith(boot.ctx);
+});
+
+test("an active device doesn't run onInactive", async () => {
+  const onInactive = vi.fn();
+  await createBootstrap({ adapter: createFakeAdapter(), features: [], env: touchEnv, onInactive }).start();
+  expect(onInactive).not.toHaveBeenCalled();
+});
+
+test("ctx carries the pointer hub it was given", () => {
+  const hub = { setHandler: () => () => {} };
+  expect(createBootstrap({ adapter: createFakeAdapter(), features: [], env: touchEnv, hub }).ctx.hub).toBe(hub);
 });

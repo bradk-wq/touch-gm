@@ -3,6 +3,7 @@ import { createLog } from "../../scripts/core/log.mjs";
 import { createRegistry } from "../../scripts/core/feature-registry.mjs";
 import { createModuleSettings, MODULE_ID } from "../../scripts/core/settings.mjs";
 import { createInputState } from "../../scripts/input/input-state.mjs";
+import { createPointerHub } from "../../scripts/input/pointer-hub.mjs";
 
 /** A ctx like the one bootstrap builds, on top of the fake adapter. */
 export function createTestCtx({ adapter = createFakeAdapter(), settings: initial = {} } = {}) {
@@ -13,5 +14,6 @@ export function createTestCtx({ adapter = createFakeAdapter(), settings: initial
   const t = (key, data) => adapter.localize(key, data);
   const settings = createModuleSettings(adapter);
   const registry = createRegistry({ log, notify: notify.warn, t, isOn: () => true });
-  return { moduleId: MODULE_ID, adapter, settings, log, notify, notices, t, registry, input: createInputState({ modifiers: null }) };
+  const hub = typeof window === "undefined" ? null : createPointerHub(window);
+  return { moduleId: MODULE_ID, adapter, settings, log, notify, notices, t, registry, hub, input: createInputState({ modifiers: null }) };
 }

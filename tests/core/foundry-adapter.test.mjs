@@ -15,7 +15,7 @@ function fakeGlobals() {
     MODIFIER_CODES: { Shift: ["ShiftLeft", "ShiftRight"], Control: ["ControlLeft", "ControlRight"], Alt: ["AltLeft", "AltRight"] },
     emulateKeypress: emulate
   };
-  const MIM = { DOUBLE_CLICK_TIME_MS: 250 };
+  const MIM = { DOUBLE_CLICK_TIME_MS: 250, prototype: { cancel() {} } };
   const settingsMap = new Map([["core.maxFPS", {}]]);
   const store = { "core.maxFPS": 60 };
   const token = { document: { rotation: 90 }, rotate: vi.fn() };
@@ -28,6 +28,7 @@ function fakeGlobals() {
       modules: new Map([["touch-gm", { compatibility: { verified: "14.370" } }]]),
       system: { id: "dnd5e" },
       keyboard: { downKeys: new Set() },
+      clipboard: { copyPlainText: async () => {} },
       i18n: { localize: k => `L:${k}`, format: (k, d) => `F:${k}:${JSON.stringify(d)}` },
       settings: {
         settings: settingsMap,
@@ -76,6 +77,33 @@ test("setModifierKeys leaves real keys alone", () => {
   env.g.game.keyboard.downKeys.add("KeyW");
   a.setModifierKeys({ alt: true }); a.setModifierKeys({});
   expect([...env.g.game.keyboard.downKeys]).toEqual(["KeyW"]);
+});
+
+test("setModifierKeys leaves real modifier keys alone", () => {
+  env.g.game.keyboard.downKeys.add("ShiftLeft"); // held on the Magic Keyboard
+  a.setModifierKeys({ shift: false, ctrl: false, alt: false });
+  expect(env.g.game.keyboard.downKeys.has("ShiftLeft")).toBe(true);
+});
+
+test("heldModifiers reports hardware keys, not the ones we added", () => {
+  a.setModifierKeys({ ctrl: true });
+  env.g.game.keyboard.downKeys.add("ShiftRight");
+  expect(a.heldModifiers()).toEqual({ shift: true, ctrl: false, alt: false });
+});
+
+test("cancelDrag cancels Foundry's current mouse workflow", () => {
+  const cancel = vi.fn();
+  env.g.canvas.currentMouseManager = { cancel };
+  expect(a.cancelDrag()).toBe(true);
+  expect(cancel).toHaveBeenCalled();
+  env.g.canvas.currentMouseManager = null;
+  expect(a.cancelDrag()).toBe(false);
+});
+
+test("copyText uses Foundry's clipboard helper", async () => {
+  env.g.game.clipboard = { copyPlainText: vi.fn(async () => {}) };
+  await a.copyText("report");
+  expect(env.g.game.clipboard.copyPlainText).toHaveBeenCalledWith("report");
 });
 
 test("pressKey emulates down then up with modifiers", () => {

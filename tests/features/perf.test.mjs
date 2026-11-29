@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { applyPreset, revertPreset, estimateSceneLoad, createPerfFeature, PRESET } from "../../scripts/features/perf.mjs";
+import { applyPreset, revertPreset, estimateSceneLoad, createPerfFeature, undoPresetWhenInactive, PRESET } from "../../scripts/features/perf.mjs";
 import { createTestCtx } from "../helpers/make-ctx.mjs";
 import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
 
@@ -80,4 +80,19 @@ test("no warning for a light scene or no scene", async () => {
   ctx.adapter.settings.set("touch-gm.presetApplied", true);
   await createPerfFeature().enable(ctx);
   expect(ctx.notices.filter(n => n[0] === "warn")).toHaveLength(0);
+});
+
+test("safe mode / inactive device: an applied preset is undone and the user is told", async () => {
+  const { ctx, store } = ctxWithCore();
+  await applyPreset(ctx);
+  await undoPresetWhenInactive(ctx);
+  expect(store["core.maxFPS"]).toBe(60);
+  expect(ctx.notices).toContainEqual(["info", "TOUCHGM.Notify.PresetReverted"]);
+});
+
+test("inactive device without a preset: nothing changes", async () => {
+  const { ctx, adapter } = ctxWithCore();
+  await undoPresetWhenInactive(ctx);
+  expect(adapter.calls.some(c => c[0] === "setSetting")).toBe(false);
+  expect(ctx.notices).toEqual([]);
 });
