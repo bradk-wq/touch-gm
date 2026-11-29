@@ -44,3 +44,11 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Token Action HUD still appears when you select a token, and its buttons work by tap.
 - [ ] Switch scenes mid-gesture (or let a scene load): nothing gets stuck.
 - [ ] Swipe up to the home screen in the middle of a drag, come back: the token isn't stuck to your finger.
+
+## Apple Pencil
+- [ ] Pencil tap selects; Pencil drag on empty map draws a selection box (like a mouse).
+- [ ] Pencil drag moves a token precisely; the ruler shows while dragging.
+- [ ] Walls tool: Pencil draws walls exactly where you point.
+- [ ] Hold the Pencil still on the map: a ping appears (Foundry's own long-press ping).
+- [ ] If your iPad + Pencil support hover: hovering over a token shows its name/border like a mouse hover.
+- [ ] With Shift on in the bar, a Pencil drag ignores grid snapping.
