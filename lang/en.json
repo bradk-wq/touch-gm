@@ -51,7 +51,11 @@
       "ui-touch": "Long-press for right-click menus",
       "drag-drop": "Touch drag-and-drop helper (turn on if dragging from the sidebar doesn't work)",
       "ui-sizing": "Touch-sized Foundry controls",
-      "dnd5e-sheets": "Touch-sized D&D 5e sheets"
+      "dnd5e-sheets": "Touch-sized D&D 5e sheets",
+      "ui-modifiers": "On-screen Shift/Ctrl/Alt for sheet and chat rolls",
+      "combat-chat": "Touch-sized combat tracker and chat",
+      "dnd5e-chat": "Touch-sized D&D 5e chat cards and damage buttons",
+      "tah": "Touch-friendly Token Action HUD"
     },
     "Notify": {
       "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details.",
@@ -85,9 +89,9 @@
       }
     },
     "Bar": {
-      "shift": "Shift: add to selection / ignore grid snapping. Tap = next action, double-tap = lock.",
-      "ctrl": "Ctrl: Foundry's Ctrl actions (e.g. chain walls). Tap = next action, double-tap = lock.",
-      "alt": "Alt: Foundry's Alt actions (e.g. roll with advantage). Tap = next action, double-tap = lock.",
+      "shift": "Shift: add to selection / ignore grid snapping; on D&D 5e rolls, skip the roll dialog. Tap = next action, double-tap = lock.",
+      "ctrl": "Ctrl: Foundry's Ctrl actions (e.g. chain walls); on D&D 5e rolls, roll with disadvantage. Tap = next action, double-tap = lock.",
+      "alt": "Alt: Foundry's Alt actions; on D&D 5e rolls, roll with advantage. Tap = next action, double-tap = lock.",
       "target": "Target mode: tap tokens to target them",
       "measure": "Measure: drag to use the ruler",
       "ping": "Ping: tap the map to ping that spot",

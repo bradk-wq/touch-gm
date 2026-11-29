@@ -107,3 +107,10 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Right-click menu items (from a long-press) are tall enough to pick the right one.
 - [ ] On a character sheet: the item "…" menu buttons, equip/prepare toggles, config cog and tabs are easy to tap.
 - [ ] Nothing on the sheet overlaps or is cut off after the sizing changes (note any spot that looks broken).
+
+## Rolling with the bar (D&D 5e)
+- [ ] Tap **Alt** on the bar, then tap an attack on a sheet: it rolls with advantage and skips the dialog.
+- [ ] Tap **Ctrl**, then an attack: disadvantage. Tap **Shift**, then an attack: a normal roll with no dialog.
+- [ ] After that roll, the next thing you tap behaves normally (the key turned itself off).
+- [ ] Double-tap **Alt** (locked), roll twice: both with advantage; tap Alt again to unlock.
+- [ ] On a chat card, long-press a target pill (the target chips): its menu opens.
