@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 4 (Scene setup tools): research + write the plan.
+Stage 4: execute `plans/2026-11-29-touch-gm-stage-4.md` on `feat/stage-4` (ledger `.superpowers/sdd/2026-11-29-touch-gm-stage-4/progress.md`).
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -52,3 +52,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 3 researched (dnd5e areKeysPressed reads downKeys; target-pill needs pointerup button 2; TAH drags by touch already) and planned.
 - 2026-11-29: Stage 3 Tasks 1–3 done (full right-click on long-press, bar modifiers for dnd5e rolls, combat/chat/TAH sizing); 285 tests.
 - 2026-11-29: Stage 3 reviewed (1 Critical + 4 Important fixed test-first, 5 minors deferred) and merged; 289 tests.
+- 2026-11-29: Stage 4 researched (v14 ShapeControls#handles, controlIcon) and planned.
