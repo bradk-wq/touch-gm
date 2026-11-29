@@ -259,3 +259,28 @@ body.touch-gm.tgm-f-tah #token-action-hud [data-part="dragHudButton"] {
 body.touch-gm.tgm-f-tah #token-action-hud .tah-action-button {
   min-height: 44px;
 }
+
+/* ---- Feature: scene-tools (scene-prep UI) ---- */
+/* VERIFY every selector against the v14 DOM. */
+body.touch-gm.tgm-f-scene-tools #scene-controls :is(button, .control, .tool, [data-tool], [data-control]) {
+  min-width: 44px;
+  min-height: 44px;
+}
+body.touch-gm.tgm-f-scene-tools :is(#placeables-palette, .placeables-palette) :is(li, button, .entry, [data-action]) {
+  min-height: 44px;
+}
+body.touch-gm.tgm-f-scene-tools :is(.filepicker, .file-picker) :is(.directory li, .files-list li, li.file, li.dir, .file, .directory-item) {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+body.touch-gm.tgm-f-scene-tools :is(.filepicker, .file-picker) :is(button, .header-control, [data-action]) {
+  min-height: 44px;
+}
+body.touch-gm.tgm-f-scene-tools :is(.filepicker, .file-picker) :is(input, select) {
+  min-height: 36px;
+  font-size: 16px;
+}
+body.touch-gm.tgm-f-scene-tools :is(#navigation, #scene-navigation) :is(li, .scene, .nav-item, button) {
+  min-height: 40px;
+}

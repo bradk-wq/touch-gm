@@ -51,3 +51,8 @@ test("damage tray sizing targets the multiplier buttons without forcing widths",
   expect(rules).toContain(".multiplier-button");
   expect(rules).not.toMatch(/damage-application[^{]*\bbutton\)?\s*\{[^}]*min-width/);
 });
+
+test("scene-tools rules cover tool palettes, file picker and scene navigation", () => {
+  const rules = section("scene-tools");
+  for (const part of ["#scene-controls", "placeables-palette", "filepicker", "file-picker", "navigation"]) expect(rules).toContain(part);
+});

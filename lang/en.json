@@ -55,7 +55,8 @@
       "ui-modifiers": "On-screen Shift/Ctrl/Alt for sheet and chat rolls",
       "combat-chat": "Touch-sized combat tracker and chat",
       "dnd5e-chat": "Touch-sized D&D 5e chat cards and damage buttons",
-      "tah": "Touch-friendly Token Action HUD"
+      "tah": "Touch-friendly Token Action HUD",
+      "scene-tools": "Touch-sized scene tools and file picker"
     },
     "Notify": {
       "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details.",

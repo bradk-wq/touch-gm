@@ -126,3 +126,14 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Cast a spell that asks which slot to use (or fire a weapon with ammunition) with **Alt** on: after tapping "Use", the attack still rolls with advantage.
 - [ ] Lock **Alt**, tap into the chat box, then roll from a sheet: still advantage.
 - [ ] Damage tray: the multiplier buttons fit inside the tray.
+
+## Scene prep
+- [ ] Walls: one finger draws a wall; with **Ctrl** locked on the bar, each new wall chains from the last point; **Esc** stops; tap a door icon to open/close it.
+- [ ] Lights: tap the lighting tool, tap-hold-drag to place a light; drag its icon to move it (grabs even slightly off the icon); select it and drag its radius handle.
+- [ ] Sounds: place and move a sound the same way.
+- [ ] Tiles: place one via the file picker; drag to move; drag a corner handle to resize (starts on the handle even a little off).
+- [ ] Drawings and regions: draw a rectangle; draw a polygon by tapping points and double-tapping to finish.
+- [ ] Shift on the bar: placing/moving ignores the grid.
+- [ ] File picker: folders and files are easy to tap; the search box doesn't zoom; uploading from Photos/Files works.
+- [ ] Scene navigation bar at the top: scenes are easy to tap; long-press a scene shows its menu.
+- [ ] The Placeables Palette (v14) entries are easy to tap.
