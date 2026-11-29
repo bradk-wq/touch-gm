@@ -38,7 +38,7 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
       el.className = "tgm-bar";
       el.setAttribute("role", "toolbar");
       el.setAttribute("aria-label", "Touch GM");
-      el.innerHTML = `<div class="tgm-bar-grip" aria-hidden="true"><i class="fa-solid fa-grip-lines"></i></div>` +
+      el.innerHTML = `<div class="tgm-bar-grip" aria-hidden="true"><i class="fa-solid fa-grip-lines"></i></div><div class="tgm-bar-panels"></div>` +
         BUTTONS.map(([id, html]) => {
           const label = t(`TOUCHGM.Bar.${id}`);
           return `<button type="button" data-tgm="${id}" aria-label="${label}" title="${label}">${html}</button>`;
@@ -144,11 +144,37 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
       window.addEventListener("keydown", onKey, true);
       window.addEventListener("pointerdown", onAnyPointer, { capture: true, passive: true });
 
+      // Extension point for other features (e.g. tablet-layout's panel tabs).
+      const panels = el.querySelector(".tgm-bar-panels");
+      ctx.bar = {
+        addButton({ id, html = "", label = "", onClick }) {
+          const element = document.createElement("button");
+          element.type = "button";
+          element.dataset.tgmPanel = id;
+          element.setAttribute("aria-label", label);
+          element.title = label;
+          element.innerHTML = html;
+          // A failing panel action is logged, not allowed to take the whole bar down.
+          element.addEventListener("click", event => {
+            event.preventDefault();
+            const fail = err => ctx.log.add("error", `panel:${id}`, err?.message ?? String(err), err?.stack);
+            try { onClick?.(event)?.catch?.(fail); } catch (err) { fail(err); }
+          });
+          panels.appendChild(element);
+          return {
+            element,
+            setActive: active => element.classList.toggle("is-active", !!active),
+            remove: () => element.remove()
+          };
+        }
+      };
+
       const offModifiers = input.modifiers?.subscribe(guard(refreshModifiers)) ?? (() => {});
       const offArmed = input.onArmedChange?.(guard(refreshArmed)) ?? (() => {});
       const offControls = adapter.onHook("renderSceneControls", guard(refreshTools));
 
       cleanup = [
+        () => { ctx.bar = null; },
         () => el.remove(),
         () => window.removeEventListener("resize", onResize),
         () => window.removeEventListener("keydown", onKey, true),

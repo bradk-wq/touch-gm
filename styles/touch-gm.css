@@ -284,3 +284,12 @@ body.touch-gm.tgm-f-scene-tools :is(.filepicker, .file-picker) :is(input, select
 body.touch-gm.tgm-f-scene-tools :is(#navigation, #scene-navigation) :is(li, .scene, .nav-item, button) {
   min-height: 40px;
 }
+body.touch-gm .tgm-bar .tgm-bar-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+body.touch-gm .tgm-bar .tgm-bar-panels:empty { display: none; }
+body.touch-gm .tgm-bar.is-collapsed .tgm-bar-panels button { display: none; }

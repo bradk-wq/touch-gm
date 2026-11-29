@@ -160,3 +160,40 @@ test("disable removes the bar", async () => {
   feature.disable(ctx);
   expect(document.querySelector(".tgm-bar")).toBe(null);
 });
+
+test("addButton adds a panel button that calls onClick", async () => {
+  await setup();
+  const onClick = vi.fn();
+  const b = ctx.bar.addButton({ id: "chat", html: "<i></i>", label: "Chat", onClick });
+  expect(bar().querySelector('.tgm-bar-panels [data-tgm-panel="chat"]')).toBe(b.element);
+  b.element.click(); await flush();
+  expect(onClick).toHaveBeenCalled();
+});
+
+test("setActive toggles the active class", async () => {
+  await setup();
+  const b = ctx.bar.addButton({ id: "combat", html: "", label: "Combat", onClick: () => {} });
+  b.setActive(true);
+  expect(b.element.classList.contains("is-active")).toBe(true);
+  b.setActive(false);
+  expect(b.element.classList.contains("is-active")).toBe(false);
+});
+
+test("remove takes the button away", async () => {
+  await setup();
+  const b = ctx.bar.addButton({ id: "sheet", html: "", label: "Sheet", onClick: () => {} });
+  b.remove();
+  expect(bar().querySelector('[data-tgm-panel="sheet"]')).toBe(null);
+});
+
+test("a failing panel action is contained", async () => {
+  await setup();
+  const b = ctx.bar.addButton({ id: "x", html: "", label: "X", onClick: () => { throw new Error("boom"); } });
+  expect(() => b.element.click()).not.toThrow();
+});
+
+test("ctx.bar is cleared on disable", async () => {
+  await setup();
+  feature.disable(ctx);
+  expect(ctx.bar).toBe(null);
+});
