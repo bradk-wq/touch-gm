@@ -1,0 +1,48 @@
+# Touch GM — loop progress (single source of truth for each loop iteration)
+
+Design (binding): `docs/superpowers/specs/2026-11-29-touch-gm-design.md`
+User decisions on process (2026-11-29): run every remaining stage without stopping for check-ins;
+inline ("native") execution; merge each finished stage into `main` locally; one fresh final review
+per stage (most capable model) with one TDD fix pass. Plans don't need user review before execution.
+
+## Definition of done
+- Stages 2–5 built per the design, each merged into `main` with `npm test` + `npm run lint` green and a
+  fresh whole-stage review whose Critical/Important findings were fixed test-first.
+- Stage 6 publish prep done as far as possible without the user (README, docs, settings reference,
+  release workflow, compatibility notes). Actually publishing/listing is left to the user.
+- `docs/ipad-checklist.md` covers every feature.
+- Then: stop the loop and send the user one summary (rulings, deferred minors, what's unverified).
+
+## Per-stage recipe
+1. No plan yet → research what the stage needs (Foundry v14 API docs at foundryvtt.com/api/v14, dnd5e
+   source on GitHub), then superpowers:writing-plans → `docs/superpowers/plans/2026-11-29-touch-gm-stage-<N>.md`
+   (keep the Stage 0–1 conventions: adapter-only Foundry access, ctx injection, feature registry, hub).
+2. `git checkout -b feat/stage-<N>` from `main`; execute with superpowers:executing-plans (ledger in
+   `.superpowers/sdd/…`; rulings recorded there).
+3. Final review (fresh agent, opus) → re-grade → one TDD fix pass → `…-stage-<N>-record.md` → merge to
+   `main` (fast-forward/merge, tests green on main) → delete branch → update this file.
+
+## Stages
+- [x] Stage 0 — Foundations (merged; record: `plans/2026-11-29-touch-gm-stage-0-1-record.md`)
+- [x] Stage 1 — Map & tokens (merged; same record)
+- [ ] Stage 2 — Windows & sheets
+- [ ] Stage 3 — Combat & rolling (+ Token Action HUD sizing, bar → dnd5e roll keys)
+- [ ] Stage 4 — Scene setup tools
+- [ ] Stage 5 — Tablet layout (slide-out panels, Foundry's own apps)
+- [ ] Stage 6 — Publish prep (no actual publishing)
+
+## Current step
+Stage 2: write the plan.
+
+## Waiting on the user (don't block on these; build around them)
+- Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
+- Name of the private repo with Foundry v14 `client`/`common` source (to check everything marked VERIFY).
+- On-device results from `docs/ipad-checklist.md` (nothing has run in Foundry or on an iPad yet).
+If the user replies with any of these, handle it first in the next iteration.
+
+## Never do in the loop
+Push, publish, create remote repos, or change anything outside `/home/user/touch-gm` without the user
+asking. Don't delete user work. Don't weaken tests to make them pass.
+
+## Iteration log
+- 2026-11-29: Stages 0–1 merged to `main` (217 tests). Loop started.
