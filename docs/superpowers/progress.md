@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 6 (Publish prep, no publishing): plan + do (README/user guide, settings reference, compatibility notes, release checklist, final whole-project review).
+Stage 6: execute `plans/2026-11-29-touch-gm-stage-6.md` on `feat/stage-6` (ledger `.superpowers/sdd/2026-11-29-touch-gm-stage-6/progress.md`).
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
