@@ -27,6 +27,7 @@ export function createFoundryAdapter(g = globalThis) {
       verified: g.game?.modules?.get("touch-gm")?.compatibility?.verified ?? ""
     }),
     systemId: () => g.game?.system?.id ?? "",
+    moduleActive: id => !!g.game?.modules?.get(id)?.active,
     notify: (level, message) => g.ui?.notifications?.[level]?.(message),
     localize: (key, data) => (data ? g.game?.i18n?.format(key, data) : g.game?.i18n?.localize(key)) ?? key,
 

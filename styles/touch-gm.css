@@ -206,3 +206,53 @@ body.touch-gm.tgm-f-dnd5e-sheets .dnd5e2.sheet slide-toggle {
   transform: scale(1.3);
   transform-origin: center;
 }
+
+/* ---- Feature: combat-chat (touch-sized combat tracker, chat and roll privacy) ---- */
+/* VERIFY selectors against the v14 DOM. */
+body.touch-gm.tgm-f-combat-chat #combat :is(button, a.combat-control, .combat-control, .combatant-control, [data-action]) {
+  min-width: 44px;
+  min-height: 44px;
+}
+body.touch-gm.tgm-f-combat-chat #combat :is(.combatant, li.combatant) {
+  min-height: 48px;
+}
+body.touch-gm.tgm-f-combat-chat #combat :is(input, .initiative input) {
+  min-height: 36px;
+  font-size: 16px; /* 16 px stops Safari zooming in on focus */
+}
+body.touch-gm.tgm-f-combat-chat :is(#chat-controls, #roll-privacy, .chat-controls) :is(button, .control, a) {
+  min-width: 44px;
+  min-height: 44px;
+}
+body.touch-gm.tgm-f-combat-chat .chat-message .message-header :is(.message-delete, .message-metadata a, button) {
+  min-width: 36px;
+  min-height: 36px;
+}
+body.touch-gm.tgm-f-combat-chat #token-hud .attribute input {
+  min-height: 36px;
+  font-size: 16px;
+}
+
+/* ---- Feature: dnd5e-chat (dnd5e 6.x chat cards; markup from dnd5e module/applications/components) ---- */
+body.touch-gm.tgm-f-dnd5e-chat .chat-card .card-buttons button {
+  min-height: 44px;
+  font-size: var(--font-size-14, 14px);
+}
+body.touch-gm.tgm-f-dnd5e-chat damage-application :is(.apply-button, .damage-multipliers button, button) {
+  min-height: 40px;
+  min-width: 40px;
+}
+body.touch-gm.tgm-f-dnd5e-chat target-pill {
+  min-height: 36px;
+  padding-inline: 8px;
+}
+
+/* ---- Feature: tah (Token Action HUD Core 2.x) ---- */
+body.touch-gm.tgm-f-tah #token-action-hud [data-part="dragHudButton"] {
+  touch-action: none; /* TAH drags by touch itself; don't let the page scroll instead */
+  min-width: 36px;
+  min-height: 36px;
+}
+body.touch-gm.tgm-f-tah #token-action-hud .tah-action-button {
+  min-height: 44px;
+}

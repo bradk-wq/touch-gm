@@ -28,3 +28,20 @@ test("dnd5e rules cover item controls and context-menu buttons", () => {
   expect(rules).toContain(".item-control");
   expect(rules).toContain("[data-context-menu]");
 });
+
+const section = name => { const i = css.indexOf(`Feature: ${name}`); return i === -1 ? "" : css.slice(i, css.indexOf("/* ---- Feature:", i + 10) === -1 ? undefined : css.indexOf("/* ---- Feature:", i + 10)); };
+
+test("combat/chat rules exist", () => {
+  const rules = section("combat-chat");
+  expect(rules).toContain("#combat");
+  expect(rules).toMatch(/#token-hud .attribute input[^{]*\{[^}]*font-size:\s*16px/);
+});
+
+test("dnd5e chat rules cover card buttons, damage tray and target pills", () => {
+  const rules = section("dnd5e-chat");
+  for (const part of [".card-buttons", "damage-application", ".apply-button", "target-pill"]) expect(rules).toContain(part);
+});
+
+test("TAH drag handle has touch-action none", () => {
+  expect(section("tah")).toMatch(/\[data-part="dragHudButton"\][^{]*\{[^}]*touch-action:\s*none/);
+});

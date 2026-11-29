@@ -20,6 +20,9 @@ import { createDragDropFeature } from "./features/drag-drop.mjs";
 import { createUiSizingFeature } from "./features/ui-sizing.mjs";
 import { createDnd5eSheetsFeature } from "./systems/dnd5e/sheets.mjs";
 import { createUiModifiersFeature } from "./features/ui-modifiers.mjs";
+import { createCombatChatFeature } from "./features/combat-chat.mjs";
+import { createDnd5eChatFeature } from "./systems/dnd5e/chat.mjs";
+import { createTahFeature } from "./features/tah.mjs";
 
 let boot = null;
 
@@ -40,7 +43,7 @@ Hooks.once("init", () => {
     createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature(),
     createWindowsFeature(), createUiTouchFeature(), createDragDropFeature(),
     createUiSizingFeature(), createDnd5eSheetsFeature(),
-    createUiModifiersFeature()
+    createUiModifiersFeature(), createCombatChatFeature(), createDnd5eChatFeature(), createTahFeature()
   ];
   boot = createBootstrap({ adapter, features, env, hub, onInactive: undoPresetWhenInactive });
   captureWindowErrors(boot.ctx.log);

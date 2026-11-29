@@ -189,6 +189,14 @@ test("isMinimized reads V2 and V1 flags", () => {
   expect(a.isMinimized({})).toBe(false);
 });
 
+test("moduleActive reads game.modules", () => {
+  env.g.game.modules.set("token-action-hud-core", { active: true });
+  env.g.game.modules.set("off-module", { active: false });
+  expect(a.moduleActive("token-action-hud-core")).toBe(true);
+  expect(a.moduleActive("off-module")).toBe(false);
+  expect(a.moduleActive("missing")).toBe(false);
+});
+
 test("viewport is the window size", () => {
   expect(a.viewport()).toEqual({ w: 1000, h: 800 });
 });

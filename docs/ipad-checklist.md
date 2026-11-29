@@ -114,3 +114,11 @@ tap **Copy report**, and paste it into the issue.
 - [ ] After that roll, the next thing you tap behaves normally (the key turned itself off).
 - [ ] Double-tap **Alt** (locked), roll twice: both with advantage; tap Alt again to unlock.
 - [ ] On a chat card, long-press a target pill (the target chips): its menu opens.
+
+## Combat, chat and Token Action HUD
+- [ ] Combat tracker: start combat, roll initiative, next/previous turn — all easy to tap; editing an initiative number doesn't zoom the page.
+- [ ] Token HUD: tap the HP bar box, type a new value — no zoom, value saves.
+- [ ] Roll privacy buttons above chat (public / GM / blind / self) are easy to tap.
+- [ ] dnd5e chat card: Attack / Damage buttons, the damage tray's Apply button and multipliers, target pills — all tappable on the first try.
+- [ ] Damage tray: switch between "selected" and "targeted" tokens and apply damage to each.
+- [ ] Token Action HUD: drag it by its handle with a finger (the page doesn't scroll); its buttons are easy to tap.
