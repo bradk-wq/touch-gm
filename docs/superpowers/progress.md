@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 6: execute `plans/2026-11-29-touch-gm-stage-6.md` on `feat/stage-6` (ledger `.superpowers/sdd/2026-11-29-touch-gm-stage-6/progress.md`).
+Stage 6: Tasks 1–2 done on `feat/stage-6` (340 tests). Task 3 whole-project review running → fix pass → record → merge → stop the loop with the summary.
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -58,3 +58,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 5 researched (v14 Sidebar expand/collapse/changeTab, collapseSidebar/changeSidebarTab hooks) and planned.
 - 2026-11-29: Stage 5 Tasks 1–3 done (bar extension point, sidebar/sheet adapter helpers, tablet layout panels); 325 tests.
 - 2026-11-29: Stage 5 reviewed (3 Important fixed test-first, 6 minors deferred) and merged; 332 tests.
+- 2026-11-29: Stage 6 Tasks 1–2 done (touch-module conflict warning, release links, README/user guide, changelog, releasing guide, listing draft); 340 tests; whole-project review started.
