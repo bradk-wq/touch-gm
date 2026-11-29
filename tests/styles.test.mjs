@@ -11,6 +11,10 @@ const block = selectorPart => {
   return i === -1 ? "" : css.slice(i, css.indexOf("}", i));
 };
 
+test("menu rows don't start iOS text selection during a long-press", () => {
+  expect(css).toMatch(/\.tgm-f-ui-touch :is\([^)]*\.directory-item[^)]*\)\s*\{[^}]*user-select:\s*none/);
+});
+
 test("ui-sizing rules exist for sidebar tabs, scene controls and context menu items", () => {
   for (const part of ["#sidebar-tabs", "#scene-controls", "#context-menu"]) {
     expect(css).toContain(part);

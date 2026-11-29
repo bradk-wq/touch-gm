@@ -30,8 +30,7 @@ export function createWindowsFeature() {
       const { adapter, registry, t } = ctx;
       const guard = fn => registry.guard("windows", fn);
       const seen = new WeakSet();
-      const saved = new WeakMap();   // app → position before maximize
-      const buttons = new Set();
+      const saved = new WeakMap();   // app → position before maximize (weak: closed windows can be freed)
       const maximizedRect = () => {
         const { w, h } = adapter.viewport();
         return { left: MARGIN, top: MARGIN, width: w - 2 * MARGIN, height: h - 2 * MARGIN };
@@ -73,7 +72,6 @@ export function createWindowsFeature() {
         }));
         const close = header.querySelector('[data-action="close"], .header-button.close');
         header.insertBefore(button, close ?? null);
-        buttons.add(button);
       }
 
       const onRender = guard(app => {
@@ -100,12 +98,10 @@ export function createWindowsFeature() {
       cleanup = [
         ...offs,
         () => window.removeEventListener("resize", onResize),
+        // Only live windows need cleaning; nothing here keeps closed ones in memory.
         () => {
-          for (const button of buttons) {
-            button.closest(".tgm-maximized")?.classList.remove("tgm-maximized");
-            button.remove();
-          }
-          buttons.clear();
+          for (const el of document.querySelectorAll(".tgm-maximized")) el.classList.remove("tgm-maximized");
+          for (const button of document.querySelectorAll(".tgm-maximize")) button.remove();
         }
       ];
     },

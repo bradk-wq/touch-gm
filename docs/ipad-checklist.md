@@ -88,7 +88,9 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Header buttons (close, menu, maximize) are easy to hit.
 
 ## Long-press menus (outside the map)
-- [ ] Long-press an actor in the sidebar: its right-click menu opens (and the sheet does **not** also open).
+- [ ] Long-press an actor in the sidebar: its right-click menu opens (and the sheet does **not** also open) — also when you keep holding for 2 seconds before letting go.
+- [ ] Long-press an actor and then drag it: exactly one thing happens (a menu or a drag, not both).
+- [ ] Right after a long-press menu, tap one of its items: it works on the first tap.
 - [ ] Long-press an item on a character sheet, a chat message, a scene in the Scenes tab: their menus open.
 - [ ] A quick swipe on the sidebar or a sheet scrolls normally; no menu appears.
 - [ ] Long-press inside a text box still lets you select text / move the cursor as usual.

@@ -5,7 +5,7 @@
  * stay completely native; the only thing we stop is the click that follows a long-press.
  */
 const SLOP_PX = 10;
-const CLICK_SWALLOW_MS = 600;
+const CLICK_SWALLOW_MS = 400; // after the long-pressing finger lifts
 const EXCLUDED = "#board, .tgm-bar, input, textarea, select, [contenteditable=''], [contenteditable='true']";
 const TYPES = new Set(["touch", "pen"]);
 
@@ -24,6 +24,7 @@ export function createUiTouchFeature({
       let press = null;            // {id, target, x, y, timer}
       let ring = null;
       let swallowUntil = -Infinity;
+      let awaitingRelease = null;  // pointer id whose long-press fired; its release's click is swallowed
 
       const removeRing = () => { ring?.remove(); ring = null; };
       const cancel = () => {
@@ -33,8 +34,9 @@ export function createUiTouchFeature({
       };
 
       const fire = () => {
-        const { target, x, y } = press;
+        const { target, x, y, id } = press;
         press = null;
+        awaitingRelease = id;
         removeRing();
         const { shift = false, ctrl = false, alt = false } = input.modifiers?.active() ?? {};
         target.dispatchEvent(new MouseEvent("contextmenu", {
@@ -42,11 +44,13 @@ export function createUiTouchFeature({
           clientX: x, clientY: y, screenX: x, screenY: y, shiftKey: shift, ctrlKey: ctrl, altKey: alt
         }));
         input.modifiers?.consume();
-        swallowUntil = now() + CLICK_SWALLOW_MS;
       };
 
       const onDown = guard(e => {
         if (!TYPES.has(e.pointerType)) return;
+        // A new touch is a new interaction: nothing left to swallow from the last long-press.
+        swallowUntil = -Infinity;
+        awaitingRelease = null;
         if (press) { cancel(); return; }  // a second finger: not a long-press
         if (!(e.target instanceof Element) || e.target.closest(EXCLUDED)) return;
         press = { id: e.pointerId, target: e.target, x: e.clientX, y: e.clientY };
@@ -63,7 +67,15 @@ export function createUiTouchFeature({
         if (!press || e.pointerId !== press.id) return;
         if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP_PX) cancel();
       });
-      const onEnd = guard(e => { if (press && e.pointerId === press.id) cancel(); });
+      const onEnd = guard(e => {
+        if (e.pointerId === awaitingRelease) {
+          awaitingRelease = null;
+          if (e.type === "pointerup") swallowUntil = now() + CLICK_SWALLOW_MS;
+          return;
+        }
+        if (press && e.pointerId === press.id) cancel();
+      });
+      const onNativeDrag = guard(() => { if (press) cancel(); });
       const onClick = guard(e => {
         if (now() > swallowUntil) return;
         swallowUntil = -Infinity;
@@ -75,7 +87,8 @@ export function createUiTouchFeature({
       const listeners = [
         ["pointerdown", onDown, passive], ["pointermove", onMove, passive],
         ["pointerup", onEnd, passive], ["pointercancel", onEnd, passive],
-        ["click", onClick, { capture: true }]
+        ["click", onClick, { capture: true }],
+        ["dragstart", onNativeDrag, { capture: true }]
       ];
       for (const [type, fn, options] of listeners) window.addEventListener(type, fn, options);
       cleanup = [

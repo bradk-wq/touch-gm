@@ -141,6 +141,15 @@ body.touch-gm.tgm-f-ui-touch :is(#interface, .application, .app) {
 body.touch-gm.tgm-f-ui-touch :is(#interface, .application, .app) :is(input, textarea, [contenteditable]) {
   -webkit-touch-callout: default;
 }
+/* Rows that carry a right-click menu: don't let iOS start text selection at the same moment. */
+body.touch-gm.tgm-f-ui-touch :is(.directory-item, [data-context-menu], .item-list .item, .message-header, .combatant) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.touch-gm.tgm-f-ui-touch :is(.directory-item, [data-context-menu], .item-list .item, .message-header, .combatant) :is(input, textarea, [contenteditable]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
 
 /* ---- Feature: drag-drop (optional touch drag-and-drop helper) ---- */
 body.touch-gm.tgm-f-drag-drop [draggable="true"] {

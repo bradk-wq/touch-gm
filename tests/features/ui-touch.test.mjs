@@ -68,6 +68,27 @@ test("the click after a long-press is swallowed, the next one isn't", () => {
   expect(clicks).toBe(1);
 });
 
+test("hold 1.5 s, then release: the click is still swallowed", () => {
+  ptr("pointerdown", $("entry")); clock.advance(1500); ptr("pointerup", $("entry"));
+  $("entry").click();
+  expect(clicks).toBe(0);
+});
+
+test("long-press with no click, then a new tap within 600 ms is delivered", () => {
+  longPress($("entry"));
+  clock.advance(100);
+  ptr("pointerdown", $("entry")); ptr("pointerup", $("entry"));
+  $("entry").click();
+  expect(clicks).toBe(1);
+});
+
+test("a native drag cancels the pending long-press", () => {
+  ptr("pointerdown", $("entry"));
+  $("entry").dispatchEvent(new Event("dragstart", { bubbles: true }));
+  clock.advance(600);
+  expect(menus).toEqual([]);
+});
+
 test("the click swallower expires", () => {
   longPress($("entry"));
   clock.advance(700);

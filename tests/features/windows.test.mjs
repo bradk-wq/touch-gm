@@ -78,7 +78,6 @@ test("maximize restores a minimized window first", async () => {
 
 test("viewport resize re-fits open windows", () => {
   const app = makeApp({ left: 900, top: 10, width: 400, height: 300 });
-  fake = Object.assign(fake, {});
   ctx.adapter.openApps = () => [app];
   vp = { w: 1024, h: 820 };
   window.dispatchEvent(new Event("resize"));
@@ -93,6 +92,22 @@ test("a maximized window is re-maximized to the new screen size", async () => {
   vp = { w: 820, h: 1180 };
   window.dispatchEvent(new Event("resize"));
   expect(positions().at(-1)).toEqual({ left: 8, top: 8, width: 804, height: 1164 });
+});
+
+test.skipIf(typeof globalThis.gc !== "function")("closed windows aren't kept alive by the feature", async () => {
+  let ref;
+  (() => {
+    const app = makeApp();
+    render(app);
+    app.element.remove();
+    ref = new WeakRef(app.element);
+  })();
+  fake.calls.length = 0;
+  await new Promise(r => setTimeout(r, 0));
+  globalThis.gc();
+  await new Promise(r => setTimeout(r, 0));
+  globalThis.gc();
+  expect(ref.deref()).toBeUndefined();
 });
 
 test("disable removes maximize buttons and stops listening", () => {
