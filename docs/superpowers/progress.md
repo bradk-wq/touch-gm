@@ -29,10 +29,10 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 3 — Combat & rolling (merged; record: `plans/2026-11-29-touch-gm-stage-3-record.md`)
 - [x] Stage 4 — Scene setup tools (merged; record: `plans/2026-11-29-touch-gm-stage-4-record.md`)
 - [x] Stage 5 — Tablet layout (merged; record: `plans/2026-11-29-touch-gm-stage-5-record.md`)
-- [ ] Stage 6 — Publish prep (no actual publishing)
+- [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-Stage 6: Tasks 1–2 done on `feat/stage-6` (340 tests). Task 3 whole-project review running → fix pass → record → merge → stop the loop with the summary.
+Done — definition of done met; loop stopped. Next steps need the user: GitHub repo (push + release), Foundry v14 source (check VERIFY items), and the on-device checklist run.
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -59,3 +59,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 5 Tasks 1–3 done (bar extension point, sidebar/sheet adapter helpers, tablet layout panels); 325 tests.
 - 2026-11-29: Stage 5 reviewed (3 Important fixed test-first, 6 minors deferred) and merged; 332 tests.
 - 2026-11-29: Stage 6 Tasks 1–2 done (touch-module conflict warning, release links, README/user guide, changelog, releasing guide, listing draft); 340 tests; whole-project review started.
+- 2026-11-29: Whole-project review (5 Important fixed test-first, 4 minors deferred); Stage 6 merged; 349 tests. Loop stopped.
