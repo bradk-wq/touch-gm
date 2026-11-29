@@ -56,7 +56,8 @@
       "combat-chat": "Touch-sized combat tracker and chat",
       "dnd5e-chat": "Touch-sized D&D 5e chat cards and damage buttons",
       "tah": "Touch-friendly Token Action HUD",
-      "scene-tools": "Touch-sized scene tools and file picker"
+      "scene-tools": "Touch-sized scene tools and file picker",
+      "tablet-layout": "Tablet layout: slide-out chat, combat and sheet panels"
     },
     "Notify": {
       "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details.",
@@ -108,6 +109,13 @@
     },
     "Windows": {
       "Maximize": "Maximize / restore this window"
+    },
+    "Panels": {
+      "chat": "Chat panel (tap again to hide)",
+      "combat": "Combat panel (tap again to hide)",
+      "sheet": "Selected token's sheet, docked on the left (tap again to close)",
+      "SelectToken": "Touch GM: select a token first, then tap the sheet button.",
+      "NoSheet": "Touch GM: this token's actor has no sheet to open."
     }
   }
 }

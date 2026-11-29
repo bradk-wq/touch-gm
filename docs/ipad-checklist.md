@@ -139,3 +139,13 @@ tap **Copy report**, and paste it into the issue.
 - [ ] The Placeables Palette (v14) entries are easy to tap.
 - [ ] Zoom out so a tile is small, select it, drag from its middle: it moves (doesn't resize).
 - [ ] Change a tile's image in its config, then immediately drag the tile: finger gestures keep working (Status panel shows canvas-touch enabled).
+
+## Tablet layout (panels in the bar)
+- [ ] The bar shows three panel buttons above Shift/Ctrl/Alt: chat, combat, sheet.
+- [ ] Chat: the sidebar slides out on the chat tab; tap again: it tucks away and the map is uncovered.
+- [ ] Combat: same for the combat tracker; switching between chat and combat works in one tap.
+- [ ] Collapse the sidebar with Foundry's own button: the bar's chat/combat buttons stop showing as active.
+- [ ] Select a token, tap sheet: its sheet opens docked on the left, full height; tap again: it closes.
+- [ ] With the sheet open, select a different token: the panel switches to that token's sheet. Tap empty map (deselect): the sheet stays.
+- [ ] Close the docked sheet with its ✕: the sheet button stops showing as active; tapping it opens the sheet again.
+- [ ] Tap sheet with nothing selected: a short notice says to select a token first.

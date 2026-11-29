@@ -293,3 +293,8 @@ body.touch-gm .tgm-bar .tgm-bar-panels {
 }
 body.touch-gm .tgm-bar .tgm-bar-panels:empty { display: none; }
 body.touch-gm .tgm-bar.is-collapsed .tgm-bar-panels button { display: none; }
+
+/* ---- Feature: tablet-layout (docked sheet panel) ---- */
+body.touch-gm.tgm-f-tablet-layout .tgm-docked {
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.5);
+}

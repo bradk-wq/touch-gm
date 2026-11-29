@@ -2,7 +2,7 @@
   "id": "touch-gm",
   "title": "Touch GM",
   "description": "Run Foundry VTT as GM from an iPad: touch gestures on the map, Apple Pencil precision, on-screen Shift/Ctrl/Alt, and an iPad performance preset.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "authors": [{ "name": "Touch GM authors" }],
   "compatibility": { "minimum": "14", "verified": "14.370" },
   "esmodules": ["scripts/main.mjs"],

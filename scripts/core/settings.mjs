@@ -3,7 +3,7 @@ export const MODULE_ID = "touch-gm";
 export const FEATURE_IDS = [
   "browser", "perf", "canvas-touch", "pencil", "modifier-bar", "token-hud",
   "windows", "ui-touch", "drag-drop", "ui-sizing", "dnd5e-sheets",
-  "ui-modifiers", "combat-chat", "dnd5e-chat", "tah", "scene-tools"
+  "ui-modifiers", "combat-chat", "dnd5e-chat", "tah", "scene-tools", "tablet-layout"
 ];
 /** Features that start switched off (the rest default on). */
 export const FEATURE_DEFAULTS = { "drag-drop": false };

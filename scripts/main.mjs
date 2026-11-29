@@ -24,6 +24,7 @@ import { createCombatChatFeature } from "./features/combat-chat.mjs";
 import { createDnd5eChatFeature } from "./systems/dnd5e/chat.mjs";
 import { createTahFeature } from "./features/tah.mjs";
 import { createSceneToolsFeature } from "./features/scene-tools.mjs";
+import { createTabletLayoutFeature } from "./features/tablet-layout.mjs";
 
 let boot = null;
 
@@ -45,7 +46,8 @@ Hooks.once("init", () => {
     createWindowsFeature(), createUiTouchFeature(), createDragDropFeature(),
     createUiSizingFeature(), createDnd5eSheetsFeature(),
     createUiModifiersFeature(), createCombatChatFeature(), createDnd5eChatFeature(), createTahFeature(),
-    createSceneToolsFeature()
+    createSceneToolsFeature(),
+    createTabletLayoutFeature() // after the modifier bar: it adds its tabs to the bar
   ];
   boot = createBootstrap({ adapter, features, env, hub, onInactive: undoPresetWhenInactive });
   captureWindowErrors(boot.ctx.log);
