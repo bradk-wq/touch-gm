@@ -112,3 +112,23 @@ body.touch-gm.tgm-f-token-hud #token-hud .status-effects .effect-control {
   min-height: 36px;
 }
 .touch-gm-status .tgm-report { width: 100%; margin-top: 0.5rem; font-family: monospace; font-size: 0.8em; -webkit-user-select: text; user-select: text; }
+
+/* ---- Feature: windows ---- */
+/* VERIFY selectors against v14 window markup (.application = AppV2, .app = AppV1). */
+body.touch-gm.tgm-f-windows :is(.application, .app) .window-header {
+  min-height: 44px;
+  touch-action: none; /* let Foundry's pointer-driven window drag work by touch */
+}
+body.touch-gm.tgm-f-windows :is(.application, .app) .window-header :is(button.header-control, .header-button) {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.1em;
+}
+body.touch-gm.tgm-f-windows :is(.application, .app) .window-resize-handle {
+  width: 32px;
+  height: 32px;
+  touch-action: none;
+}
+body.touch-gm.tgm-f-windows :is(.application, .app) .window-content {
+  overscroll-behavior: contain;
+}

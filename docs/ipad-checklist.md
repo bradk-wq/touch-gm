@@ -78,3 +78,11 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Every section above checked; anything ❌ reported with a copied status report.
 - [ ] A desktop browser in the same game sees no change.
 - [ ] Settings → Touch GM → **Off (safe mode)** → reload restores stock Foundry on the iPad.
+
+## Windows
+- [ ] Open a big window (a character sheet, the settings window): it fits inside the screen.
+- [ ] Drag a window by its title bar with a finger; resize it from the corner handle.
+- [ ] The maximize button (next to ✕) fills the screen; tapping it again puts the window back exactly.
+- [ ] Minimize a window (double-tap its title bar), then tap maximize: it opens full screen.
+- [ ] Rotate the iPad with windows open: none ends up with its title bar off-screen.
+- [ ] Header buttons (close, menu, maximize) are easy to hit.

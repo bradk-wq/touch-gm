@@ -100,6 +100,9 @@
     "Hud": {
       "RotateLeft": "Rotate left 45° (15° with Shift)",
       "RotateRight": "Rotate right 45° (15° with Shift)"
+    },
+    "Windows": {
+      "Maximize": "Maximize / restore this window"
     }
   }
 }

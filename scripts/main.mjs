@@ -14,6 +14,7 @@ import { createCanvasTouchFeature } from "./features/canvas-touch.mjs";
 import { createPencilFeature } from "./features/pencil.mjs";
 import { createModifierBarFeature } from "./features/modifier-bar.mjs";
 import { createTokenHudFeature } from "./features/token-hud.mjs";
+import { createWindowsFeature } from "./features/windows.mjs";
 
 let boot = null;
 
@@ -30,7 +31,10 @@ Hooks.once("init", () => {
     primaryCoarse: globalThis.matchMedia?.("(pointer: coarse)")?.matches ?? false,
     platform: globalThis.navigator?.platform ?? ""
   };
-  const features = [createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature()];
+  const features = [
+    createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature(),
+    createWindowsFeature()
+  ];
   boot = createBootstrap({ adapter, features, env, hub, onInactive: undoPresetWhenInactive });
   captureWindowErrors(boot.ctx.log);
   const ctx = boot.ctx;

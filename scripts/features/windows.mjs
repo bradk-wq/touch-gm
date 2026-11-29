@@ -1,0 +1,119 @@
+/**
+ * Windows on an iPad: open inside the screen, get a big maximize/restore button in the
+ * header, and are re-fitted when the iPad rotates. Uses Foundry's render hooks and
+ * setPosition (through the adapter); CSS under .tgm-f-windows enlarges header controls
+ * and lets Foundry's own pointer-driven drag/resize work by touch.
+ */
+const MARGIN = 8;
+// VERIFY: hook names in v14 (render hooks fire for each class in the chain).
+const HOOKS = ["renderApplicationV2", "renderApplication"];
+
+/** Position changes that keep a window inside the viewport, or null if it already fits. */
+export function fitPosition(pos, viewport, margin = MARGIN) {
+  const width = Math.min(pos.width, viewport.w - 2 * margin);
+  const height = Math.min(pos.height, viewport.h - 2 * margin);
+  const left = Math.min(Math.max(pos.left, margin), viewport.w - margin - width);
+  const top = Math.min(Math.max(pos.top, margin), viewport.h - margin - height);
+  const next = { left, top, width, height };
+  const changed = Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== pos[k]));
+  return Object.keys(changed).length ? changed : null;
+}
+
+export function createWindowsFeature() {
+  let cleanup = [];
+  return {
+    id: "windows",
+    label: "TOUCHGM.Feature.windows",
+    requires: () => true,
+
+    enable(ctx) {
+      const { adapter, registry, t } = ctx;
+      const guard = fn => registry.guard("windows", fn);
+      const seen = new WeakSet();
+      const saved = new WeakMap();   // app → position before maximize
+      const buttons = new Set();
+      const maximizedRect = () => {
+        const { w, h } = adapter.viewport();
+        return { left: MARGIN, top: MARGIN, width: w - 2 * MARGIN, height: h - 2 * MARGIN };
+      };
+
+      async function toggleMaximize(app, element) {
+        if (saved.has(app)) {
+          adapter.setAppPosition(app, saved.get(app));
+          saved.delete(app);
+          element.classList.remove("tgm-maximized");
+          setIcon(element, false);
+          return;
+        }
+        if (adapter.isMinimized(app)) await adapter.restoreApp(app);
+        saved.set(app, adapter.appPosition(app));
+        adapter.setAppPosition(app, maximizedRect());
+        element.classList.add("tgm-maximized");
+        setIcon(element, true);
+      }
+      function setIcon(element, maximized) {
+        const icon = element.querySelector(".tgm-maximize i");
+        if (icon) icon.className = `fa-solid ${maximized ? "fa-down-left-and-up-right-to-center" : "fa-up-right-and-down-left-from-center"}`;
+      }
+
+      function addButton(app, element) {
+        const header = element.querySelector(".window-header");
+        if (!header || header.querySelector(".tgm-maximize")) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "header-control icon tgm-maximize";
+        const label = t("TOUCHGM.Windows.Maximize");
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        button.innerHTML = '<i class="fa-solid fa-up-right-and-down-left-from-center"></i>';
+        button.addEventListener("click", guard(event => {
+          event.preventDefault();
+          event.stopPropagation();
+          toggleMaximize(app, element).catch(err => ctx.log.add("error", "windows", err?.message ?? String(err), err?.stack));
+        }));
+        const close = header.querySelector('[data-action="close"], .header-button.close');
+        header.insertBefore(button, close ?? null);
+        buttons.add(button);
+      }
+
+      const onRender = guard(app => {
+        const element = adapter.appElement(app);
+        if (!element) return;
+        if (!seen.has(app)) {
+          seen.add(app);
+          const fit = fitPosition(adapter.appPosition(app), adapter.viewport());
+          if (fit) adapter.setAppPosition(app, fit);
+        }
+        addButton(app, element);
+      });
+      const offs = HOOKS.map(name => adapter.onHook(name, onRender));
+
+      const onResize = guard(() => {
+        for (const app of adapter.openApps()) {
+          if (saved.has(app)) { adapter.setAppPosition(app, maximizedRect()); continue; }
+          const fit = fitPosition(adapter.appPosition(app), adapter.viewport());
+          if (fit) adapter.setAppPosition(app, fit);
+        }
+      });
+      window.addEventListener("resize", onResize);
+
+      cleanup = [
+        ...offs,
+        () => window.removeEventListener("resize", onResize),
+        () => {
+          for (const button of buttons) {
+            button.closest(".tgm-maximized")?.classList.remove("tgm-maximized");
+            button.remove();
+          }
+          buttons.clear();
+        }
+      ];
+    },
+
+    disable() {
+      const steps = cleanup;
+      cleanup = [];
+      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+    }
+  };
+}
