@@ -11,6 +11,7 @@ export function createFakeAdapter(overrides = {}) {
     versionInfo: () => ({ current: "14.370", verified: "14.370" }),
     systemId: () => "dnd5e",
     moduleActive: () => true,
+    activeModuleIds: () => [],
     notify: () => {},
     localize: (key, data) => (data ? `${key}:${JSON.stringify(data)}` : key),
     onHook(name, fn) {

@@ -16,6 +16,12 @@ test("status HTML lists each feature state", () => {
   expect(html).toContain('data-action="copy"');
 });
 
+test("status report lists conflicting modules", () => {
+  const text = statusReport({ status, probe, entries: [], versionInfo: {}, userAgent: "", conflicts: [{ id: "touch-vtt", name: "Touch VTT" }] });
+  expect(text).toContain("Other touch modules: Touch VTT (touch-vtt)");
+  expect(renderStatusHTML({ status, probe, entries: [], conflicts: [{ id: "touch-vtt", name: "Touch VTT" }] })).toContain("Touch VTT");
+});
+
 test("report includes versions, user agent, failed probes", () => {
   const text = statusReport({ status, probe, entries: [], versionInfo: { current: "14.371", verified: "14.370" }, userAgent: "iPad UA" });
   expect(text).toContain("14.370");

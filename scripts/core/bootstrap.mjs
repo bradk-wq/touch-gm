@@ -8,6 +8,7 @@ import { shouldActivate, needsVersionReminder } from "./activation.mjs";
 import { createModuleSettings, MODULE_ID, featureDefault } from "./settings.mjs";
 import { createModifiers } from "../input/modifiers.mjs";
 import { createInputState } from "../input/input-state.mjs";
+import { findConflicts } from "./conflicts.mjs";
 
 /**
  * @param {{adapter: object, features: object[], env: {maxTouchPoints: number, primaryCoarse: boolean, platform: string},
@@ -23,7 +24,7 @@ export function createBootstrap({ adapter, features, env, hub = null, onInactive
     isOn: id => settings.get(`feature-${id}`, featureDefault(id)) === true
   });
   const modifiers = createModifiers({ onChange: active => adapter.setModifierKeys(active) });
-  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, input: createInputState({ modifiers }) };
+  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, conflicts: [], input: createInputState({ modifiers }) };
 
   const active = shouldActivate({ mode: settings.get("enabled", "auto"), ...env });
   if (active) globalThis.document?.body?.classList.add("touch-gm");
@@ -39,6 +40,13 @@ export function createBootstrap({ adapter, features, env, hub = null, onInactive
       if (needsVersionReminder({ current, verified, lastAck: settings.get("lastVersionAck", "") })) {
         notify.warn(t("TOUCHGM.Notify.NewFoundryVersion", { current, verified }));
         await settings.set("lastVersionAck", current);
+      }
+      const conflicts = findConflicts(adapter.activeModuleIds());
+      ctx.conflicts = conflicts;
+      const key = conflicts.map(c => c.id).join(",");
+      if (conflicts.length && settings.get("conflictAck", "") !== key) {
+        notify.warn(t("TOUCHGM.Notify.Conflicts", { names: conflicts.map(c => c.name).join(", ") }));
+        await settings.set("conflictAck", key);
       }
       if (!settings.get("welcomed", false)) {
         notify.info(t("TOUCHGM.Notify.Welcome"));

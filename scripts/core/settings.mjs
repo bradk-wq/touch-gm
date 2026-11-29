@@ -35,7 +35,8 @@ function definitions() {
     hidden("presetBackup", Object, null),
     hidden("presetApplied", Boolean, false),
     hidden("lastVersionAck", String, ""),
-    hidden("welcomed", Boolean, false)
+    hidden("welcomed", Boolean, false),
+    hidden("conflictAck", String, "")
   ];
 }
 

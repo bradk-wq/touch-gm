@@ -46,6 +46,7 @@ export function createFoundryAdapter(g = globalThis) {
     }),
     systemId: () => g.game?.system?.id ?? "",
     moduleActive: id => !!g.game?.modules?.get(id)?.active,
+    activeModuleIds: () => [...(g.game?.modules?.entries?.() ?? [])].filter(([, m]) => m?.active).map(([id]) => id),
     notify: (level, message) => g.ui?.notifications?.[level]?.(message),
     localize: (key, data) => (data ? g.game?.i18n?.format(key, data) : g.game?.i18n?.localize(key)) ?? key,
 

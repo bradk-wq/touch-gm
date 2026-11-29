@@ -240,6 +240,11 @@ test("isMinimized reads V2 and V1 flags", () => {
   expect(a.isMinimized({})).toBe(false);
 });
 
+test("activeModuleIds lists active modules", () => {
+  env.g.game.modules = new Map([["a", { active: true }], ["b", { active: false }], ["touch-gm", { active: true, compatibility: {} }]]);
+  expect(a.activeModuleIds()).toEqual(["a", "touch-gm"]);
+});
+
 test("moduleActive reads game.modules", () => {
   env.g.game.modules.set("token-action-hud-core", { active: true });
   env.g.game.modules.set("off-module", { active: false });

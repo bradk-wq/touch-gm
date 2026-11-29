@@ -84,3 +84,30 @@ test("ctx carries the pointer hub it was given", () => {
   const hub = { setHandler: () => () => {} };
   expect(createBootstrap({ adapter: createFakeAdapter(), features: [], env: touchEnv, hub }).ctx.hub).toBe(hub);
 });
+
+test("warns once per set of conflicting modules", async () => {
+  const adapter = createFakeAdapter({ activeModuleIds: () => ["touch-vtt"] });
+  adapter.settings.set("touch-gm.welcomed", true);
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  const warns = adapter.calls.filter(c => c[0] === "notify" && c[1] === "warn");
+  expect(warns).toHaveLength(1);
+  expect(warns[0][2]).toContain("Touch VTT");
+});
+
+test("a new conflicting module warns again", async () => {
+  let ids = ["touch-vtt"];
+  const adapter = createFakeAdapter({ activeModuleIds: () => ids });
+  adapter.settings.set("touch-gm.welcomed", true);
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  ids = ["touch-vtt", "swipe-vtt"];
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  expect(adapter.calls.filter(c => c[0] === "notify" && c[1] === "warn")).toHaveLength(2);
+});
+
+test("no warning without conflicts", async () => {
+  const adapter = createFakeAdapter({ activeModuleIds: () => ["dice-so-nice"] });
+  adapter.settings.set("touch-gm.welcomed", true);
+  await createBootstrap({ adapter, features: [], env: touchEnv }).start();
+  expect(adapter.calls.filter(c => c[0] === "notify" && c[1] === "warn")).toHaveLength(0);
+});
