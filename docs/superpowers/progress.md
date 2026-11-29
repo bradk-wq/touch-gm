@@ -28,11 +28,11 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 2 — Windows & sheets (merged; record: `plans/2026-11-29-touch-gm-stage-2-record.md`)
 - [x] Stage 3 — Combat & rolling (merged; record: `plans/2026-11-29-touch-gm-stage-3-record.md`)
 - [x] Stage 4 — Scene setup tools (merged; record: `plans/2026-11-29-touch-gm-stage-4-record.md`)
-- [ ] Stage 5 — Tablet layout (slide-out panels, Foundry's own apps)
+- [x] Stage 5 — Tablet layout (merged; record: `plans/2026-11-29-touch-gm-stage-5-record.md`)
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 5: tasks 1–3 complete on `feat/stage-5` (325 tests). Next: final review → fix pass → record → merge.
+Stage 6 (Publish prep, no publishing): plan + do (README/user guide, settings reference, compatibility notes, release checklist, final whole-project review).
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -57,3 +57,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 4 reviewed (4 Important fixed test-first, 4 minors deferred) and merged; 306 tests.
 - 2026-11-29: Stage 5 researched (v14 Sidebar expand/collapse/changeTab, collapseSidebar/changeSidebarTab hooks) and planned.
 - 2026-11-29: Stage 5 Tasks 1–3 done (bar extension point, sidebar/sheet adapter helpers, tablet layout panels); 325 tests.
+- 2026-11-29: Stage 5 reviewed (3 Important fixed test-first, 6 minors deferred) and merged; 332 tests.
