@@ -7,6 +7,7 @@ import { createRegistry } from "./feature-registry.mjs";
 import { shouldActivate, needsVersionReminder } from "./activation.mjs";
 import { createModuleSettings, MODULE_ID } from "./settings.mjs";
 import { createModifiers } from "../input/modifiers.mjs";
+import { createInputState } from "../input/input-state.mjs";
 
 /**
  * @param {{adapter: object, features: object[], env: {maxTouchPoints: number, anyCoarse: boolean}}} deps
@@ -21,7 +22,7 @@ export function createBootstrap({ adapter, features, env }) {
     isOn: id => settings.get(`feature-${id}`, true) !== false
   });
   const modifiers = createModifiers({ onChange: active => adapter.setModifierKeys(active) });
-  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, input: { modifiers, armed: null } };
+  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, input: createInputState({ modifiers }) };
 
   const active = shouldActivate({ mode: settings.get("enabled", "auto"), ...env });
   if (active) globalThis.document?.body?.classList.add("touch-gm");

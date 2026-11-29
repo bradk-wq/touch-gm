@@ -52,3 +52,18 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Hold the Pencil still on the map: a ping appears (Foundry's own long-press ping).
 - [ ] If your iPad + Pencil support hover: hovering over a token shows its name/border like a mouse hover.
 - [ ] With Shift on in the bar, a Pencil drag ignores grid snapping.
+
+## Modifier bar
+- [ ] The bar appears on the right edge; drag its grip to move it; reload: it stays where you put it.
+- [ ] Rotate the iPad: the bar stays fully on screen.
+- [ ] **Shift** once (blue) then tap two tokens: both end up selected; Shift turns itself off after the next action.
+- [ ] Double-tap **Shift** (orange = locked): it stays on until you tap it again.
+- [ ] With Shift on, drag a token: it ignores the grid (no snapping).
+- [ ] **Target**: tap tokens to target them; tap Target again to go back to normal selecting.
+- [ ] **Measure**: drag to measure; tap Measure again to stop.
+- [ ] **Ping**, then tap the map: a ping appears there (players see it too).
+- [ ] **Undo** undoes the last token move / wall / etc.
+- [ ] **Delete** asks first; Cancel does nothing; OK deletes the selection.
+- [ ] **Esc** clears the selection / closes the token HUD.
+- [ ] Attach the Magic Keyboard and press a key: the bar hides; touch the screen: it comes back.
+- [ ] Typing in chat with the on-screen keyboard does **not** hide the bar.

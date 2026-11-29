@@ -1,0 +1,162 @@
+// @vitest-environment jsdom
+import { createModifierBarFeature, clampToViewport } from "../../scripts/features/modifier-bar.mjs";
+import { createModifiers } from "../../scripts/input/modifiers.mjs";
+import { createTestCtx } from "../helpers/make-ctx.mjs";
+import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
+import { createFakeClock } from "../helpers/fake-clock.mjs";
+
+let clock, fake, ctx, feature, tool;
+const bar = () => document.querySelector(".tgm-bar");
+const btn = name => document.querySelector(`.tgm-bar [data-tgm="${name}"]`);
+const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+const click = async name => { btn(name).click(); await flush(); };
+
+async function setup({ settings = {}, overrides = {} } = {}) {
+  document.body.innerHTML = '<canvas id="board"></canvas><input id="chat">';
+  clock = createFakeClock();
+  tool = "select";
+  fake = createFakeAdapter({ activeToolName: () => tool, activateTool: async (control, t) => { tool = t; }, ...overrides });
+  ctx = createTestCtx({ adapter: fake, settings: { modifierBar: "auto", barSide: "right", ...settings } });
+  ctx.input.modifiers = createModifiers({ now: clock.now });
+  feature = createModifierBarFeature({ isTrusted: () => true });
+  ctx.registry.register(feature);
+  await ctx.registry.enableAll(ctx);
+}
+afterEach(() => feature?.disable(ctx));
+
+test("Shift tap → once, double tap → locked classes", async () => {
+  await setup();
+  await click("shift");
+  expect(btn("shift").classList.contains("is-once")).toBe(true);
+  clock.advance(100);
+  await click("shift");
+  expect(btn("shift").classList.contains("is-locked")).toBe(true);
+});
+
+test("modifier classes follow changes made elsewhere", async () => {
+  await setup();
+  ctx.input.modifiers.tap("alt");
+  expect(btn("alt").classList.contains("is-once")).toBe(true);
+  ctx.input.modifiers.consume();
+  expect(btn("alt").classList.contains("is-once")).toBe(false);
+});
+
+test("target toggles core target tool and back to select", async () => {
+  await setup();
+  await click("target");
+  await click("target");
+  expect(fake.calls.filter(c => c[0] === "activateTool")).toEqual([["activateTool", "tokens", "target"], ["activateTool", "tokens", "select"]]);
+});
+
+test("measure toggles the ruler tool and shows it active", async () => {
+  await setup();
+  await click("measure");
+  expect(fake.calls).toContainEqual(["activateTool", "tokens", "ruler"]);
+  expect(btn("measure").classList.contains("is-active")).toBe(true);
+});
+
+test("tool buttons refresh when scene controls re-render", async () => {
+  await setup();
+  tool = "target";
+  fake.fireHook("renderSceneControls");
+  expect(btn("target").classList.contains("is-active")).toBe(true);
+});
+
+test("target hidden when tool missing", async () => {
+  await setup({ overrides: { toolNames: () => ["select", "ruler"] } });
+  expect(btn("target").hidden).toBe(true);
+  expect(btn("measure").hidden).toBe(false);
+});
+
+test("undo sends Ctrl+Z", async () => {
+  await setup();
+  await click("undo");
+  expect(fake.calls).toContainEqual(["pressKey", "KeyZ", { ctrl: true }]);
+});
+
+test("escape sends Escape", async () => {
+  await setup();
+  await click("escape");
+  expect(fake.calls).toContainEqual(["pressKey", "Escape"]);
+});
+
+test("delete asks first and does nothing on cancel", async () => {
+  await setup();
+  fake.confirm = async () => false;
+  await click("delete");
+  expect(fake.calls.some(c => c[0] === "pressKey")).toBe(false);
+});
+
+test("delete presses Delete after confirming", async () => {
+  await setup();
+  await click("delete");
+  expect(fake.calls).toContainEqual(["pressKey", "Delete"]);
+});
+
+test("ping arms and second tap disarms", async () => {
+  await setup();
+  await click("ping");
+  expect(ctx.input.armed).toBe("ping");
+  expect(btn("ping").classList.contains("is-active")).toBe(true);
+  await click("ping");
+  expect(ctx.input.armed).toBe(null);
+});
+
+test("ping button clears when the ping is used on the map", async () => {
+  await setup();
+  await click("ping");
+  ctx.input.armed = null;
+  expect(btn("ping").classList.contains("is-active")).toBe(false);
+});
+
+test("clampToViewport keeps the bar on screen after rotation", () => {
+  expect(clampToViewport({ x: 1300, y: 900 }, { w: 200, h: 60 }, { w: 1180, h: 820 })).toEqual({ x: 980, y: 760 });
+  expect(clampToViewport({ x: -20, y: -5 }, { w: 200, h: 60 }, { w: 1180, h: 820 })).toEqual({ x: 0, y: 0 });
+});
+
+test("first show docks to barSide when no saved position", async () => {
+  await setup({ settings: { barSide: "left" } });
+  expect(bar().style.left).toBe("8px");
+});
+
+test("a saved position is restored", async () => {
+  await setup({ settings: { barPosition: { x: 40, y: 50 } } });
+  expect([bar().style.left, bar().style.top]).toEqual(["40px", "50px"]);
+});
+
+test("auto mode hides on hardware key and returns on touch", async () => {
+  await setup();
+  document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));
+  expect(bar().hidden).toBe(true);
+  window.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", bubbles: true }));
+  expect(bar().hidden).toBe(false);
+});
+
+test("typing in a text field doesn't hide the bar", async () => {
+  await setup();
+  document.getElementById("chat").dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));
+  expect(bar().hidden).toBe(false);
+});
+
+test("always mode never hides", async () => {
+  await setup({ settings: { modifierBar: "always" } });
+  document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));
+  expect(bar().hidden).toBe(false);
+});
+
+test("never mode makes the feature unavailable", () => {
+  const c = createTestCtx({ adapter: createFakeAdapter(), settings: { modifierBar: "never" } });
+  expect(typeof createModifierBarFeature().requires(c)).toBe("string");
+});
+
+test("collapse hides the buttons but keeps the bar", async () => {
+  await setup();
+  await click("collapse");
+  expect(bar().classList.contains("is-collapsed")).toBe(true);
+});
+
+test("disable removes the bar", async () => {
+  await setup();
+  feature.disable(ctx);
+  expect(document.querySelector(".tgm-bar")).toBe(null);
+});

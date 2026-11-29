@@ -1,0 +1,166 @@
+/**
+ * On-screen bar: sticky Shift / Ctrl / Alt (tap = next action, double-tap = lock) and
+ * quick actions that have no touch equivalent in Foundry: target mode, measure, ping,
+ * undo, delete, escape. Draggable by its grip; position is saved on this device.
+ */
+const MARGIN = 8;
+const BUTTONS = [
+  ["shift", "Shift"], ["ctrl", "Ctrl"], ["alt", "Alt"],
+  ["target", '<i class="fa-solid fa-bullseye"></i>'],
+  ["measure", '<i class="fa-solid fa-ruler"></i>'],
+  ["ping", '<i class="fa-solid fa-location-crosshairs"></i>'],
+  ["undo", '<i class="fa-solid fa-rotate-left"></i>'],
+  ["delete", '<i class="fa-solid fa-trash"></i>'],
+  ["escape", "Esc"],
+  ["collapse", '<i class="fa-solid fa-angles-up"></i>']
+];
+const TOOLS = { target: "target", measure: "ruler" };
+
+/** Keep a {x,y} position so a box of `size` stays inside `viewport`. */
+export function clampToViewport(pos, size, viewport) {
+  const clamp = (v, max) => Math.min(Math.max(v, 0), Math.max(max, 0));
+  return { x: clamp(pos.x, viewport.w - size.w), y: clamp(pos.y, viewport.h - size.h) };
+}
+
+const isTextField = el => !!el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true']");
+
+export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) {
+  let cleanup = [];
+  return {
+    id: "modifier-bar",
+    label: "TOUCHGM.Feature.modifier-bar",
+    requires: ctx => (ctx.settings.get("modifierBar", "auto") === "never" ? "turned off in settings (On-screen bar: Never)" : true),
+
+    enable(ctx) {
+      const { adapter, input, settings, registry, t } = ctx;
+      const guard = fn => registry.guard("modifier-bar", fn);
+      const el = document.createElement("div");
+      el.className = "tgm-bar";
+      el.setAttribute("role", "toolbar");
+      el.setAttribute("aria-label", "Touch GM");
+      el.innerHTML = `<div class="tgm-bar-grip" aria-hidden="true"><i class="fa-solid fa-grip-lines"></i></div>` +
+        BUTTONS.map(([id, html]) => {
+          const label = t(`TOUCHGM.Bar.${id}`);
+          return `<button type="button" data-tgm="${id}" aria-label="${label}" title="${label}">${html}</button>`;
+        }).join("");
+      document.body.appendChild(el);
+      const button = id => el.querySelector(`[data-tgm="${id}"]`);
+
+      // Hide tool buttons Foundry doesn't offer in this version.
+      const tokenTools = adapter.toolNames("tokens");
+      for (const [id, toolName] of Object.entries(TOOLS)) button(id).hidden = !tokenTools.includes(toolName);
+
+      const refreshModifiers = () => {
+        for (const key of ["shift", "ctrl", "alt"]) {
+          const s = input.modifiers?.state(key) ?? "off";
+          button(key).classList.toggle("is-once", s === "once");
+          button(key).classList.toggle("is-locked", s === "locked");
+          button(key).setAttribute("aria-pressed", String(s !== "off"));
+        }
+      };
+      const refreshTools = () => {
+        const current = adapter.activeToolName();
+        for (const [id, toolName] of Object.entries(TOOLS)) button(id).classList.toggle("is-active", current === toolName);
+      };
+      const refreshArmed = () => button("ping").classList.toggle("is-active", input.armed === "ping");
+      refreshModifiers(); refreshTools(); refreshArmed();
+
+      const actions = {
+        shift: () => input.modifiers?.tap("shift"),
+        ctrl: () => input.modifiers?.tap("ctrl"),
+        alt: () => input.modifiers?.tap("alt"),
+        target: () => toggleTool("target"),
+        measure: () => toggleTool("measure"),
+        ping: () => { input.armed = input.armed === "ping" ? null : "ping"; },
+        undo: () => adapter.pressKey("KeyZ", { ctrl: true }),
+        escape: () => adapter.pressKey("Escape"),
+        async delete() {
+          const ok = await adapter.confirm({ title: t("TOUCHGM.Bar.delete"), content: `<p>${t("TOUCHGM.Bar.DeleteConfirm")}</p>` });
+          if (ok) adapter.pressKey("Delete");
+        },
+        collapse: () => el.classList.toggle("is-collapsed")
+      };
+      async function toggleTool(id) {
+        const next = adapter.activeToolName() === TOOLS[id] ? "select" : TOOLS[id];
+        await adapter.activateTool("tokens", next);
+        refreshTools();
+      }
+      const onClick = guard(e => {
+        const id = e.target.closest?.("[data-tgm]")?.dataset.tgm;
+        if (!id || !actions[id]) return;
+        const result = actions[id]();
+        if (result?.catch) result.catch(err => ctx.log.add("error", "modifier-bar", err?.message ?? String(err), err?.stack));
+      });
+      el.addEventListener("click", onClick);
+
+      // Position: saved spot, else docked to the chosen side, vertically centred.
+      const viewport = () => ({ w: window.innerWidth, h: window.innerHeight });
+      const size = () => ({ w: el.offsetWidth, h: el.offsetHeight });
+      const place = pos => {
+        const p = clampToViewport(pos, size(), viewport());
+        el.style.left = `${p.x}px`;
+        el.style.top = `${p.y}px`;
+        return p;
+      };
+      const saved = settings.get("barPosition", null);
+      const docked = () => ({
+        x: settings.get("barSide", "right") === "left" ? MARGIN : viewport().w - size().w - MARGIN,
+        y: (viewport().h - size().h) / 2
+      });
+      let position = place(saved ?? docked());
+      const onResize = guard(() => { position = place(position); });
+      window.addEventListener("resize", onResize);
+
+      // Drag by the grip.
+      const grip = el.querySelector(".tgm-bar-grip");
+      let dragFrom = null;
+      const onGripDown = guard(e => {
+        dragFrom = { px: e.clientX, py: e.clientY, x: position.x, y: position.y };
+        grip.setPointerCapture?.(e.pointerId);
+        e.preventDefault();
+      });
+      const onGripMove = guard(e => {
+        if (!dragFrom) return;
+        position = place({ x: dragFrom.x + e.clientX - dragFrom.px, y: dragFrom.y + e.clientY - dragFrom.py });
+      });
+      const onGripUp = guard(() => {
+        if (!dragFrom) return;
+        dragFrom = null;
+        settings.set("barPosition", position);
+      });
+      grip.addEventListener("pointerdown", onGripDown);
+      grip.addEventListener("pointermove", onGripMove);
+      grip.addEventListener("pointerup", onGripUp);
+      grip.addEventListener("pointercancel", onGripUp);
+
+      // Auto: hide while a hardware keyboard is in use; show again on touch/Pencil.
+      const mode = settings.get("modifierBar", "auto");
+      const onKey = guard(e => {
+        if (mode === "auto" && isTrusted(e) && !isTextField(e.target)) el.hidden = true;
+      });
+      const onAnyPointer = guard(e => {
+        if (el.hidden && (e.pointerType === "touch" || e.pointerType === "pen")) el.hidden = false;
+      });
+      window.addEventListener("keydown", onKey, true);
+      window.addEventListener("pointerdown", onAnyPointer, { capture: true, passive: true });
+
+      const offModifiers = input.modifiers?.subscribe(guard(refreshModifiers)) ?? (() => {});
+      const offArmed = input.onArmedChange?.(guard(refreshArmed)) ?? (() => {});
+      const offControls = adapter.onHook("renderSceneControls", guard(refreshTools));
+
+      cleanup = [
+        () => el.remove(),
+        () => window.removeEventListener("resize", onResize),
+        () => window.removeEventListener("keydown", onKey, true),
+        () => window.removeEventListener("pointerdown", onAnyPointer, { capture: true, passive: true }),
+        offModifiers, offArmed, offControls
+      ];
+    },
+
+    disable() {
+      const steps = cleanup;
+      cleanup = [];
+      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+    }
+  };
+}

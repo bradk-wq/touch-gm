@@ -76,6 +76,19 @@
         "video": "it uses video",
         "tiles": "it has a lot of tiles"
       }
+    },
+    "Bar": {
+      "shift": "Shift: add to selection / ignore grid snapping. Tap = next action, double-tap = lock.",
+      "ctrl": "Ctrl: Foundry's Ctrl actions (e.g. chain walls). Tap = next action, double-tap = lock.",
+      "alt": "Alt: Foundry's Alt actions (e.g. roll with advantage). Tap = next action, double-tap = lock.",
+      "target": "Target mode: tap tokens to target them",
+      "measure": "Measure: drag to use the ruler",
+      "ping": "Ping: tap the map to ping that spot",
+      "undo": "Undo (Ctrl+Z)",
+      "delete": "Delete selected",
+      "escape": "Escape: deselect / close",
+      "collapse": "Collapse or expand the bar",
+      "DeleteConfirm": "Delete everything selected on this layer? You can undo with the Undo button."
     }
   }
 }
