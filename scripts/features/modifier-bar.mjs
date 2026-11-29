@@ -107,7 +107,10 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         x: settings.get("barSide", "right") === "left" ? MARGIN : viewport().w - size().w - MARGIN,
         y: (viewport().h - size().h) / 2
       });
+      let userPlaced = !!saved;
       let position = place(saved ?? docked());
+      // The bar's size changes when panel buttons come and go: keep it docked and on screen.
+      const replace = () => { position = place(userPlaced ? position : docked()); };
       const onResize = guard(() => { position = place(position); });
       window.addEventListener("resize", onResize);
 
@@ -126,6 +129,7 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
       const onGripUp = guard(() => {
         if (!dragFrom) return;
         dragFrom = null;
+        userPlaced = true;
         settings.set("barPosition", position);
       });
       grip.addEventListener("pointerdown", onGripDown);
@@ -161,12 +165,17 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
             try { onClick?.(event)?.catch?.(fail); } catch (err) { fail(err); }
           });
           panels.appendChild(element);
+          replace();
           return {
             element,
-            setActive: active => element.classList.toggle("is-active", !!active),
-            remove: () => element.remove()
+            setActive: active => {
+              element.classList.toggle("is-active", !!active);
+              element.setAttribute("aria-pressed", String(!!active));
+            },
+            remove: () => { element.remove(); replace(); }
           };
-        }
+        },
+        rect: () => el.getBoundingClientRect()
       };
 
       const offModifiers = input.modifiers?.subscribe(guard(refreshModifiers)) ?? (() => {});

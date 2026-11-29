@@ -59,6 +59,9 @@ body.touch-gm .tgm-bar {
   z-index: 99; /* above the map and sidebar, below Foundry windows and dialogs */
   display: flex;
   flex-direction: column;
+  max-height: calc(100dvh - 16px);
+  flex-wrap: wrap; /* too tall for the screen (iPad mini, Split View): continue in a second column */
+  align-content: flex-start;
   gap: 6px;
   padding: 6px;
   border-radius: 12px;

@@ -149,3 +149,7 @@ tap **Copy report**, and paste it into the issue.
 - [ ] With the sheet open, select a different token: the panel switches to that token's sheet. Tap empty map (deselect): the sheet stays.
 - [ ] Close the docked sheet with its ✕: the sheet button stops showing as active; tapping it opens the sheet again.
 - [ ] Tap sheet with nothing selected: a short notice says to select a token first.
+- [ ] Bar on the left (Settings → Bar side → Left): the docked sheet opens beside the bar, not over it.
+- [ ] On a small iPad or in Split View, the whole bar is reachable (it continues in a second column if needed).
+- [ ] Tap token A, open its sheet, then quickly tap B and C: the panel ends on C's sheet.
+- [ ] A dnd5e character sheet at the docked width (≈480 px) is usable (note if it's too narrow).

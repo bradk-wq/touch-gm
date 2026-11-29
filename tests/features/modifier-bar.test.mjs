@@ -197,3 +197,18 @@ test("ctx.bar is cleared on disable", async () => {
   feature.disable(ctx);
   expect(ctx.bar).toBe(null);
 });
+
+test("adding panel buttons re-places the bar so it stays on screen", async () => {
+  await setup();
+  Object.defineProperty(bar(), "offsetHeight", { configurable: true, get: () => 500 + bar().querySelectorAll("[data-tgm-panel]").length * 50 });
+  for (const id of ["a", "b", "c"]) ctx.bar.addButton({ id, label: id, onClick: () => {} });
+  const top = parseFloat(bar().style.top);
+  expect(top + bar().offsetHeight).toBeLessThanOrEqual(window.innerHeight);
+  expect(top).toBe((window.innerHeight - 650) / 2);
+});
+
+test("ctx.bar.rect reports where the bar is", async () => {
+  await setup();
+  bar().getBoundingClientRect = () => ({ left: 8, right: 68, top: 100, bottom: 600, width: 60, height: 500 });
+  expect(ctx.bar.rect()).toMatchObject({ left: 8, right: 68 });
+});

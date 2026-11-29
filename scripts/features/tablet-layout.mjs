@@ -26,36 +26,68 @@ export function createTabletLayoutFeature() {
       const guard = fn => registry.guard("tablet-layout", fn);
       const logError = err => ctx.log.add("error", "tablet-layout", err?.message ?? String(err), err?.stack);
       const buttons = {};
-      let docked = null; // { actor, app }
+      let docked = null;       // { actor, app } currently shown
+      let panelOn = false;     // the user wants the sheet panel open
+      let wanted;              // next actor to show (null = close), undefined = nothing queued
+      let busy = false;
+      let queue = Promise.resolve();
 
-      const dockedOpen = () => {
-        if (docked && !adapter.isRendered(docked.app)) docked = null;
-        return !!docked;
-      };
       const refresh = () => {
+        // The user closed the docked sheet themselves (its ✕): forget it.
+        if (docked && !busy && wanted === undefined && !adapter.isRendered(docked.app)) { docked = null; panelOn = false; }
         const { expanded, tab } = adapter.sidebarState();
         for (const [id, tabName] of TABS) buttons[id]?.setActive(expanded && tab === tabName);
-        buttons.sheet?.setActive(dockedOpen());
+        buttons.sheet?.setActive(panelOn);
+      };
+
+      // Beside the bar when the bar sits on the left, so it never covers Shift/Ctrl/Alt.
+      const dockRect = () => {
+        const { w, h } = adapter.viewport();
+        const width = Math.min(MAX_SHEET_WIDTH, Math.floor(w * 0.45));
+        let left = MARGIN;
+        const r = ctx.bar?.rect?.();
+        if (r && r.width > 0 && r.left < MARGIN + width && r.left + r.width / 2 < w / 2) left = Math.round(r.right + MARGIN);
+        return { left, top: MARGIN, width: Math.min(width, w - left - MARGIN), height: h - 2 * MARGIN };
       };
 
       async function openDocked(actor) {
         const app = adapter.sheetOf(actor);
-        if (!app) { ctx.notify.info(t("TOUCHGM.Panels.NoSheet")); return; }
+        if (!app) { ctx.notify.info(t("TOUCHGM.Panels.NoSheet")); return false; }
         await adapter.renderApp(app);
-        const { w, h } = adapter.viewport();
-        adapter.setAppPosition(app, {
-          left: MARGIN, top: MARGIN,
-          width: Math.min(MAX_SHEET_WIDTH, Math.floor(w * 0.45)), height: h - 2 * MARGIN
-        });
+        adapter.setAppPosition(app, dockRect());
         adapter.appElement(app)?.classList.add("tgm-docked");
         docked = { actor, app };
+        return true;
       }
-      async function closeDocked() {
-        const { app } = docked;
-        docked = null;
+      async function closeApp(app) {
         adapter.appElement(app)?.classList.remove("tgm-docked");
         await adapter.closeApp(app);
       }
+      // Swaps run one at a time; the latest request wins (quick B-then-C taps end on C).
+      async function apply() {
+        if (wanted === undefined) return;
+        const target = wanted;
+        wanted = undefined;
+        busy = true;
+        try {
+          if (target === null) {
+            if (docked) { const { app } = docked; docked = null; await closeApp(app); }
+            return;
+          }
+          if (docked?.actor === target && adapter.isRendered(docked.app)) return;
+          const old = docked;
+          const opened = await openDocked(target);  // open the new sheet before closing the old one
+          if (!opened) { if (!old) panelOn = false; return; }
+          if (old && old.app !== docked.app) await closeApp(old.app);
+        } finally {
+          busy = false;
+        }
+      }
+      const request = target => {
+        wanted = target;
+        queue = queue.then(apply).then(refresh).catch(logError);
+        return queue;
+      };
 
       for (const [id, tabName, icon] of TABS) {
         buttons[id] = ctx.bar.addButton({
@@ -70,20 +102,20 @@ export function createTabletLayoutFeature() {
       }
       buttons.sheet = ctx.bar.addButton({
         id: "sheet", label: t("TOUCHGM.Panels.sheet"), html: '<i class="fa-solid fa-id-card"></i>',
-        onClick: async () => {
-          if (dockedOpen()) await closeDocked();
-          else {
-            const actor = adapter.controlledActor();
-            if (!actor) ctx.notify.info(t("TOUCHGM.Panels.SelectToken"));
-            else await openDocked(actor);
-          }
+        onClick: () => {
+          if (panelOn) { panelOn = false; refresh(); return request(null); }
+          const actor = adapter.controlledActor();
+          if (!actor) { ctx.notify.info(t("TOUCHGM.Panels.SelectToken")); return undefined; }
+          panelOn = true;
           refresh();
+          return request(actor);
         }
       });
 
       const onSelect = guard((token, controlled) => {
-        if (!controlled || !dockedOpen() || !token?.actor || token.actor === docked.actor) return;
-        closeDocked().then(() => openDocked(token.actor)).then(refresh).catch(logError);
+        if (!controlled || !panelOn || !token?.actor) return;
+        const current = wanted !== undefined ? wanted : docked?.actor;
+        if (token.actor !== current) request(token.actor);
       });
       const offs = [
         adapter.onHook("collapseSidebar", guard(refresh)),
@@ -96,7 +128,7 @@ export function createTabletLayoutFeature() {
       cleanup = [
         ...offs,
         () => { for (const b of Object.values(buttons)) b.remove(); },
-        () => { if (docked) adapter.appElement(docked.app)?.classList.remove("tgm-docked"); docked = null; }
+        () => { if (docked) adapter.appElement(docked.app)?.classList.remove("tgm-docked"); docked = null; panelOn = false; wanted = undefined; }
       ];
     },
 

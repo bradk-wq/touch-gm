@@ -56,3 +56,7 @@ test("scene-tools rules cover tool palettes, file picker and scene navigation", 
   const rules = section("scene-tools");
   for (const part of ["#scene-controls", "placeables-palette", "filepicker", "file-picker", "navigation"]) expect(rules).toContain(part);
 });
+
+test("a bar taller than the screen wraps into another column", () => {
+  expect(css).toMatch(/body\.touch-gm \.tgm-bar \{[^}]*max-height:\s*calc\(100dvh - 16px\)[^}]*flex-wrap:\s*wrap/);
+});

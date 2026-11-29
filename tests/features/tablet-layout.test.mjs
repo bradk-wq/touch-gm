@@ -107,6 +107,45 @@ test("deselecting leaves the sheet", async () => {
   expect(one.rendered).toBe(true);
 });
 
+test("with the bar on the left, the sheet docks beside it, not over it", async () => {
+  ctx.bar.rect = () => ({ left: 8, right: 68, top: 100, bottom: 700, width: 60, height: 600 });
+  const sheet = makeSheet("a");
+  selected = { sheet };
+  await tap("sheet");
+  expect(fake.calls.filter(c => c[0] === "setAppPosition").at(-1)[2]).toMatchObject({ left: 76, top: 8 });
+});
+
+test("quick B then C selection ends on C", async () => {
+  const a = makeSheet("a"), b = makeSheet("b"), c = makeSheet("c");
+  selected = { sheet: a };
+  await tap("sheet");
+  fake.fireHook("controlToken", { actor: { sheet: b } }, true);
+  fake.fireHook("controlToken", { actor: { sheet: c } }, true);
+  for (let i = 0; i < 6; i++) await flush();
+  expect([a.rendered, b.rendered, c.rendered]).toEqual([false, false, true]);
+  expect(active("sheet")).toBe(true);
+});
+
+test("the new sheet opens before the old one closes", async () => {
+  const one = makeSheet("one"), two = makeSheet("two");
+  selected = { sheet: one };
+  await tap("sheet");
+  fake.calls.length = 0;
+  fake.fireHook("controlToken", { actor: { sheet: two } }, true);
+  for (let i = 0; i < 4; i++) await flush();
+  const order = fake.calls.filter(c => c[0] === "renderApp" || c[0] === "closeApp").map(c => `${c[0]}:${c[1].name}`);
+  expect(order).toEqual(["renderApp:two", "closeApp:one"]);
+});
+
+test("a second Sheet tap while it's opening closes it", async () => {
+  const sheet = makeSheet("a");
+  selected = { sheet };
+  btn("sheet").click(); btn("sheet").click();
+  for (let i = 0; i < 6; i++) await flush();
+  expect(sheet.rendered).toBe(false);
+  expect(active("sheet")).toBe(false);
+});
+
 test("unavailable without the bar", () => {
   const c = createTestCtx({ adapter: createFakeAdapter() });
   c.bar = null;
