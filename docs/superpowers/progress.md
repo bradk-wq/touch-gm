@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 5 (Tablet layout): research + write the plan.
+Stage 5: execute `plans/2026-11-29-touch-gm-stage-5.md` on `feat/stage-5` (ledger `.superpowers/sdd/2026-11-29-touch-gm-stage-5/progress.md`).
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -55,3 +55,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 4 researched (v14 ShapeControls#handles, controlIcon) and planned.
 - 2026-11-29: Stage 4 Tasks 1–2 done (icon/handle snapping, scene-prep sizing); 297 tests.
 - 2026-11-29: Stage 4 reviewed (4 Important fixed test-first, 4 minors deferred) and merged; 306 tests.
+- 2026-11-29: Stage 5 researched (v14 Sidebar expand/collapse/changeTab, collapseSidebar/changeSidebarTab hooks) and planned.
