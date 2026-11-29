@@ -27,12 +27,12 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 1 — Map & tokens (merged; same record)
 - [x] Stage 2 — Windows & sheets (merged; record: `plans/2026-11-29-touch-gm-stage-2-record.md`)
 - [x] Stage 3 — Combat & rolling (merged; record: `plans/2026-11-29-touch-gm-stage-3-record.md`)
-- [ ] Stage 4 — Scene setup tools
+- [x] Stage 4 — Scene setup tools (merged; record: `plans/2026-11-29-touch-gm-stage-4-record.md`)
 - [ ] Stage 5 — Tablet layout (slide-out panels, Foundry's own apps)
 - [ ] Stage 6 — Publish prep (no actual publishing)
 
 ## Current step
-Stage 4: tasks 1–2 complete on `feat/stage-4` (297 tests). Next: final review → fix pass → record → merge.
+Stage 5 (Tablet layout): research + write the plan.
 
 ## Waiting on the user (don't block on these; build around them)
 - Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
@@ -54,3 +54,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 3 reviewed (1 Critical + 4 Important fixed test-first, 5 minors deferred) and merged; 289 tests.
 - 2026-11-29: Stage 4 researched (v14 ShapeControls#handles, controlIcon) and planned.
 - 2026-11-29: Stage 4 Tasks 1–2 done (icon/handle snapping, scene-prep sizing); 297 tests.
+- 2026-11-29: Stage 4 reviewed (4 Important fixed test-first, 4 minors deferred) and merged; 306 tests.
