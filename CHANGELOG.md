@@ -1,0 +1,32 @@
+# Changelog
+
+All versions so far are pre-release builds that have not yet been tested on a real iPad.
+
+## 0.7.0 — Publish prep
+- Warns when another touch module (Touch VTT, Mobile Improvements, Swipe VTT, VE Mobile, …) is active.
+- Release manifest carries issues / readme / licence / changelog links; user guide, release checklist and
+  package-listing draft.
+
+## 0.6.0 — Tablet layout
+- Chat / Combat / Sheet panel buttons on the bar: Foundry's own sidebar slides out on that tab; the selected
+  token's sheet docks on the left (beside a left-side bar) and follows the selection.
+
+## 0.5.0 — Scene setup tools
+- Fingers grab light/sound icons and resize handles; touch-sized scene tools, file picker, scene navigation.
+
+## 0.4.0 — Combat & rolling
+- On-screen Shift/Ctrl/Alt work for dnd5e rolls (advantage / disadvantage / skip dialog), also through usage
+  dialogs. Long-press sends a full right-click (dnd5e target pills). Touch-sized combat tracker, chat, roll
+  privacy, dnd5e chat cards and damage tray, Token Action HUD.
+
+## 0.3.0 — Windows & sheets
+- Windows fit the screen, maximize/restore, re-fit on rotation. Long-press opens right-click menus outside the
+  map. Optional touch drag-and-drop helper. Touch-sized Foundry controls and dnd5e sheets.
+
+## 0.2.0 — Map & tokens
+- Finger gestures on the map, Apple Pencil as a mouse (with palm rejection), on-screen Shift/Ctrl/Alt bar with
+  quick actions, touch-sized token HUD with rotate buttons.
+
+## 0.1.0 — Foundations
+- Self-checking features with safe mode, status panel with Copy report, iPad browser setup, performance
+  preset and heavy-scene warning, GitHub release workflow.

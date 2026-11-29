@@ -16,7 +16,11 @@ export function releaseManifest(manifest, { version, repo, tag }) {
     version,
     url: base,
     manifest: `${base}/releases/latest/download/module.json`,
-    download: `${base}/releases/download/${tag}/module.zip`
+    download: `${base}/releases/download/${tag}/module.zip`,
+    bugs: `${base}/issues`,
+    readme: `${base}#readme`,
+    license: `${base}/blob/main/LICENSE`,
+    changelog: `${base}/blob/main/CHANGELOG.md`
   };
 }
 

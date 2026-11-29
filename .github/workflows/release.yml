@@ -23,7 +23,7 @@ jobs:
       - name: Set version and URLs in module.json
         run: node tools/prepare-release.mjs "${{ github.event.release.tag_name }}" "${{ github.repository }}"
       - name: Build module.zip
-        run: zip -r module.zip module.json scripts styles lang LICENSE README.md
+        run: zip -r module.zip module.json scripts styles lang LICENSE README.md CHANGELOG.md
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,32 +1,130 @@
 # Touch GM
 
-Run Foundry VTT (v14) as GM from an iPad: touch gestures on the map, Apple Pencil precision,
-on-screen Shift/Ctrl/Alt, touch-sized controls, and an iPad performance preset.
+Run Foundry VTT **as the GM from an iPad** — fingers, Apple Pencil and (optionally) a Magic Keyboard.
+Touch GM keeps Foundry's normal interface and makes it work by touch: gestures on the map, an on-screen
+Shift / Ctrl / Alt bar, windows that fit the screen, long-press for right-click menus, touch-sized
+controls, slide-out chat / combat / sheet panels, and an iPad performance preset. It's tuned for
+**D&D 5e**, and works alongside **Token Action HUD**.
 
-Status: early development. Design: `docs/superpowers/specs/2026-11-29-touch-gm-design.md`.
+> **Status: beta, not yet tested on a real iPad.** Everything is covered by automated tests, but Foundry
+> can't run where it was built. Some parts rely on Foundry v14 internals or page structure that still need
+> checking on a device (marked `VERIFY` in the code). Please run [`docs/ipad-checklist.md`](docs/ipad-checklist.md)
+> and report what you find.
+
+## Requirements
+
+- Foundry VTT **v14** (checked against 14.370).
+- iPad with iPadOS Safari, ideally added to the Home Screen (Share → Add to Home Screen) for full screen.
+- Optional: the **dnd5e** system (6.x) for sheet/chat-card tuning and bar-driven advantage/disadvantage;
+  **Token Action HUD Core** (2.x) for its touch sizing.
 
 ## Install
 
-In Foundry: **Add-on Modules → Install Module**, paste this manifest URL, then **Install**:
+In Foundry: **Add-on Modules → Install Module**, paste the manifest URL, then **Install**:
 
     https://github.com/<owner>/<repo>/releases/latest/download/module.json
 
-(Replace `<owner>/<repo>` with the GitHub repository this module is published from.)
-Enable **Touch GM** in your world. It turns itself on only on touch devices like an iPad;
-desktop browsers see no change. To turn it off on a device: **Configure Settings → Touch GM →
-Touch GM on this device → Off (safe mode)**.
+(Replace `<owner>/<repo>` with the GitHub repository the module is published from.) Enable **Touch GM** in
+your world. It switches itself on only on tablets; desktop browsers (including touchscreen laptops) see no
+change.
 
-## Releasing
+On the iPad's first launch you'll see a welcome notice and an **iPad performance preset** notice
+(medium quality, 30 fps, no pixel-ratio scaling) — reload once to finish applying it.
 
-Create a GitHub release with a tag like `v0.1.0`. The `Release` workflow runs the tests,
-writes the version and URLs into `module.json`, and attaches `module.json` + `module.zip`.
+## Using it
+
+### On the map (fingers)
+| Gesture | Does |
+|---|---|
+| Tap | Click (select a token, open/close a door — taps near small door/light/sound icons snap to them) |
+| Double-tap | Double-click (open a token's sheet) |
+| Drag a token | Move it |
+| Drag empty map | Pan (or box-select — see settings) |
+| Two-finger drag / pinch | Pan / zoom |
+| Hold still (ring fills) | Right-click (token HUD, context menus) |
+| Drag near a resize handle or icon | Grabs the handle/icon (resize a light, tile, region…) |
+| In wall/light/sound/tile/drawing/region tools | One finger draws, two fingers pan/zoom |
+
+A resting palm is ignored while you use the Apple Pencil.
+
+### Apple Pencil
+The Pencil acts exactly like a mouse: precise clicks, drags, box-select, wall drawing, the ruler. Holding it
+still pings (Foundry's own long-press ping). Pencil hover (on iPads that support it) works like mouse hover.
+
+### The on-screen bar
+Drag it by its grip; it remembers where you put it.
+
+- **Shift / Ctrl / Alt** — tap = on for the next action (blue), double-tap = locked (orange), tap again = off.
+  On the map they work like held keys (Shift: add to selection / ignore the grid; Ctrl: chain walls…).
+  On **D&D 5e rolls**: Alt = advantage, Ctrl = disadvantage, Shift = skip the roll dialog.
+- **Target**, **Measure** — switch to Foundry's target / ruler tools (tap again to go back).
+- **Ping** — then tap the map to ping that spot.
+- **Undo**, **Delete** (asks first), **Esc**.
+- **Panels** (top of the bar): **Chat** and **Combat** slide out Foundry's sidebar on that tab (tap again to
+  hide it); **Sheet** docks the selected token's sheet on the left and follows your selection.
+- With a hardware keyboard the bar hides while you type on it and comes back when you touch the screen.
+
+### Everywhere else
+- **Long-press** anywhere outside the map opens the right-click menu (sidebar entries, sheet items, chat
+  messages, target pills…). Quick swipes still scroll.
+- Windows open inside the screen, get a **maximize / restore** button, and re-fit when you rotate the iPad.
+- Sidebar, scene controls, chat, combat tracker, file picker, dnd5e sheets and chat cards, the damage tray and
+  Token Action HUD get touch-sized buttons.
+
+## Settings
+
+All settings are **per device** (stored in this browser only; nothing is saved in your world).
+**Configure Settings → Touch GM**:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Touch GM on this device | Auto | Auto = on for tablets. **Off = safe mode** (Foundry behaves exactly as without the module; the performance preset is put back). |
+| Finger drag on empty map | Move the map | Or box-select tokens with one finger. |
+| Long-press time (ms) | 500 | How long to hold before it counts as a right-click. |
+| On-screen Shift/Ctrl/Alt bar | Auto | Auto hides it while you use a hardware keyboard. Never removes it (and the panels). |
+| Bar side | Right | Where the bar starts. |
+| One switch per feature | On (drag-drop helper: Off) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default because iPad Safari is reported to support dragging from the sidebar natively — turn it on if dragging actors/items doesn't work. |
+| **Touch GM status** (button) | | Opens the status panel (below). |
+
+## Troubleshooting
+
+Open **Configure Settings → Touch GM → Open status**. It shows every feature's state (enabled, off,
+unavailable, failed), checks for the Foundry functions Touch GM uses, the iPad performance preset
+(apply / revert), other touch modules, and a log. **Copy report** puts all of it on the clipboard (on a
+plain-HTTP server, where copying is blocked, it shows the text to copy by hand) — please paste it into any
+bug report.
+
+If something misbehaves: turn the specific feature off, or set **Touch GM on this device** to **Off** and
+reload. A part of Touch GM that hits an error turns itself off with one notice; Foundry keeps working.
+
+## Compatibility
+
+- **Other touch modules** (Touch VTT, Mobile Improvements, Swipe VTT, VE Mobile, Beaver's Mobile, iPad
+  Viewport Fix, Gaming Table) also take over touch input — Touch GM warns if one is active; use one or the
+  other.
+- **Token Action HUD Core** — supported (touch sizing; its own touch dragging keeps working).
+- **D&D 5e** — supported (sheets, chat cards, damage tray, roll modifiers). Other systems get the
+  system-independent parts.
+- Desktop clients in the same game are unaffected.
+
+## Known limits
+
+- Not yet verified on a real iPad; see the checklist.
+- Foundry officially lists Safari as unsupported, and very large scenes (huge map images, many videos) can make
+  iPad Safari reload — Touch GM warns about heavy scenes.
+- Screenshots for this README and the package listing still need to be taken on a device: the bar, a docked
+  sheet, the status panel, a long-press menu.
 
 ## Development
 
     npm install
-    npm test
-    npm run lint
+    npm test      # Vitest + jsdom (runs with --expose-gc for one memory test)
+    npm run lint  # ESLint; only main.mjs, foundry-adapter.mjs and status-app.mjs may use Foundry globals
 
-## License
+Design: `docs/superpowers/specs/2026-11-29-touch-gm-design.md`. Build records per stage:
+`docs/superpowers/plans/*-record.md`. Releasing: [`docs/RELEASING.md`](docs/RELEASING.md).
 
-MIT — see `LICENSE`.
+## Credits and licence
+
+MIT — see `LICENSE`. Touch GM contains no third-party code. It learned from the public descriptions of other
+touch modules (none of their code is included).
