@@ -1,0 +1,16 @@
+{
+  "name": "touch-gm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  }
+}
