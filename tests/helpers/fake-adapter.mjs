@@ -1,0 +1,56 @@
+/**
+ * Test double for scripts/core/foundry-adapter.mjs: same method names, simple
+ * defaults, every call recorded in `calls` as [method, ...args]. `fireHook` is test-only.
+ */
+export function createFakeAdapter(overrides = {}) {
+  const hooks = new Map();
+  const calls = [];
+  const settings = new Map();
+  const defaults = {
+    versionInfo: () => ({ current: "14.370", verified: "14.370" }),
+    systemId: () => "dnd5e",
+    notify: () => {},
+    localize: (key, data) => (data ? `${key}:${JSON.stringify(data)}` : key),
+    onHook(name, fn) {
+      if (!hooks.has(name)) hooks.set(name, new Set());
+      hooks.get(name).add(fn);
+      return () => hooks.get(name).delete(fn);
+    },
+    whenCanvasReady(fn) {
+      if (fake.canvasReady()) fn();
+      return fake.onHook("canvasReady", fn);
+    },
+    canvasReady: () => true,
+    boardElement: () => globalThis.document?.getElementById("board") ?? null,
+    clientToCanvas: p => ({ x: p.x, y: p.y }),
+    canvasToClient: p => ({ x: p.x, y: p.y }),
+    getView: () => ({ x: 0, y: 0, scale: 1 }),
+    screenCenter: () => ({ x: 500, y: 400 }),
+    pan: () => {},
+    ping: () => {},
+    activeLayerName: () => "tokens",
+    activeToolName: () => "select",
+    activateTool: async () => {},
+    toolNames: () => ["select", "target", "ruler"],
+    placeableAt: () => false,
+    doorControlPoints: () => [],
+    setModifierKeys: () => {},
+    pressKey: () => {},
+    confirm: async () => true,
+    setDoubleClickTime: () => 250,
+    rotateToken: async () => {},
+    sceneInfo: () => null,
+    hasSetting: key => settings.has(key),
+    getSetting: key => settings.get(key),
+    setSetting: async (key, value) => { settings.set(key, value); },
+    perfModeValue: name => ({ LOW: 0, MED: 1, HIGH: 2, MAX: 3 })[name],
+    reload: () => {},
+    probe: () => []
+  };
+  const fake = { calls, settings };
+  for (const [name, impl] of Object.entries({ ...defaults, ...overrides })) {
+    fake[name] = (...args) => { calls.push([name, ...args]); return impl(...args); };
+  }
+  fake.fireHook = (name, ...args) => { for (const fn of hooks.get(name) ?? []) fn(...args); };
+  return fake;
+}

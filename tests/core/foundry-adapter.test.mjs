@@ -1,0 +1,166 @@
+// @vitest-environment jsdom
+import { createFoundryAdapter } from "../../scripts/core/foundry-adapter.mjs";
+import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
+
+function fakeGlobals() {
+  const hooks = {}; let nextId = 0;
+  const Hooks = {
+    on: (n, fn) => { (hooks[n] ??= new Map()).set(++nextId, fn); return nextId; },
+    off: (n, id) => hooks[n]?.delete(id),
+    call: (n, ...a) => hooks[n]?.forEach(fn => fn(...a))
+  };
+  const emulate = vi.fn();
+  const KeyboardManager = {
+    MODIFIER_KEYS: { SHIFT: "Shift", CONTROL: "Control", ALT: "Alt" },
+    MODIFIER_CODES: { Shift: ["ShiftLeft", "ShiftRight"], Control: ["ControlLeft", "ControlRight"], Alt: ["AltLeft", "AltRight"] },
+    emulateKeypress: emulate
+  };
+  const MIM = { DOUBLE_CLICK_TIME_MS: 250 };
+  const settingsMap = new Map([["core.maxFPS", {}]]);
+  const store = { "core.maxFPS": 60 };
+  const token = { document: { rotation: 90 }, rotate: vi.fn() };
+  const g = {
+    Hooks,
+    document,
+    innerWidth: 1000, innerHeight: 800,
+    game: {
+      release: { version: "14.370" },
+      modules: new Map([["touch-gm", { compatibility: { verified: "14.370" } }]]),
+      system: { id: "dnd5e" },
+      keyboard: { downKeys: new Set() },
+      i18n: { localize: k => `L:${k}`, format: (k, d) => `F:${k}:${JSON.stringify(d)}` },
+      settings: {
+        settings: settingsMap,
+        get: (ns, key) => store[`${ns}.${key}`],
+        set: async (ns, key, v) => { store[`${ns}.${key}`] = v; }
+      }
+    },
+    ui: {
+      notifications: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+      controls: { tool: { name: "select" }, controls: { tokens: { tools: { select: {}, target: {}, ruler: {} } } }, activate: vi.fn(async () => {}) }
+    },
+    canvas: {
+      ready: true,
+      stage: { pivot: { x: 10, y: 20 }, scale: { x: 2 } },
+      pan: vi.fn(), ping: vi.fn(),
+      canvasCoordinatesFromClient: p => ({ x: p.x * 2, y: p.y * 2 }),
+      clientCoordinatesFromCanvas: p => ({ x: p.x / 2, y: p.y / 2 }),
+      activeLayer: { options: { name: "tokens" }, placeables: [{ visible: true, bounds: { contains: (x, y) => x < 5 && y < 5 } }] },
+      controls: { doors: { children: [{ x: 100, y: 100, width: 40, height: 40 }] } },
+      scene: { id: "s1", background: { src: "bg.webm" }, tiles: [{ texture: { src: "a.webp" } }, { texture: { src: "b.mp4" } }] },
+      dimensions: { sceneWidth: 4000, sceneHeight: 3000 }
+    },
+    CONST: { CANVAS_PERFORMANCE_MODES: { LOW: 0, MED: 1, HIGH: 2, MAX: 3 } },
+    foundry: {
+      helpers: { interaction: { KeyboardManager } },
+      canvas: { interaction: { MouseInteractionManager: MIM } },
+      applications: { api: { DialogV2: { confirm: vi.fn(async () => true) } } },
+      utils: { debouncedReload: vi.fn() }
+    }
+  };
+  document.body.innerHTML = '<canvas id="board"></canvas>';
+  return { g, emulate, MIM, store, token, Hooks };
+}
+
+let env, a;
+beforeEach(() => { env = fakeGlobals(); a = createFoundryAdapter(env.g); });
+
+test("setModifierKeys adds and removes codes", () => {
+  a.setModifierKeys({ shift: true, ctrl: true });
+  expect([...env.g.game.keyboard.downKeys].sort()).toEqual(["ControlLeft", "ShiftLeft"]);
+  a.setModifierKeys({});
+  expect(env.g.game.keyboard.downKeys.size).toBe(0);
+});
+
+test("setModifierKeys leaves real keys alone", () => {
+  env.g.game.keyboard.downKeys.add("KeyW");
+  a.setModifierKeys({ alt: true }); a.setModifierKeys({});
+  expect([...env.g.game.keyboard.downKeys]).toEqual(["KeyW"]);
+});
+
+test("pressKey emulates down then up with modifiers", () => {
+  a.pressKey("KeyZ", { ctrl: true });
+  expect(env.emulate.mock.calls.map(c => [c[0], c[1], c[2].ctrlKey])).toEqual([[false, "KeyZ", true], [true, "KeyZ", true]]);
+});
+
+test("whenCanvasReady fires immediately when ready and on hook", () => {
+  const fn = vi.fn();
+  const off = a.whenCanvasReady(fn);
+  expect(fn).toHaveBeenCalledTimes(1);
+  env.Hooks.call("canvasReady");
+  expect(fn).toHaveBeenCalledTimes(2);
+  off(); env.Hooks.call("canvasReady");
+  expect(fn).toHaveBeenCalledTimes(2);
+});
+
+test("setDoubleClickTime returns previous and sets", () => {
+  expect(a.setDoubleClickTime(400)).toBe(250);
+  expect(env.MIM.DOUBLE_CLICK_TIME_MS).toBe(400);
+});
+
+test("view, coordinates, layer and tool", () => {
+  expect(a.getView()).toEqual({ x: 10, y: 20, scale: 2 });
+  expect(a.clientToCanvas({ x: 1, y: 2 })).toEqual({ x: 2, y: 4 });
+  expect(a.screenCenter()).toEqual({ x: 500, y: 400 });
+  expect(a.activeLayerName()).toBe("tokens");
+  expect(a.activeToolName()).toBe("select");
+  expect(a.toolNames("tokens")).toEqual(["select", "target", "ruler"]);
+  expect(a.placeableAt({ x: 1, y: 1 })).toBe(true);
+  expect(a.placeableAt({ x: 9, y: 9 })).toBe(false);
+  expect(a.boardElement()?.id).toBe("board");
+});
+
+test("door control points are their centres in client coordinates", () => {
+  expect(a.doorControlPoints()).toEqual([{ x: 60, y: 60 }]);
+});
+
+test("rotateToken adds the delta to the current rotation", async () => {
+  await a.rotateToken(env.token, -45);
+  expect(env.token.rotate).toHaveBeenCalledWith(45, 45);
+});
+
+test("sceneInfo summarises size and video use", () => {
+  expect(a.sceneInfo()).toEqual({ id: "s1", width: 4000, height: 3000, backgroundSrc: "bg.webm", tileSrcs: ["a.webp", "b.mp4"], videoCount: 2 });
+});
+
+test("settings helpers split namespace at the first dot", async () => {
+  expect(a.hasSetting("core.maxFPS")).toBe(true);
+  expect(a.hasSetting("core.nope")).toBe(false);
+  expect(a.getSetting("core.maxFPS")).toBe(60);
+  await a.setSetting("touch-gm.feature-canvas-touch", false);
+  expect(env.store["touch-gm.feature-canvas-touch"]).toBe(false);
+});
+
+test("confirm resolves to a boolean", async () => {
+  await expect(a.confirm({ title: "t", content: "c" })).resolves.toBe(true);
+});
+
+test("probe marks missing symbols", () => {
+  expect(a.probe().every(p => p.ok)).toBe(true);
+  delete env.g.canvas.ping;
+  expect(a.probe().find(p => p.name === "canvas.ping").ok).toBe(false);
+});
+
+test("methods don't throw when canvas is null", () => {
+  env.g.canvas = null;
+  expect(a.canvasReady()).toBe(false);
+  expect(a.placeableAt({ x: 0, y: 0 })).toBe(false);
+  expect(a.sceneInfo()).toBe(null);
+  expect(a.doorControlPoints()).toEqual([]);
+  expect(a.activeLayerName()).toBe(null);
+  expect(() => a.probe()).not.toThrow();
+});
+
+test("fake adapter has every real adapter method", () => {
+  expect(Object.keys(createFakeAdapter())).toEqual(expect.arrayContaining(Object.keys(a)));
+});
+
+test("fake adapter records calls and fires hooks", () => {
+  const fake = createFakeAdapter();
+  const fn = vi.fn();
+  fake.onHook("renderTokenHUD", fn);
+  fake.fireHook("renderTokenHUD", 1, 2);
+  fake.pan({ x: 1, y: 2, scale: 1 });
+  expect(fn).toHaveBeenCalledWith(1, 2);
+  expect(fake.calls).toContainEqual(["pan", { x: 1, y: 2, scale: 1 }]);
+});
