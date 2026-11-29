@@ -1,3 +1,50 @@
 {
-  "TOUCHGM": {}
+  "TOUCHGM": {
+    "Settings": {
+      "enabled": {
+        "Name": "Touch GM on this device",
+        "Hint": "Auto turns Touch GM on for touch devices like an iPad. Off is safe mode: Foundry behaves exactly as it does without the module.",
+        "Auto": "Auto (touch devices)",
+        "On": "Always on",
+        "Off": "Off (safe mode)"
+      },
+      "fingerDrag": {
+        "Name": "Finger drag on empty map",
+        "Hint": "What one finger dragging on an empty part of the map does with the token tools selected.",
+        "Pan": "Move the map",
+        "Select": "Box-select tokens"
+      },
+      "longPressMs": {
+        "Name": "Long-press time (ms)",
+        "Hint": "How long to hold a finger still before it counts as a right-click."
+      },
+      "modifierBar": {
+        "Name": "On-screen Shift/Ctrl/Alt bar",
+        "Hint": "Auto hides the bar while you use a hardware keyboard and shows it again when you touch the screen.",
+        "Auto": "Auto",
+        "Always": "Always show",
+        "Never": "Never show"
+      },
+      "barSide": {
+        "Name": "Bar side",
+        "Hint": "Which edge of the screen the bar starts on. You can drag it anywhere.",
+        "Left": "Left",
+        "Right": "Right"
+      },
+      "featureToggle": {
+        "Hint": "Turn this part of Touch GM on or off on this device."
+      }
+    },
+    "Feature": {
+      "browser": "iPad browser setup",
+      "perf": "iPad performance preset",
+      "canvas-touch": "Finger gestures on the map",
+      "pencil": "Apple Pencil as a mouse",
+      "modifier-bar": "On-screen Shift/Ctrl/Alt bar",
+      "token-hud": "Touch-sized token HUD"
+    },
+    "Notify": {
+      "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details."
+    }
+  }
 }
