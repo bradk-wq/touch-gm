@@ -6,7 +6,7 @@
  * The long-press sends what a mouse right-click sends — pointerdown(2), contextmenu,
  * pointerup(2) — because some widgets (dnd5e target pills) only react to the pointer events.
  */
-import { createSynth } from "../input/synth.mjs";
+import { createSynth, isSynthetic } from "../input/synth.mjs";
 const SLOP_PX = 10;
 const CLICK_SWALLOW_MS = 400; // after the long-pressing finger lifts
 const EXCLUDED = "#board, .tgm-bar, input, textarea, select, [contenteditable=''], [contenteditable='true']";
@@ -70,11 +70,14 @@ export function createUiTouchFeature({
         document.body.appendChild(ring);
         press.timer = setTimer(guard(() => { if (press) fire(); }), ms);
       });
+      // Only real finger/Pencil events count: our own synthetic right-click uses pointerId 1 too.
+      const real = e => TYPES.has(e.pointerType) && !isSynthetic(e);
       const onMove = guard(e => {
-        if (!press || e.pointerId !== press.id) return;
+        if (!real(e) || !press || e.pointerId !== press.id) return;
         if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP_PX) cancel();
       });
       const onEnd = guard(e => {
+        if (!real(e)) return;
         if (e.pointerId === awaitingRelease) {
           awaitingRelease = null;
           if (e.type === "pointerup") swallowUntil = now() + CLICK_SWALLOW_MS;
