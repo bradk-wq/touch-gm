@@ -32,10 +32,10 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-Done — definition of done met; loop stopped. Next steps need the user: GitHub repo (push + release), Foundry v14 source (check VERIFY items), and the on-device checklist run.
+Setup: code pushed to github.com/bradk-wq/touch-gm (private). Waiting on the user to (1) make the repo public and (2) publish release v0.7.0 in the GitHub UI — this session may not change repo settings, create releases or push tags. Then verify the manifest URL and give the Foundry install steps.
 
 ## Waiting on the user (don't block on these; build around them)
-- Name of the empty GitHub repo for the module (needed to push + publish a release; no remote yet).
+- ~~GitHub repo~~ created: bradk-wq/touch-gm (private until the user makes it public); release v0.7.0 to be published by the user.
 - Name of the private repo with Foundry v14 `client`/`common` source (to check everything marked VERIFY).
 - On-device results from `docs/ipad-checklist.md` (nothing has run in Foundry or on an iPad yet).
 If the user replies with any of these, handle it first in the next iteration.
@@ -60,3 +60,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Stage 5 reviewed (3 Important fixed test-first, 6 minors deferred) and merged; 332 tests.
 - 2026-11-29: Stage 6 Tasks 1–2 done (touch-module conflict warning, release links, README/user guide, changelog, releasing guide, listing draft); 340 tests; whole-project review started.
 - 2026-11-29: Whole-project review (5 Important fixed test-first, 4 minors deferred); Stage 6 merged; 349 tests. Loop stopped.
+- 2026-11-30: Repo bradk-wq/touch-gm created (private; session can't create public repos) and main pushed; release workflow now also runs on v* tag pushes. Repo visibility, releases and tag pushes are blocked for this session → user steps.
