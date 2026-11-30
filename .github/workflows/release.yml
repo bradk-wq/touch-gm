@@ -1,9 +1,13 @@
-# Publish a GitHub release (tag like v0.1.0) → this attaches module.json + module.zip,
-# so Foundry can install from:
+# Push a version tag (e.g. `git tag v0.7.0 && git push origin v0.7.0`) → this workflow runs the tests,
+# creates the GitHub release (if it doesn't exist yet) and attaches module.json + module.zip, so Foundry
+# can install from:
 #   https://github.com/<owner>/<repo>/releases/latest/download/module.json
+# Publishing a release from the GitHub UI for an existing tag works too.
 name: Release
 
 on:
+  push:
+    tags: ["v*"]
   release:
     types: [published]
 
@@ -13,6 +17,9 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,10 +28,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Set version and URLs in module.json
-        run: node tools/prepare-release.mjs "${{ github.event.release.tag_name }}" "${{ github.repository }}"
+        run: node tools/prepare-release.mjs "$TAG" "$GITHUB_REPOSITORY"
       - name: Build module.zip
         run: zip -r module.zip module.json scripts styles lang LICENSE README.md CHANGELOG.md
-      - name: Attach to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" module.json module.zip --clobber
+      - name: Create the release if needed
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            VERSION="${TAG#v}"
+            awk -v v="$VERSION" '$0 ~ "^## "v" " {f=1; next} /^## /{f=0} f' CHANGELOG.md > notes.md
+            printf '\n**Install:** Foundry → Add-on Modules → Install Module → paste\n`https://github.com/%s/releases/latest/download/module.json`\n\nSee CHANGELOG.md for all versions.\n' "$GITHUB_REPOSITORY" >> notes.md
+            gh release create "$TAG" --title "Touch GM $VERSION" --notes-file notes.md
+          fi
+      - name: Attach module.json and module.zip
+        run: gh release upload "$TAG" module.json module.zip --clobber

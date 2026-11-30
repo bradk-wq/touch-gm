@@ -22,9 +22,9 @@ controls, slide-out chat / combat / sheet panels, and an iPad performance preset
 
 In Foundry: **Add-on Modules → Install Module**, paste the manifest URL, then **Install**:
 
-    https://github.com/<owner>/<repo>/releases/latest/download/module.json
+    https://github.com/bradk-wq/touch-gm/releases/latest/download/module.json
 
-(Replace `<owner>/<repo>` with the GitHub repository the module is published from.) Enable **Touch GM** in
+Enable **Touch GM** in
 your world. It switches itself on only on tablets; desktop browsers (including touchscreen laptops) see no
 change.
 

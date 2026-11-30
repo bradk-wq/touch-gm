@@ -6,10 +6,12 @@
    `module.json` (Touch GM shows a reminder on versions newer than this).
 3. **Version.** Bump `version` in `module.json` and add a `CHANGELOG.md` entry.
 4. **Commit and push** to the GitHub repository's default branch.
-5. **Release.** On GitHub: Releases → Draft a new release → tag `v<version>` (e.g. `v0.7.0`) → Publish.
-   Don't tick "Set as a pre-release": GitHub's `releases/latest` link (the manifest URL) skips pre-releases,
-   so Foundry would get a 404. The `Release` workflow runs the tests, writes the version and the GitHub URLs (manifest, download, issues,
-   readme, licence, changelog) into `module.json`, zips the module and attaches `module.json` + `module.zip`.
+5. **Release.** Tag the commit and push the tag: `git tag v<version> && git push origin v<version>`
+   (e.g. `v0.7.0`). The `Release` workflow runs the tests, writes the version and the GitHub URLs (manifest,
+   download, issues, readme, licence, changelog) into `module.json`, zips the module, creates the GitHub release
+   (notes from `CHANGELOG.md`) and attaches `module.json` + `module.zip`. Don't mark it as a pre-release:
+   GitHub's `releases/latest` link (the manifest URL) skips pre-releases, so Foundry would get a 404.
+   The repository must be **public** for Foundry to download it.
 6. **Check the install.** In Foundry, install from
    `https://github.com/<owner>/<repo>/releases/latest/download/module.json` (or update), and confirm the
    version.
