@@ -96,6 +96,7 @@ export function createTabletLayoutFeature() {
           if (docked?.actor === target && adapter.isRendered(docked.app)) return;
           const old = docked;
           const opened = await openDocked(target);  // open the new sheet before closing the old one
+          if (!live) return; // turned off just after it docked: the old sheet stays open too
           if (!opened) { if (!old) panelOn = false; return; }
           if (old && old.app !== docked.app) await closeApp(old.app);
         } finally {

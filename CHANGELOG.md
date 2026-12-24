@@ -2,6 +2,12 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.14 — Turning Touch GM off leaves windows as they were
+- Turning Touch GM off (or its window feature) now puts maximized windows back where they were, instead of
+  leaving them full-screen with no button to shrink them.
+- A window you closed while maximized opens again still shown as maximized, so its button shrinks it back.
+- If Touch GM turns off while a docked sheet is still opening, the sheet is no longer docked afterwards.
+
 ## 0.8.13 — The bar no longer spills over Foundry's sidebar tabs
 - On a short screen (for example an iPhone in landscape, or the iPhone Duo) the bar wraps into a second column.
   iPhone Safari didn't widen the bar for it, so the wrapped buttons — usually the collapse button — floated

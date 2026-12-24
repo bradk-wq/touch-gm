@@ -359,3 +359,16 @@ test("after tablet layout is turned back on, a swap left over from before doesn'
   expect(a.element.classList.contains("tgm-docked")).toBe(false);
   expect(b.element.classList.contains("tgm-docked")).toBe(true);
 });
+
+test("turning off just as the new sheet finishes docking (before the old one closes) doesn't throw", async () => {
+  const a = makeSheet("a"), b = makeSheet("b");
+  selected = { sheet: a };
+  await tap("sheet");
+  const set = fake.setAppPosition;
+  // queued while b is being docked: runs after openDocked returns, before the swap goes on to close a
+  fake.setAppPosition = (app, pos) => { set(app, pos); if (app === b) queueMicrotask(() => layout.disable(ctx)); };
+  fake.fireHook("controlToken", { actor: { sheet: b } }, true);
+  await flush(); await flush();
+  expect(ctx.log.entries().filter(e => e.level === "error").map(e => e.message)).toEqual([]);
+  expect(a.rendered).toBe(true);
+});

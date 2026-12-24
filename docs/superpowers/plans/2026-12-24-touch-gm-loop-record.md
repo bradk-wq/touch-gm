@@ -154,3 +154,19 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
 - Review (fresh opus, Chromium harness incl. a faked Safari): no Critical/Important. Minor fixed: comment corrected
   (Chromium edge case), tests added for re-show (checked by removing the line), un-wrap, added panel button;
   `direction: ltr`. Noted: the WebKit behaviour itself is still to be confirmed on the Duo.
+
+## B12 + B13 — turn-off left windows/sheets in a Touch GM state (0.8.14)
+- B13: `saved` is a WeakMap (closed windows can be freed), so turn-off walks adapter.openApps() and puts each
+  saved window back, fitted to the screen as it is now (`{...before, ...fitPosition(before, viewport)}`), each in
+  its own try (one failure logged, the rest still restored). A maximize waiting on restoreApp() checks a per-enable
+  `live` flag and does nothing after turn-off.
+- A window closed while maximized reopens with a fresh frame and Foundry's kept full-size position: onRender sees
+  `saved.has(app)` without the class and marks it maximized again (class, icon, maximizedRect), so its button
+  and turn-off both restore it. Chosen over restoring at close time, which depends on whether a closed AppV2
+  accepts setPosition (unknown without Foundry source).
+- B12: tablet-layout gets a per-enable `live` flag; openDocked returns false after turn-off (the sheet stays open
+  where Foundry put it, same as a docked sheet at turn-off), and apply() stops if turn-off lands just after it
+  docked (else `docked.app` threw). Two other `live` checks were redundant (turn-off clears `wanted`) and removed.
+- Review (fresh opus): no Important. Fixed: the post-openDocked crash (test times turn-off from setAppPosition via
+  queueMicrotask), the log assertion that always passed, the reopened-maximized window. Deferred to Blocked:
+  setPosition on a minimized maximized window at turn-off ([source]); only-windows-off with a moved bar ([minor]).

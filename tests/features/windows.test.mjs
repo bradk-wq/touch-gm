@@ -212,7 +212,8 @@ test("one window that can't be moved doesn't stop the others being restored", as
   fake.setAppPosition = (app, pos) => { if (app === a) throw new Error("closing"); set(app, pos); };
   feature.disable(ctx);
   expect(b.position).toEqual({ left: 120, top: 60, width: 300, height: 200 });
-  expect(ctx.log.entries().some(e => e.source === "windows")).toBe(true);
+  expect(ctx.log.entries().filter(e => e.level === "error" && e.source === "windows").map(e => e.message))
+    .toEqual([expect.stringContaining("couldn't restore a maximized window: closing")]);
 });
 
 test("a maximize that's waiting for a minimized window to restore does nothing if the feature turns off meanwhile", async () => {
@@ -228,4 +229,22 @@ test("a maximize that's waiting for a minimized window to restore does nothing i
   release(); await flush();
   expect(app.position).toEqual({ left: 100, top: 50, width: 400, height: 300 });
   expect(app.element.classList.contains("tgm-maximized")).toBe(false);
+});
+
+test("a window closed while maximized and opened again is still shown as maximized, and turn-off restores it", async () => {
+  const apps = await withOpenApps();
+  const app = makeApp({ left: 100, top: 50, width: 400, height: 300 });
+  apps.push(app);
+  render(app);
+  app.element.querySelector(".tgm-maximize").click(); await flush();
+  // closed with its ✕ and opened again: Foundry builds a fresh frame and keeps the full-size position
+  apps.length = 0;
+  app.element.remove();
+  app.element = makeApp().element;
+  apps.push(app);
+  render(app);
+  expect(app.element.classList.contains("tgm-maximized")).toBe(true);
+  expect(app.element.querySelector(".tgm-maximize i").className).toContain("fa-down-left-and-up-right-to-center");
+  feature.disable(ctx);
+  expect(app.position).toEqual({ left: 100, top: 50, width: 400, height: 300 });
 });

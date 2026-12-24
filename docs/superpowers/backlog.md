@@ -28,9 +28,9 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
 - [x] B9 (0.8.10) **Bar tooltips describe d20 rolls only** (on damage rolls Alt = critical, Ctrl = normal). Copy fix.
       (Stage 3 deferred.)
 - [x] B10 (0.8.12) **longPressMs/barSide changes need a reload but the settings don't say so**. (Stage 0-1 M2.)
-- [ ] B12 **A docked-sheet swap still in progress when tablet-layout turns off can dock a sheet afterwards**
+- [x] B12 (0.8.14) **A docked-sheet swap still in progress when tablet-layout turns off can dock a sheet afterwards**
       (apply() awaits openDocked; the reset step has already run). Found in the B6 review; existed before.
-- [ ] B13 **Turning the windows feature off leaves maximized windows at full size** (only the class is removed;
+- [x] B13 (0.8.14) **Turning the windows feature off leaves maximized windows at full size** (only the class is removed;
       the saved position isn't restored). Found in the B6 review; existed before.
 - [x] B14 (0.8.13) **A wrapped bar isn't widened in iPhone Safari**: the wrapped collapse button sat over
       Foundry's Chat tab (user's Duo screenshot, 2026-12-24). Measure the buttons and size the bar to them.
@@ -39,5 +39,10 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
 - [device] CSS selectors marked VERIFY (token HUD, windows, ui-sizing, combat/chat, scene tools); dnd5e sheet
   min-width vs narrow docks; wrapped bar rect in WebKit (0.8.13 measures it; confirm on the Duo); bar vs v14 sidebar tabs overlap (Stage 0-1 M6, Stage 6);
   docked sheet covering the left scene controls; iPhone native drag-and-drop on iOS 27; fold re-dock with a real bar.
-- [source] Foundry internals the public API docs don't describe (e.g. when the small-window warning fires).
+- [source] Foundry internals the public API docs don't describe (e.g. when the small-window warning fires);
+  whether v14 un-minimize restores the size recorded at minimize (a window maximized, then minimized, at
+  Touch GM turn-off gets setPosition while minimized — B13 review); whether a closed AppV2 keeps its position
+  and accepts setPosition (a window closed while maximized and not reopened before turn-off stays full size).
+- [minor] Turning only the windows feature off with a docked sheet maximized puts it back at the old dock
+  rect, which can sit under a bar that moved meanwhile, until the next resize or bar move (B13 review).
 - [user] module.json authors / LICENSE copyright placeholders (needs the user's choice of name; publish-later item).

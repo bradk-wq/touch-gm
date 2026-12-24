@@ -97,6 +97,13 @@ export function createWindowsFeature() {
           if (fit) adapter.setAppPosition(app, fit);
         }
         addButton(app, element);
+        // Closed while maximized and opened again (a fresh frame, Foundry kept the full-size position):
+        // show it as maximized again, so its button restores it and turning off puts it back.
+        if (saved.has(app) && !element.classList.contains("tgm-maximized")) {
+          adapter.setAppPosition(app, maximizedRect());
+          element.classList.add("tgm-maximized");
+          setIcon(element, true);
+        }
       });
       // Only live windows need cleaning; nothing here keeps closed ones in memory.
       undo(() => {
