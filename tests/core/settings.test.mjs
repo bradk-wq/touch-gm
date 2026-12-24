@@ -58,3 +58,10 @@ test("createModuleSettings.get returns the fallback when reading throws", async 
   const s = createModuleSettings({ getSetting: () => { throw new Error("not registered"); } });
   expect(s.get("enabled", "auto")).toBe("auto");
 });
+
+test("on an iPhone the drag-and-drop helper defaults on; on iPad and desktop it stays off", () => {
+  const defaultFor = env => { const calls = []; registerSettings({ register: (...a) => calls.push(a) }, env); return calls.find(([, k]) => k === "feature-drag-drop")[2].default; };
+  expect(defaultFor({ platform: "iPhone" })).toBe(true);
+  expect(defaultFor({ platform: "MacIntel" })).toBe(false);
+  expect(defaultFor(undefined)).toBe(false);
+});

@@ -7,12 +7,20 @@ export const FEATURE_IDS = [
 ];
 /** Features that start switched off (the rest default on). */
 export const FEATURE_DEFAULTS = { "drag-drop": false };
-export const featureDefault = id => FEATURE_DEFAULTS[id] ?? true;
+/**
+ * Defaults that differ on an iPhone (incl. iPhone Duo): iPhone Safari has historically had no
+ * native HTML5 drag-and-drop (WebKit enabled it on iPad only), so the touch helper starts on.
+ * VERIFY on iOS 27.
+ */
+export const IPHONE_DEFAULTS = { "drag-drop": true };
+/** @param {string} id  @param {{platform?: string}} [env] */
+export const featureDefault = (id, env) =>
+  (env?.platform === "iPhone" && id in IPHONE_DEFAULTS ? IPHONE_DEFAULTS[id] : FEATURE_DEFAULTS[id] ?? true);
 
 const S = key => `TOUCHGM.Settings.${key}`;
 
 /** @returns {Array<[string, object]>} */
-function definitions() {
+function definitions(env) {
   const visible = (key, data) => [key, { name: S(`${key}.Name`), hint: S(`${key}.Hint`), config: true, ...data }];
   const hidden = (key, type, def) => [key, { type, default: def, config: false }];
   return [
@@ -29,7 +37,7 @@ function definitions() {
     visible("barSide", { type: String, default: "right", choices: { left: S("barSide.Left"), right: S("barSide.Right") } }),
     ...FEATURE_IDS.map(id => [`feature-${id}`, {
       name: `TOUCHGM.Feature.${id}`, hint: S("featureToggle.Hint"), config: true,
-      type: Boolean, default: featureDefault(id), requiresReload: true
+      type: Boolean, default: featureDefault(id, env), requiresReload: true
     }]),
     hidden("barPosition", Object, null),
     hidden("presetBackup", Object, null),
@@ -41,9 +49,12 @@ function definitions() {
   ];
 }
 
-/** @param {{register(ns: string, key: string, data: object): void}} api  usually game.settings */
-export function registerSettings(api) {
-  for (const [key, data] of definitions()) api.register(MODULE_ID, key, { ...data, scope: "client" });
+/**
+ * @param {{register(ns: string, key: string, data: object): void}} api  usually game.settings
+ * @param {{platform?: string}} [env]  the device, for device-specific defaults
+ */
+export function registerSettings(api, env) {
+  for (const [key, data] of definitions(env)) api.register(MODULE_ID, key, { ...data, scope: "client" });
 }
 
 /**

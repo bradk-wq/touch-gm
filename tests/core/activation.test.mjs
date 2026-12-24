@@ -5,7 +5,8 @@ test.each([
   ["auto", 0, true, "Win32", false], ["auto", 1, true, "Win32", false],
   ["auto", 10, false, "Win32", false],   // touchscreen laptop: primary pointer is a mouse/trackpad
   ["auto", 5, false, "MacIntel", true],  // iPad with Magic Keyboard trackpad reports a fine pointer
-  ["auto", 0, false, "MacIntel", false]  // a real Mac has no touch points
+  ["auto", 0, false, "MacIntel", false], // a real Mac has no touch points
+  ["auto", 5, true, "iPhone", true]      // iPhone Duo (open or closed)
 ])("shouldActivate(%s, %i, %s, %s) = %s", (mode, maxTouchPoints, primaryCoarse, platform, want) => {
   expect(shouldActivate({ mode, maxTouchPoints, primaryCoarse, platform })).toBe(want);
 });

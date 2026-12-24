@@ -34,13 +34,13 @@ let boot = null;
 const hub = createPointerHub(window, { onError: err => boot?.ctx.log.add("error", "pointer-hub", err?.message ?? String(err), err?.stack) });
 
 Hooks.once("init", () => {
-  registerSettings(game.settings);
-  const adapter = createFoundryAdapter();
   const env = {
     maxTouchPoints: globalThis.navigator?.maxTouchPoints ?? 0,
     primaryCoarse: globalThis.matchMedia?.("(pointer: coarse)")?.matches ?? false,
     platform: globalThis.navigator?.platform ?? ""
   };
+  registerSettings(game.settings, env); // device-specific defaults (e.g. iPhone drag-and-drop helper)
+  const adapter = createFoundryAdapter();
   const features = [
     createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature(),
     createWindowsFeature(), createUiTouchFeature(), createDragDropFeature(),

@@ -22,7 +22,7 @@ export function createBootstrap({ adapter, features, env, hub = null, onInactive
   const log = createLog();
   const registry = createRegistry({
     log, notify: notify.warn, t,
-    isOn: id => settings.get(`feature-${id}`, featureDefault(id)) === true
+    isOn: id => settings.get(`feature-${id}`, featureDefault(id, env)) === true
   });
   const modifiers = createModifiers({ onChange: active => adapter.setModifierKeys(active) });
   const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, conflicts: [], input: createInputState({ modifiers }) };

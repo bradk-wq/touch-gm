@@ -119,3 +119,10 @@ test("an active device gets a layout class; an inactive one doesn't", async () =
   createBootstrap({ adapter: createFakeAdapter({ viewport: () => ({ w: 669, h: 902 }) }), features: [], env: touchEnv });
   expect(document.body.classList.contains("tgm-layout-compact")).toBe(true);
 });
+
+test("on an iPhone the drag-and-drop helper is on unless switched off", async () => {
+  const f = { ...feature(), id: "drag-drop" };
+  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [f], env: { maxTouchPoints: 5, primaryCoarse: true, platform: "iPhone" } });
+  await boot.start();
+  expect(f.enable).toHaveBeenCalled();
+});
