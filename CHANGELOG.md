@@ -2,6 +2,10 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.10 — Bar tooltips cover damage rolls
+- The Alt and Ctrl tooltips (and the README) now say what they do on D&D 5e damage rolls: Alt rolls critical
+  damage, Ctrl rolls normal damage, both without the roll dialog. Checked against dnd5e 6.1.1.
+
 ## 0.8.9 — A feature that fails to start cleans up after itself
 - If one of Touch GM's features fails part-way through starting (for example on a Foundry version it wasn't
   tested with), it now removes what it had already added, such as a dead on-screen bar, its panel buttons,

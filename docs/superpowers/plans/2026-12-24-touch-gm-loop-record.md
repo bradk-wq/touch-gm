@@ -108,3 +108,10 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   (disable(ctx) → cleanup.run(onError)); the bar disarms a waiting ping when it goes.
 - Left as backlog (existed before): B12 tablet-layout swap in flight at disable; B13 windows feature doesn't
   restore maximized windows' positions on disable.
+
+## B9 — roll-key tooltips for damage rolls (0.8.10)
+- Evidence: dnd5e release-6.1.1 on raw.githubusercontent.com — module/settings.mjs registers
+  skipDialogNormal (Shift), skipDialogAdvantage (Alt), skipDialogDisadvantage (Ctrl/Meta);
+  module/dice/damage-roll.mjs maps them to `default` (no dialog), `critical` and `normal`.
+- Changed Bar.alt / Bar.ctrl, README, package listing; added a checklist line. Test: tests/roll-keys-copy.test.mjs.
+  No separate reviewer (wording only, checked against the source).

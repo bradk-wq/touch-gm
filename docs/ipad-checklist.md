@@ -107,6 +107,7 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Tap **Alt** on the bar, then tap an attack on a sheet: it rolls with advantage and skips the dialog.
 - [ ] Tap **Ctrl**, then an attack: disadvantage. Tap **Shift**, then an attack: a normal roll with no dialog.
 - [ ] After that roll, the next thing you tap behaves normally (the key turned itself off).
+- [ ] Tap **Alt**, then roll a weapon's damage: it rolls critical damage with no dialog. **Ctrl** + damage: normal damage, no dialog.
 - [ ] Double-tap **Alt** (locked), roll twice: both with advantage; tap Alt again to unlock.
 - [ ] On a chat card, long-press a target pill (the target chips): its menu opens.
 

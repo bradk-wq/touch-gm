@@ -15,7 +15,8 @@ Foundry's interface, so every core tool and your other modules keep working.
   resize handles are easy to grab; one finger draws in the wall/light/tile/drawing/region tools.
 - Apple Pencil works as a precise mouse, with palm rejection.
 - On-screen Shift / Ctrl / Alt (tap for once, double-tap to lock) plus Target, Measure, Ping, Undo, Delete, Esc.
-  On D&D 5e rolls: Alt = advantage, Ctrl = disadvantage, Shift = skip the dialog.
+  On D&D 5e rolls: Alt = advantage, Ctrl = disadvantage, Shift = skip the dialog; on damage rolls Alt = critical
+  damage, Ctrl = normal damage.
 - Long-press anywhere for the right-click menu; windows fit the screen and maximize; touch-sized sidebar,
   combat tracker, chat, file picker, dnd5e sheets and chat cards, Token Action HUD.
 - Slide-out panels: Chat, Combat, and the selected token's sheet docked on the side.

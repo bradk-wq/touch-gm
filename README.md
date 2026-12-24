@@ -60,6 +60,7 @@ Drag it by its grip; it remembers where you put it.
 - **Shift / Ctrl / Alt** — tap = on for the next action (blue), double-tap = locked (orange), tap again = off.
   On the map they work like held keys (Shift: add to selection / ignore the grid; Ctrl: chain walls…).
   On **D&D 5e rolls**: Alt = advantage, Ctrl = disadvantage, Shift = skip the roll dialog.
+  On **damage rolls**: Alt = critical damage, Ctrl = normal damage, both without the dialog.
 - **Target**, **Measure** — switch to Foundry's target / ruler tools (tap again to go back).
 - **Ping** — then tap the map to ping that spot.
 - **Undo**, **Delete** (asks first), **Esc**.
