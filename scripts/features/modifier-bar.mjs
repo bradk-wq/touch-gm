@@ -3,6 +3,8 @@
  * quick actions that have no touch equivalent in Foundry: target mode, measure, ping,
  * undo, delete, escape. Draggable by its grip; position is saved on this device.
  */
+import { createCleanup } from "../core/cleanup.mjs";
+
 const MARGIN = 8;
 const BUTTONS = [
   ["shift", "Shift"], ["ctrl", "Ctrl"], ["alt", "Alt"],
@@ -25,13 +27,14 @@ export function clampToViewport(pos, size, viewport) {
 const isTextField = el => !!el?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true']");
 
 export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) {
-  let cleanup = [];
+  const cleanup = createCleanup(); // undo steps, added as each thing is set up
   return {
     id: "modifier-bar",
     label: "TOUCHGM.Feature.modifier-bar",
     requires: ctx => (ctx.settings.get("modifierBar", "auto") === "never" ? "turned off in settings (On-screen bar: Never)" : true),
 
     enable(ctx) {
+      const undo = cleanup.add;
       const { adapter, input, settings, registry, t } = ctx;
       const guard = fn => registry.guard("modifier-bar", fn);
       const el = document.createElement("div");
@@ -44,6 +47,9 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
           return `<button type="button" data-tgm="${id}" aria-label="${label}" title="${label}">${html}</button>`;
         }).join("");
       document.body.appendChild(el);
+      undo(() => el.remove());
+      // Without the bar there's no way to see or turn off a locked key: turn them all off.
+      undo(() => input.modifiers?.clear());
       const button = id => el.querySelector(`[data-tgm="${id}"]`);
 
       // Hide tool buttons Foundry doesn't offer in this version.
@@ -115,6 +121,7 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
       // a bar the user dragged is just kept on screen.
       const onResize = guard(replace);
       window.addEventListener("resize", onResize);
+      undo(() => window.removeEventListener("resize", onResize));
 
       // Drag by the grip.
       const grip = el.querySelector(".tgm-bar-grip");
@@ -151,11 +158,13 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         if (el.hidden && (e.pointerType === "touch" || e.pointerType === "pen")) el.hidden = false;
       });
       window.addEventListener("keydown", onKey, true);
+      undo(() => window.removeEventListener("keydown", onKey, true));
       // Through the hub when there is one: it sees map taps before canvas-touch consumes them.
       const offAnyPointer = ctx.hub?.onPointerDown
         ? ctx.hub.onPointerDown(onAnyPointer)
         : (window.addEventListener("pointerdown", onAnyPointer, { capture: true, passive: true }),
           () => window.removeEventListener("pointerdown", onAnyPointer, { capture: true, passive: true }));
+      undo(offAnyPointer);
 
       // Extension point for other features (e.g. tablet-layout's panel tabs).
       const panels = el.querySelector(".tgm-bar-panels");
@@ -188,27 +197,15 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         /** "shown", or "keyboard" while auto-hidden for a hardware keyboard (for the status window). */
         visibility: () => (el.hidden ? "keyboard" : "shown")
       };
+      undo(() => { ctx.bar = null; });
 
-      const offModifiers = input.modifiers?.subscribe(guard(refreshModifiers)) ?? (() => {});
-      const offArmed = input.onArmedChange?.(guard(refreshArmed)) ?? (() => {});
-      const offControls = adapter.onHook("renderSceneControls", guard(refreshTools));
-
-      cleanup = [
-        () => { ctx.bar = null; },
-        () => el.remove(),
-        () => window.removeEventListener("resize", onResize),
-        () => window.removeEventListener("keydown", onKey, true),
-        offAnyPointer,
-        // Without the bar there's no way to see or turn off a locked key: turn them all off.
-        () => input.modifiers?.clear(),
-        offModifiers, offArmed, offControls
-      ];
+      undo(input.modifiers?.subscribe(guard(refreshModifiers)));
+      undo(input.onArmedChange?.(guard(refreshArmed)));
+      undo(adapter.onHook("renderSceneControls", guard(refreshTools)));
     },
 
     disable() {
-      const steps = cleanup;
-      cleanup = [];
-      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+      cleanup.run();
     }
   };
 }

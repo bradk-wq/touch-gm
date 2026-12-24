@@ -5,6 +5,8 @@
  *    selection. Uses Foundry's own apps only (never rebuilt copies) and no edge swipes
  *    (Safari owns the left edge).
  */
+import { createCleanup } from "../core/cleanup.mjs";
+
 const MARGIN = 8;
 const MAX_SHEET_WIDTH = 480;
 const MIN_SHEET_WIDTH = 420; // narrowest useful side panel
@@ -17,13 +19,14 @@ const TABS = [
 const CLOSE_HOOKS = ["closeApplicationV2", "closeApplication"];
 
 export function createTabletLayoutFeature() {
-  let cleanup = [];
+  const cleanup = createCleanup(); // undo steps, added as each thing is set up
   return {
     id: "tablet-layout",
     label: "TOUCHGM.Feature.tablet-layout",
     requires: ctx => (ctx.bar ? true : "needs the on-screen bar (Settings → On-screen Shift/Ctrl/Alt bar)"),
 
     enable(ctx) {
+      const undo = cleanup.add;
       const { adapter, registry, t } = ctx;
       const guard = fn => registry.guard("tablet-layout", fn);
       const logError = err => ctx.log.add("error", "tablet-layout", err?.message ?? String(err), err?.stack);
@@ -33,6 +36,8 @@ export function createTabletLayoutFeature() {
       let wanted;              // next actor to show (null = close), undefined = nothing queued
       let busy = false;
       let queue = Promise.resolve();
+      undo(() => { if (docked) adapter.appElement(docked.app)?.classList.remove("tgm-docked"); docked = null; panelOn = false; wanted = undefined; });
+      undo(() => { for (const b of Object.values(buttons)) b.remove(); });
 
       const refresh = () => {
         // The user closed the docked sheet themselves (its ✕): forget it.
@@ -132,12 +137,10 @@ export function createTabletLayoutFeature() {
         const current = wanted !== undefined ? wanted : docked?.actor;
         if (token.actor !== current) request(token.actor);
       });
-      const offs = [
-        adapter.onHook("collapseSidebar", guard(refresh)),
-        adapter.onHook("changeSidebarTab", guard(refresh)),
-        adapter.onHook("controlToken", onSelect),
-        ...CLOSE_HOOKS.map(name => adapter.onHook(name, guard(refresh)))
-      ];
+      undo(adapter.onHook("collapseSidebar", guard(refresh)));
+      undo(adapter.onHook("changeSidebarTab", guard(refresh)));
+      undo(adapter.onHook("controlToken", onSelect));
+      for (const name of CLOSE_HOOKS) undo(adapter.onHook(name, guard(refresh)));
       // Folding/unfolding the iPhone Duo or rotating changes the screen size: re-dock to fit
       // (also mid-swap: `docked` is always an app that's already positioned). A sheet the user
       // maximized or minimized is left to the windows feature.
@@ -147,20 +150,12 @@ export function createTabletLayoutFeature() {
         adapter.setAppPosition(docked.app, dockRect());
       });
       window.addEventListener("resize", onResize);
+      undo(() => window.removeEventListener("resize", onResize));
       refresh();
-
-      cleanup = [
-        ...offs,
-        () => window.removeEventListener("resize", onResize),
-        () => { for (const b of Object.values(buttons)) b.remove(); },
-        () => { if (docked) adapter.appElement(docked.app)?.classList.remove("tgm-docked"); docked = null; panelOn = false; wanted = undefined; }
-      ];
     },
 
     disable() {
-      const steps = cleanup;
-      cleanup = [];
-      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+      cleanup.run();
     }
   };
 }

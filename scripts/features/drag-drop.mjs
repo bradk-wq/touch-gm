@@ -5,6 +5,8 @@
  * dragover / dragleave / drop / dragend with one shared DataTransfer, so Foundry's own
  * DragDrop handlers (sidebar, sheets, the canvas) do the real work.
  */
+import { createCleanup } from "../core/cleanup.mjs";
+
 const HOLD_MS = 350;
 const MIN_HOLD_MS = 150;
 const RING_LEAD_MS = 50;
@@ -53,15 +55,17 @@ export function dragEvent(type, { dataTransfer, clientX = 0, clientY = 0 }) {
 export function createDragDropFeature({
   setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = id => clearTimeout(id)
 } = {}) {
-  let cleanup = [];
+  const cleanup = createCleanup(); // undo steps, added as each thing is set up
   return {
     id: "drag-drop",
     label: "TOUCHGM.Feature.drag-drop",
     requires: () => true,
 
     enable(ctx) {
+      const undo = cleanup.add;
       const guard = fn => ctx.registry.guard("drag-drop", fn);
       if (ctx.input) ctx.input.dragHelper = true; // ui-touch then defers menus on draggable items
+      undo(() => { if (ctx.input) ctx.input.dragHelper = false; });
       let state = null; // {phase, id, source, x0, y0, timer, dt, target, accepted, ghost, last}
 
       const abort = () => {
@@ -170,18 +174,15 @@ export function createDragDropFeature({
         [window, "touchcancel", onEnd, { capture: true, passive: true }],
         [document, "contextmenu", onMenu, { capture: true }]
       ];
-      for (const [target, type, fn, options] of listeners) target.addEventListener(type, fn, options);
-      cleanup = [
-        () => { if (ctx.input) ctx.input.dragHelper = false; },
-        () => { for (const [target, type, fn, options] of listeners) target.removeEventListener(type, fn, options); },
-        () => { if (state?.phase === "dragging") finish(true); else abort(); }
-      ];
+      undo(() => { if (state?.phase === "dragging") finish(true); else abort(); });
+      for (const [target, type, fn, options] of listeners) {
+        target.addEventListener(type, fn, options);
+        undo(() => target.removeEventListener(type, fn, options));
+      }
     },
 
     disable() {
-      const steps = cleanup;
-      cleanup = [];
-      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+      cleanup.run();
     }
   };
 }

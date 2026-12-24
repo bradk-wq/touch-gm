@@ -8,18 +8,20 @@
  *  - "once" keys turn off right after the click has been handled.
  */
 import { isSynthetic } from "../input/synth.mjs";
+import { createCleanup } from "../core/cleanup.mjs";
 
 const IGNORED = ".tgm-bar, #board";
 const FLAGS = [["shift", "shiftKey"], ["ctrl", "ctrlKey"], ["alt", "altKey"]];
 
 export function createUiModifiersFeature({ setTimer = (fn, ms) => setTimeout(fn, ms) } = {}) {
-  let cleanup = [];
+  const cleanup = createCleanup(); // undo steps, added as each thing is set up
   return {
     id: "ui-modifiers",
     label: "TOUCHGM.Feature.ui-modifiers",
     requires: ctx => (ctx.input?.modifiers ? true : "the on-screen modifier state is missing"),
 
     enable(ctx) {
+      const undo = cleanup.add;
       const { adapter, registry } = ctx;
       const guard = fn => registry.guard("ui-modifiers", fn);
       const modifiers = ctx.input.modifiers;
@@ -39,17 +41,13 @@ export function createUiModifiersFeature({ setTimer = (fn, ms) => setTimeout(fn,
       });
 
       window.addEventListener("pointerdown", onDown, { capture: true, passive: true });
+      undo(() => window.removeEventListener("pointerdown", onDown, { capture: true, passive: true }));
       window.addEventListener("click", onClick, { capture: true });
-      cleanup = [
-        () => window.removeEventListener("pointerdown", onDown, { capture: true, passive: true }),
-        () => window.removeEventListener("click", onClick, { capture: true })
-      ];
+      undo(() => window.removeEventListener("click", onClick, { capture: true }));
     },
 
     disable() {
-      const steps = cleanup;
-      cleanup = [];
-      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+      cleanup.run();
     }
   };
 }

@@ -4,6 +4,8 @@
  * setPosition (through the adapter); CSS under .tgm-f-windows enlarges header controls
  * and lets Foundry's own pointer-driven drag/resize work by touch.
  */
+import { createCleanup } from "../core/cleanup.mjs";
+
 const MARGIN = 8;
 // v14 API docs (hookEvents): renderApplicationV2 / renderApplication fire for each class in the chain.
 const HOOKS = ["renderApplicationV2", "renderApplication"];
@@ -20,13 +22,14 @@ export function fitPosition(pos, viewport, margin = MARGIN) {
 }
 
 export function createWindowsFeature() {
-  let cleanup = [];
+  const cleanup = createCleanup(); // undo steps, added as each thing is set up
   return {
     id: "windows",
     label: "TOUCHGM.Feature.windows",
     requires: () => true,
 
     enable(ctx) {
+      const undo = cleanup.add;
       const { adapter, registry, t } = ctx;
       const guard = fn => registry.guard("windows", fn);
       const seen = new WeakSet();
@@ -92,7 +95,12 @@ export function createWindowsFeature() {
         }
         addButton(app, element);
       });
-      const offs = HOOKS.map(name => adapter.onHook(name, onRender));
+      // Only live windows need cleaning; nothing here keeps closed ones in memory.
+      undo(() => {
+        for (const el of document.querySelectorAll(".tgm-maximized")) el.classList.remove("tgm-maximized");
+        for (const button of document.querySelectorAll(".tgm-maximize")) button.remove();
+      });
+      for (const name of HOOKS) undo(adapter.onHook(name, onRender));
 
       const onResize = guard(() => {
         for (const app of adapter.openApps()) {
@@ -102,22 +110,11 @@ export function createWindowsFeature() {
         }
       });
       window.addEventListener("resize", onResize);
-
-      cleanup = [
-        ...offs,
-        () => window.removeEventListener("resize", onResize),
-        // Only live windows need cleaning; nothing here keeps closed ones in memory.
-        () => {
-          for (const el of document.querySelectorAll(".tgm-maximized")) el.classList.remove("tgm-maximized");
-          for (const button of document.querySelectorAll(".tgm-maximize")) button.remove();
-        }
-      ];
+      undo(() => window.removeEventListener("resize", onResize));
     },
 
     disable() {
-      const steps = cleanup;
-      cleanup = [];
-      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+      cleanup.run();
     }
   };
 }

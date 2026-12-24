@@ -17,6 +17,7 @@ import { createSynth, isSynthetic } from "../input/synth.mjs";
 import { decideDragMode, snapToTargets, nearestTarget } from "../input/router.mjs";
 import { viewForGesture, clampedView, clampScale } from "../input/view-math.mjs";
 import { combineModifiers } from "../input/modifiers.mjs";
+import { createCleanup } from "../core/cleanup.mjs";
 
 const REQUIRED = ["canvas.pan", "canvas.canvasCoordinatesFromClient", "MouseInteractionManager.DOUBLE_CLICK_TIME_MS"];
 const HOVER = new Set(["pointerover", "pointerout", "pointerenter", "pointerleave"]);
@@ -29,7 +30,7 @@ export function createCanvasTouchFeature({
   now = () => performance.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = id => clearTimeout(id),
   raf = fn => requestAnimationFrame(fn)
 } = {}) {
-  let cleanup = [];
+  const cleanup = createCleanup(); // undo steps, added as each thing is set up
 
   return {
     id: "canvas-touch",
@@ -44,6 +45,7 @@ export function createCanvasTouchFeature({
     },
 
     enable(ctx) {
+      const undo = cleanup.add;
       const { adapter, input, settings, registry } = ctx;
       const board = adapter.boardElement();
       const barMods = () => input.modifiers?.active() ?? { shift: false, ctrl: false, alt: false };
@@ -203,26 +205,20 @@ export function createCanvasTouchFeature({
         return true;
       });
 
-      const offHandler = ctx.hub.setHandler("touch", onPointer);
+      undo(() => { recognizer.reset(); removeRing(); gesture = null; frame = null; });
+      undo(() => { tracked.clear(); palms.clear(); });
+      undo(ctx.hub.setHandler("touch", onPointer));
       const previousDoubleClick = adapter.setDoubleClickTime(DOUBLE_CLICK_MS);
-      const offTearDown = adapter.onHook("canvasTearDown", registry.guard("canvas-touch", () => {
+      undo(() => adapter.setDoubleClickTime(previousDoubleClick));
+      undo(adapter.onHook("canvasTearDown", registry.guard("canvas-touch", () => {
         recognizer.reset(); tracked.clear(); removeRing(); drag = null; gesture = null; frame = null;
-      }));
-
-      cleanup = [
-        () => { if (drag === "left") finishLeft(last.x, last.y, true); drag = null; },
-        offHandler,
-        () => { tracked.clear(); palms.clear(); },
-        () => adapter.setDoubleClickTime(previousDoubleClick),
-        offTearDown,
-        () => { recognizer.reset(); removeRing(); gesture = null; frame = null; }
-      ];
+      })));
+      // Runs first: a drag in progress is cancelled while the touch handler is still in place.
+      undo(() => { if (drag === "left") finishLeft(last.x, last.y, true); drag = null; });
     },
 
     disable() {
-      const steps = cleanup;
-      cleanup = [];
-      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+      cleanup.run();
     }
   };
 }

@@ -8,6 +8,7 @@
  * only react to the pointer events and open their popover after the button is released.
  */
 import { createSynth, isSynthetic } from "../input/synth.mjs";
+import { createCleanup } from "../core/cleanup.mjs";
 const SLOP_PX = 10;
 const CLICK_SWALLOW_MS = 400; // after the long-pressing finger lifts
 const EXCLUDED = "#board, .tgm-bar, input, textarea, select, [contenteditable=''], [contenteditable='true']";
@@ -16,13 +17,14 @@ const TYPES = new Set(["touch", "pen"]);
 export function createUiTouchFeature({
   now = () => performance.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = id => clearTimeout(id)
 } = {}) {
-  let cleanup = [];
+  const cleanup = createCleanup(); // undo steps, added as each thing is set up
   return {
     id: "ui-touch",
     label: "TOUCHGM.Feature.ui-touch",
     requires: () => true,
 
     enable(ctx) {
+      const undo = cleanup.add;
       const { settings, input, registry } = ctx;
       const guard = fn => registry.guard("ui-touch", fn);
       let press = null;            // {id, target, x, y, timer}
@@ -115,18 +117,17 @@ export function createUiTouchFeature({
         ["click", onClick, { capture: true }],
         ["dragstart", onNativeDrag, { capture: true }]
       ];
-      for (const [type, fn, options] of listeners) window.addEventListener(type, fn, options);
-      cleanup = [
-        () => { for (const [type, fn, options] of listeners) window.removeEventListener(type, fn, options); },
-        cancel,
-        () => { if (release) { const up = release; release = null; up(); } }
-      ];
+      // Undone newest first: listeners off, then any pending press cancelled, then a held right-click released.
+      undo(() => { if (release) { const up = release; release = null; up(); } });
+      undo(cancel);
+      for (const [type, fn, options] of listeners) {
+        window.addEventListener(type, fn, options);
+        undo(() => window.removeEventListener(type, fn, options));
+      }
     },
 
     disable() {
-      const steps = cleanup;
-      cleanup = [];
-      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+      cleanup.run();
     }
   };
 }

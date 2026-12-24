@@ -7,11 +7,12 @@
  */
 import { createSynth, isSynthetic } from "../input/synth.mjs";
 import { combineModifiers } from "../input/modifiers.mjs";
+import { createCleanup } from "../core/cleanup.mjs";
 
 const HOVER = new Set(["pointerover", "pointerout", "pointerenter", "pointerleave"]);
 
 export function createPencilFeature({ now = () => performance.now() } = {}) {
-  let cleanup = [];
+  const cleanup = createCleanup(); // undo steps, added as each thing is set up
   return {
     id: "pencil",
     label: "TOUCHGM.Feature.pencil",
@@ -21,6 +22,7 @@ export function createPencilFeature({ now = () => performance.now() } = {}) {
     },
 
     enable(ctx) {
+      const undo = cleanup.add;
       const { adapter, input, registry } = ctx;
       const board = adapter.boardElement();
       const barMods = () => input.modifiers?.active() ?? { shift: false, ctrl: false, alt: false };
@@ -55,17 +57,12 @@ export function createPencilFeature({ now = () => performance.now() } = {}) {
         return true;
       });
 
-      const offHandler = ctx.hub.setHandler("pen", onPointer);
-      cleanup = [
-        () => { for (const { x, y } of tracked.values()) synth.up(x, y, 0); tracked.clear(); markPen(false); },
-        offHandler
-      ];
+      undo(ctx.hub.setHandler("pen", onPointer));
+      undo(() => { for (const { x, y } of tracked.values()) synth.up(x, y, 0); tracked.clear(); markPen(false); });
     },
 
     disable() {
-      const steps = cleanup;
-      cleanup = [];
-      for (const step of steps) { try { step(); } catch { /* keep cleaning up */ } }
+      cleanup.run();
     }
   };
 }
