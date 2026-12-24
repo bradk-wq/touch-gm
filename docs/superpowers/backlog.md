@@ -9,7 +9,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
 - [ ] B1 **API audit against the official v14 API docs** (foundryvtt.com/api/v14, reachable): check every Foundry
       API the adapter uses (classes, methods, hooks, settings, properties); fix mismatches test-first; settle the
       VERIFY markers the docs can answer, recording the evidence. Highest risk reduction.
-- [ ] B2 **Status report says whether Touch GM is active and why**: mode setting, touch points, coarse pointer,
+- [x] B2 (0.8.3) **Status report says whether Touch GM is active and why**: mode setting, touch points, coarse pointer,
       platform, the bar's state (shown / auto-hidden by a hardware keyboard / never). User's last screenshot showed
       no bar, and we can't tell why from here. (Stage 6 deferred.)
 - [ ] B3 **A locked Shift/Ctrl/Alt stays active while the bar is auto-hidden** by a hardware keyboard: release
