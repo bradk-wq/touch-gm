@@ -66,11 +66,22 @@ test("on an iPhone the drag-and-drop helper defaults on; on iPad and desktop it 
   expect(defaultFor(undefined)).toBe(false);
 });
 
-test("every setting in the settings window either applies at once or asks Foundry for a reload", () => {
-  for (const [, key, data] of collect()) {
-    if (!data.config) continue;
-    expect([key, !!data.requiresReload || typeof data.onChange === "function"]).toEqual([key, true]);
-  }
+test("the settings that apply without a reload are exactly the ones listed as live, and only they get onChange", async () => {
+  const { LIVE_SETTINGS } = await import("../../scripts/core/settings.mjs");
+  const visible = collect().filter(([, , data]) => data.config);
+  const noReload = visible.filter(([, , data]) => !data.requiresReload).map(([, key]) => key).sort();
+  expect(noReload).toEqual([...LIVE_SETTINGS].sort());
+  for (const [, key, data] of collect()) expect([key, typeof data.onChange === "function"]).toEqual([key, LIVE_SETTINGS.includes(key)]);
+});
+
+test("changing the bar's side forgets a dragged bar position, even while the bar isn't running", () => {
+  const sets = [];
+  const defs = {};
+  registerSettings({ register: (ns, key, data) => { defs[key] = data; }, set: (...a) => { sets.push(a); return Promise.resolve(); } });
+  defs.barSide.onChange("left");
+  expect(sets).toContainEqual([MODULE_ID, "barPosition", null]);
+  defs.longPressMs.onChange(700);
+  expect(sets).toHaveLength(1);
 });
 
 test("long-press time and bar side apply at once, through onSettingChange", async () => {

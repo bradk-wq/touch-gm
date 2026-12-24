@@ -122,3 +122,17 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
 - Added the missing tests: no actor (and not the player's own character), actor with no sheet → NoSheet,
   several selected → the first with an actor (adapter's controlledActor already skips actorless tokens).
   No separate reviewer: a two-line decision change with direct tests.
+
+## B10 — settings that needed a silent reload (0.8.12)
+- `LIVE_SETTINGS = [fingerDrag, longPressMs, barSide]` in settings.mjs get an onChange that emits through
+  onSettingChange / ctx.settings.onChange; every other visible setting has requiresReload (test: the visible
+  settings without requiresReload are exactly LIVE_SETTINGS, and only those have onChange).
+- longPressMs: the gesture recognizer takes a getter, read at each press (ui-touch and drag-drop already read it
+  per press). barSide: the setting's onChange forgets barPosition (works with the bar off too); the bar's own
+  listener re-docks at once. New `ctx.bar.onMove(fn)` (fired from replace() and grip-up): tablet-layout re-docks
+  the sheet, windows re-fits maximized windows.
+- Review (fresh opus): Important — a live side change put the bar on top of a docked sheet / maximized window;
+  fixed with onMove (tests for both, each checked by removing its subscription). Minor fixed: the structural test
+  couldn't fail (now an explicit list); the "stops listening" check proved nothing (settings listeners now tracked
+  in the on/off-twice test); dragged position forgotten even with the bar off; a stored barPosition that isn't
+  {x, y} numbers is ignored.

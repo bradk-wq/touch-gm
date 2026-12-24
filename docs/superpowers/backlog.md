@@ -27,7 +27,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       the missing tests for several-selected / no sheet. (Stage 5 deferred.)
 - [x] B9 (0.8.10) **Bar tooltips describe d20 rolls only** (on damage rolls Alt = critical, Ctrl = normal). Copy fix.
       (Stage 3 deferred.)
-- [ ] B10 **longPressMs/barSide changes need a reload but the settings don't say so**. (Stage 0-1 M2.)
+- [x] B10 (0.8.12) **longPressMs/barSide changes need a reload but the settings don't say so**. (Stage 0-1 M2.)
 - [ ] B12 **A docked-sheet swap still in progress when tablet-layout turns off can dock a sheet afterwards**
       (apply() awaits openDocked; the reset step has already run). Found in the B6 review; existed before.
 - [ ] B13 **Turning the windows feature off leaves maximized windows at full size** (only the class is removed;

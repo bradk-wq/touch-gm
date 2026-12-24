@@ -275,7 +275,24 @@ test("changing the bar's side in settings moves the bar at once, even one you ha
   await ctx.settings.set("barSide", "left");
   emitSettingChange("barSide", "left");
   expect(bar().style.left).toBe("8px");
-  expect(fake.settings.get("touch-gm.barPosition")).toBe(null);
-  feature.disable(ctx);
-  emitSettingChange("barSide", "right"); // no longer listening once turned off
+});
+
+test("when the bar moves, features that keep clear of it hear about it (and stop hearing once it's off)", async () => {
+  const { emitSettingChange } = await import("../../scripts/core/settings.mjs");
+  await setup({ settings: { barSide: "right" } });
+  const moved = vi.fn();
+  const off = ctx.bar.onMove(moved);
+  await ctx.settings.set("barSide", "left");
+  emitSettingChange("barSide", "left");
+  expect(moved).toHaveBeenCalledTimes(1);
+  window.dispatchEvent(new Event("resize"));
+  expect(moved).toHaveBeenCalledTimes(2);
+  off();
+  window.dispatchEvent(new Event("resize"));
+  expect(moved).toHaveBeenCalledTimes(2);
+});
+
+test.each([[{}], [{ x: "a", y: 3 }], [{ x: 1 }]])("a stored bar position that isn't a pair of numbers (%j) is ignored", async saved => {
+  await setup({ settings: { barSide: "left", barPosition: saved } });
+  expect(bar().style.left).toBe("8px");
 });

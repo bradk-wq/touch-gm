@@ -2,6 +2,12 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.12 — Long-press time and bar side apply at once
+- Changing the long-press time or the bar's side in Touch GM's settings now takes effect straight away, with no
+  reload. A new side also moves a bar you had dragged elsewhere, and a docked sheet or a maximized window moves
+  out of the bar's way.
+- Every other Touch GM setting that needs a reload says so (Foundry asks to reload when you save).
+
 ## 0.8.11 — Clearer sheet-button messages
 - Tapping the sheet button with a token selected that isn't linked to an actor now says exactly that, instead of
   asking you to select a token. It no longer opens a player's own character in that case either.

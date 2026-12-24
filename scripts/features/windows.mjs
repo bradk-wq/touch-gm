@@ -111,6 +111,7 @@ export function createWindowsFeature() {
       });
       window.addEventListener("resize", onResize);
       undo(() => window.removeEventListener("resize", onResize));
+      undo(ctx.bar?.onMove?.(onResize)); // maximized windows keep clear of the bar when it moves
     },
 
     disable(ctx) {

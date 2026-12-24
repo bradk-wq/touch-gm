@@ -108,26 +108,27 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         el.style.top = `${p.y}px`;
         return p;
       };
-      const saved = settings.get("barPosition", null);
+      const stored = settings.get("barPosition", null);
+      const saved = Number.isFinite(stored?.x) && Number.isFinite(stored?.y) ? stored : null;
       const docked = () => ({
         x: settings.get("barSide", "right") === "left" ? MARGIN : viewport().w - size().w - MARGIN,
         y: (viewport().h - size().h) / 2
       });
       let userPlaced = !!saved;
       let position = place(saved ?? docked());
+      // Features that keep clear of the bar (docked sheet, maximized windows) re-lay out when it moves.
+      const moveListeners = new Set();
+      const moved = () => { for (const fn of [...moveListeners]) fn(); };
       // The bar's size changes when panel buttons come and go: keep it docked and on screen.
-      const replace = () => { position = place(userPlaced ? position : docked()); };
+      const replace = () => { position = place(userPlaced ? position : docked()); moved(); };
       // Folding/unfolding (iPhone Duo) or rotating: a docked bar goes back to its edge;
       // a bar the user dragged is just kept on screen.
       const onResize = guard(replace);
       window.addEventListener("resize", onResize);
       undo(() => window.removeEventListener("resize", onResize));
-      // A new side in settings: the bar goes there at once, even if it had been dragged somewhere.
-      undo(settings.onChange?.("barSide", guard(() => {
-        userPlaced = false;
-        settings.set("barPosition", null)?.catch?.(() => {});
-        replace();
-      })));
+      // A new side in settings: the bar goes there at once, even if it had been dragged somewhere
+      // (the setting itself forgets the dragged position).
+      undo(settings.onChange?.("barSide", guard(() => { userPlaced = false; replace(); })));
 
       // Drag by the grip.
       const grip = el.querySelector(".tgm-bar-grip");
@@ -146,6 +147,7 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         dragFrom = null;
         userPlaced = true;
         settings.set("barPosition", position);
+        moved();
       });
       grip.addEventListener("pointerdown", onGripDown);
       grip.addEventListener("pointermove", onGripMove);
@@ -200,6 +202,8 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
           };
         },
         rect: () => el.getBoundingClientRect(),
+        /** Run `fn` whenever the bar moves or changes size. Returns an unsubscribe function. */
+        onMove(fn) { moveListeners.add(fn); return () => moveListeners.delete(fn); },
         /** "shown", or "keyboard" while auto-hidden for a hardware keyboard (for the status window). */
         visibility: () => (el.hidden ? "keyboard" : "shown")
       };

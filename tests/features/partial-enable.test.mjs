@@ -30,6 +30,7 @@ function makeCtx(adapter) {
   track(ctx.input, "onArmedChange");
   track(ctx.hub, "onPointerDown");
   track(ctx.hub, "setHandler");
+  track(ctx.settings, "onChange");
   for (const spy of spies) spy.mockClear(); // the hub's own listeners are the test's, not a feature's
   return offs;
 }
@@ -82,7 +83,7 @@ test("the late failure really had set up the watchers it then removed", async ()
   const offs = makeCtx(createFakeAdapter({ onHook: () => { throw new Error("hooks broke"); } }));
   ctx.registry.register(createModifierBarFeature());
   await ctx.registry.enableAll(ctx);
-  expect(offs.map(([name]) => name).sort()).toEqual(["onArmedChange", "onPointerDown", "subscribe"]);
+  expect(offs.map(([name]) => name).sort()).toEqual(["onArmedChange", "onChange", "onPointerDown", "subscribe"]);
 });
 
 test("tablet-layout that fails after adding its buttons takes them off the bar and drops its hooks", async () => {

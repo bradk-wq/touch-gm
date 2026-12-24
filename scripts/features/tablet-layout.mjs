@@ -153,6 +153,7 @@ export function createTabletLayoutFeature() {
       });
       window.addEventListener("resize", onResize);
       undo(() => window.removeEventListener("resize", onResize));
+      undo(ctx.bar.onMove?.(onResize)); // the bar changed side or size: keep the sheet clear of it
       refresh();
     },
 

@@ -294,3 +294,15 @@ test("with several tokens selected, the sheet is the first one that has an actor
   expect(sheet.rendered).toBe(true);
   expect(active("sheet")).toBe(true);
 });
+
+test("when the bar changes side, the docked sheet moves out of its way", async () => {
+  const { emitSettingChange } = await import("../../scripts/core/settings.mjs");
+  ctx.bar.rect = () => ({ left: 1112, right: 1172, top: 100, bottom: 700, width: 60, height: 600 });
+  const sheet = makeSheet("a");
+  selected = { sheet };
+  await tap("sheet");
+  expect(fake.calls.filter(c => c[0] === "setAppPosition").at(-1)[2]).toMatchObject({ left: 8 });
+  ctx.bar.rect = () => ({ left: 8, right: 68, top: 100, bottom: 700, width: 60, height: 600 });
+  emitSettingChange("barSide", "left");
+  expect(fake.calls.filter(c => c[0] === "setAppPosition").at(-1)[2]).toMatchObject({ left: 76 });
+});

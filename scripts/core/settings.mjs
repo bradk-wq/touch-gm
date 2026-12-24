@@ -20,7 +20,11 @@ export const featureDefault = (id, env) =>
 
 const S = key => `TOUCHGM.Settings.${key}`;
 
-// Settings that apply without a reload: Foundry calls each one's onChange, and features listen here.
+/**
+ * The settings in the settings window that apply without a reload (every other one has requiresReload).
+ * Foundry calls each one's onChange; features listen through onSettingChange / ctx.settings.onChange.
+ */
+export const LIVE_SETTINGS = ["fingerDrag", "longPressMs", "barSide"];
 const changeListeners = new Map();
 /** Run `fn(value)` whenever this Touch GM setting changes. Returns an unsubscribe function. */
 export function onSettingChange(key, fn) {
@@ -70,8 +74,13 @@ function definitions(env) {
  */
 export function registerSettings(api, env) {
   for (const [key, data] of definitions(env)) {
-    // Every setting in the settings window either asks for a reload or applies at once.
-    const live = data.config && !data.requiresReload ? { onChange: value => emitSettingChange(key, value) } : {};
+    const live = LIVE_SETTINGS.includes(key) ? {
+      onChange: value => {
+        // A new side means "dock it there": forget a dragged position, even while the bar isn't running.
+        if (key === "barSide") api.set?.(MODULE_ID, "barPosition", null)?.catch?.(() => {});
+        emitSettingChange(key, value);
+      }
+    } : {};
     api.register(MODULE_ID, key, { ...data, scope: "client", ...live });
   }
 }

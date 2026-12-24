@@ -139,3 +139,26 @@ test("Foundry's frameless UI (sidebar, scene controls, HUDs) is never re-positio
   render(sidebar);
   expect(positions()).toEqual([]);
 });
+
+test("a maximized window keeps clear of the bar when the bar moves", async () => {
+  feature.disable(ctx);
+  const apps = [];
+  fake = createFakeAdapter({ viewport: () => vp, openApps: () => apps });
+  ctx = createTestCtx({ adapter: fake });
+  let r = { left: 1100, right: 1172, top: 100, bottom: 700, width: 72, height: 600 };
+  const moves = new Set();
+  ctx.bar = { rect: () => r, onMove: fn => { moves.add(fn); return () => moves.delete(fn); } };
+  feature = createWindowsFeature();
+  ctx.registry.register(feature);
+  await ctx.registry.enableAll(ctx);
+  const app = makeApp();
+  apps.push(app);
+  render(app);
+  app.element.querySelector(".tgm-maximize").click(); await flush();
+  expect(positions().at(-1)).toEqual({ left: 8, top: 8, width: 1084, height: 804 });
+  r = { left: 8, right: 80, top: 100, bottom: 700, width: 72, height: 600 };
+  for (const fn of moves) fn();
+  expect(positions().at(-1)).toEqual({ left: 88, top: 8, width: 1084, height: 804 });
+  feature.disable(ctx);
+  expect(moves.size).toBe(0);
+});
