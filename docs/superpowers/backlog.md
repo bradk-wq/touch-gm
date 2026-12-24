@@ -43,6 +43,10 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
   whether v14 un-minimize restores the size recorded at minimize (a window maximized, then minimized, at
   Touch GM turn-off gets setPosition while minimized — B13 review); whether a closed AppV2 keeps its position
   and accepts setPosition (a window closed while maximized and not reopened before turn-off stays full size).
-- [minor] Turning only the windows feature off with a docked sheet maximized puts it back at the old dock
-  rect, which can sit under a bar that moved meanwhile, until the next resize or bar move (B13 review).
 - [user] module.json authors / LICENSE copyright placeholders (needs the user's choice of name; publish-later item).
+
+## Deferred (low value; doable without the device)
+- Turning only the windows feature off with a docked sheet maximized puts it back at the old dock rect, which
+  can sit under a bar that moved meanwhile, until the next resize or bar move (B13 review). Rare: needs the
+  windows setting turned off alone while a docked sheet is maximized; fixing it needs tablet-layout to watch
+  another feature's state.
