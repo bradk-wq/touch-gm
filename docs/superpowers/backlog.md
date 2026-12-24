@@ -1,0 +1,35 @@
+# Touch GM backlog (Ralph loop, started 2026-12-24)
+
+One item per iteration, highest value first. Each: test-first, `npm test` + `npm run lint`, a fresh reviewer for
+non-trivial changes, record in `plans/2026-12-24-touch-gm-loop-record.md`, patch bump + CHANGELOG, merge, push.
+Releases are batched for the end of the loop (publishing needs the user's approval on their Mac).
+Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/Duo · `[source]` needs Foundry's source.
+
+## Open — doable here
+- [ ] B1 **API audit against the official v14 API docs** (foundryvtt.com/api/v14, reachable): check every Foundry
+      API the adapter uses (classes, methods, hooks, settings, properties); fix mismatches test-first; settle the
+      VERIFY markers the docs can answer, recording the evidence. Highest risk reduction.
+- [ ] B2 **Status report says whether Touch GM is active and why**: mode setting, touch points, coarse pointer,
+      platform, the bar's state (shown / auto-hidden by a hardware keyboard / never). User's last screenshot showed
+      no bar, and we can't tell why from here. (Stage 6 deferred.)
+- [ ] B3 **A locked Shift/Ctrl/Alt stays active while the bar is auto-hidden** by a hardware keyboard: release
+      sticky modifiers when the bar hides. (Stage 3 deferred.)
+- [ ] B4 **Pinch past Foundry's zoom limit slides the map**; a pending one-finger pan frame can jump the next pinch.
+      Fix in the view math with tests. (Stage 0-1 M3, M4.)
+- [ ] B5 **Drag-and-drop helper follows any finger**: track the touch identifier; clamp the hold so a short
+      long-press setting can't make the helper unreachable. (Stage 2 M6, M9.) Matters more now it's on for iPhones.
+- [ ] B6 **A feature that fails part-way through enable can leave its elements behind** (cleanup assigned at the
+      end of enable). Make cleanup incremental. (Stage 0-1 M9.)
+- [ ] B7 **Collapsed bar still shows the panel buttons' divider**. (Stage 5 deferred.)
+- [ ] B8 **Sheet button with a token that has no actor** says "select a token first"; give a clear message; add
+      the missing tests for several-selected / no sheet. (Stage 5 deferred.)
+- [ ] B9 **Bar tooltips describe d20 rolls only** (on damage rolls Alt = critical, Ctrl = normal). Copy fix.
+      (Stage 3 deferred.)
+- [ ] B10 **longPressMs/barSide changes need a reload but the settings don't say so**. (Stage 0-1 M2.)
+
+## Blocked
+- [device] CSS selectors marked VERIFY (token HUD, windows, ui-sizing, combat/chat, scene tools); dnd5e sheet
+  min-width vs narrow docks; wrapped bar rect in WebKit; bar vs v14 sidebar tabs overlap (Stage 0-1 M6, Stage 6);
+  docked sheet covering the left scene controls; iPhone native drag-and-drop on iOS 27; fold re-dock with a real bar.
+- [source] Foundry internals the public API docs don't describe (e.g. when the small-window warning fires).
+- [user] module.json authors / LICENSE copyright placeholders (needs the user's choice of name; publish-later item).

@@ -9,7 +9,19 @@ const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;"
 const same = key => key;
 
 /** @returns {string} HTML for the panel body. All dynamic text is escaped. */
-export function renderStatusHTML({ status = [], probe = [], entries = [], preset = null, conflicts = [], t = same }) {
+const BAR_REPORT = {
+  shown: "shown",
+  keyboard: "hidden while a hardware keyboard is in use (tap the screen to show it)"
+};
+const BAR_KEY = { shown: "TOUCHGM.Status.BarShown", keyboard: "TOUCHGM.Status.BarKeyboard" };
+
+/** "active on this device (setting: auto; touch points: 5; coarse pointer: yes; platform: MacIntel)" */
+function describeActivation(a) {
+  const yesNo = v => (v ? "yes" : "no");
+  return `${a.active ? "active" : "not active"} on this device (setting: ${a.mode}; touch points: ${a.maxTouchPoints ?? "?"}; coarse pointer: ${yesNo(a.primaryCoarse)}; platform: ${a.platform || "?"})`;
+}
+
+export function renderStatusHTML({ status = [], probe = [], entries = [], preset = null, conflicts = [], activation = null, bar = null, t = same }) {
   const rows = status.map(s => `<tr><td>${escapeHtml(s.id)}</td><td>${escapeHtml(t(s.label))}</td><td class="tgm-state-${escapeHtml(s.state)}">${escapeHtml(s.state)}</td><td>${escapeHtml(s.reason ?? "")}</td></tr>`).join("");
   const checks = probe.map(p => `<li class="${p.ok ? "ok" : "missing"}">${escapeHtml(p.name)}: ${p.ok ? "ok" : "missing"}</li>`).join("");
   const log = entries.map(e => `<li class="tgm-log-${escapeHtml(e.level)}">${escapeHtml(new Date(e.time).toLocaleTimeString())} ${escapeHtml(e.level)} [${escapeHtml(e.source)}] ${escapeHtml(e.message)}</li>`).join("");
@@ -21,7 +33,12 @@ export function renderStatusHTML({ status = [], probe = [], entries = [], preset
   const conflictHtml = conflicts.length
     ? `<section class="tgm-conflicts"><h3>${escapeHtml(t("TOUCHGM.Status.Conflicts"))}</h3><p>${conflicts.map(c => escapeHtml(c.name)).join(", ")}</p></section>`
     : "";
+  const activationHtml = activation
+    ? `<p class="tgm-activation ${activation.active ? "tgm-active" : "tgm-inactive"}">${escapeHtml(t(activation.active ? "TOUCHGM.Status.Active" : "TOUCHGM.Status.Inactive"))}
+       ${escapeHtml(t(BAR_KEY[bar] ?? "TOUCHGM.Status.BarOff"))}</p>`
+    : "";
   return `<div class="tgm-status">
+  ${activationHtml}
   ${conflictHtml}
   <section><h3>${escapeHtml(t("TOUCHGM.Status.Features"))}</h3><table>${rows}</table></section>
   <section><h3>${escapeHtml(t("TOUCHGM.Status.Checks"))}</h3><ul>${checks}</ul></section>
@@ -35,10 +52,12 @@ export function renderStatusHTML({ status = [], probe = [], entries = [], preset
 }
 
 /** @returns {string} plain-text report for the Copy button. */
-export function statusReport({ status = [], probe = [], entries = [], versionInfo = {}, userAgent = "", conflicts = [], viewport = null }) {
+export function statusReport({ status = [], probe = [], entries = [], versionInfo = {}, userAgent = "", conflicts = [], viewport = null, activation = null, bar = null }) {
   const lines = [
     "Touch GM status report",
     `Foundry: ${versionInfo.current ?? "?"} (module verified for ${versionInfo.verified ?? "?"})`,
+    ...(activation ? [`Touch GM: ${describeActivation(activation)}`] : []),
+    `On-screen bar: ${BAR_REPORT[bar] ?? "not running"}`,
     `User agent: ${userAgent}`,
     ...(viewport ? [`Screen: ${viewport.w}×${viewport.h} (${layoutFor(viewport)} layout)`] : []),
     `Other touch modules: ${conflicts.length ? conflicts.map(c => `${c.name} (${c.id})`).join(", ") : "none"}`,
@@ -65,7 +84,9 @@ export function createStatusAppClass(ctx, extras = {}) {
     versionInfo: ctx.adapter.versionInfo(),
     userAgent: globalThis.navigator?.userAgent ?? "",
     conflicts: ctx.conflicts ?? [],
-    viewport: ctx.adapter.viewport()
+    viewport: ctx.adapter.viewport(),
+    activation: ctx.activation ?? null,
+    bar: ctx.bar?.visibility?.() ?? null
   });
   return class TouchGMStatus extends ApplicationV2 {
     static DEFAULT_OPTIONS = {

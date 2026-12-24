@@ -132,6 +132,15 @@ test("auto mode hides on hardware key and returns on touch", async () => {
   expect(bar().hidden).toBe(false);
 });
 
+test("ctx.bar.visibility() reports shown, or hidden for a hardware keyboard", async () => {
+  await setup();
+  expect(ctx.bar.visibility()).toBe("shown");
+  document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));
+  expect(ctx.bar.visibility()).toBe("keyboard");
+  window.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", bubbles: true }));
+  expect(ctx.bar.visibility()).toBe("shown");
+});
+
 test("typing in a text field doesn't hide the bar", async () => {
   await setup();
   document.getElementById("chat").dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));

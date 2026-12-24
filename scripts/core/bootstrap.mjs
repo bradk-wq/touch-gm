@@ -27,7 +27,10 @@ export function createBootstrap({ adapter, features, env, hub = null, onInactive
   const modifiers = createModifiers({ onChange: active => adapter.setModifierKeys(active) });
   const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, conflicts: [], input: createInputState({ modifiers }) };
 
-  const active = shouldActivate({ mode: settings.get("enabled", "auto"), ...env });
+  const mode = settings.get("enabled", "auto");
+  const active = shouldActivate({ mode, ...env });
+  // For the status window: the decision and what it was based on.
+  ctx.activation = { active, mode, maxTouchPoints: env?.maxTouchPoints ?? 0, primaryCoarse: !!env?.primaryCoarse, platform: env?.platform ?? "" };
   if (active) {
     const body = globalThis.document?.body;
     body?.classList.add("touch-gm");

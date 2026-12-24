@@ -41,3 +41,26 @@ test("report says which screen layout the device got", () => {
   const text = statusReport({ status, probe, entries: [], versionInfo: {}, userAgent: "", viewport: { w: 669, h: 902 } });
   expect(text).toContain("Screen: 669×902 (compact layout)");
 });
+
+test("report says whether Touch GM is active on this device, and from what", () => {
+  const activation = { active: false, mode: "auto", maxTouchPoints: 0, primaryCoarse: false, platform: "MacIntel" };
+  const text = statusReport({ status, probe, entries: [], versionInfo: {}, userAgent: "", activation });
+  expect(text).toContain("Touch GM: not active on this device (setting: auto; touch points: 0; coarse pointer: no; platform: MacIntel)");
+  const on = statusReport({ status, probe, entries: [], activation: { ...activation, active: true, maxTouchPoints: 5 } });
+  expect(on).toContain("Touch GM: active on this device (setting: auto; touch points: 5;");
+});
+
+test("report says whether the on-screen bar is showing, and why not", () => {
+  const report = bar => statusReport({ status, probe, entries: [], bar });
+  expect(report("keyboard")).toContain("On-screen bar: hidden while a hardware keyboard is in use (tap the screen to show it)");
+  expect(report("shown")).toContain("On-screen bar: shown");
+  expect(report(null)).toContain("On-screen bar: not running");
+});
+
+test("the status window opens with whether Touch GM is active and where the bar is", () => {
+  const html = renderStatusHTML({ activation: { active: false, mode: "auto" }, bar: null, t: k => k });
+  expect(html).toMatch(/<p class="tgm-activation tgm-inactive">TOUCHGM\.Status\.Inactive/);
+  const on = renderStatusHTML({ activation: { active: true, mode: "auto" }, bar: "keyboard", t: k => k });
+  expect(on).toMatch(/tgm-active">TOUCHGM\.Status\.Active/);
+  expect(on).toContain("TOUCHGM.Status.BarKeyboard");
+});

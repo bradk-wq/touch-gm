@@ -24,6 +24,8 @@ body.touch-gm.tgm-f-browser :is(#board, #controls, #hud, #navigation, #players, 
 .touch-gm-status .tgm-status table { width: 100%; }
 .touch-gm-status .tgm-state-failed, .touch-gm-status .missing, .touch-gm-status .tgm-log-error { color: #c0392b; }
 .touch-gm-status .tgm-state-unavailable, .touch-gm-status .tgm-log-warn { color: #b9770e; }
+.touch-gm-status .tgm-activation { margin: 0 0 0.5rem; padding: 0.4rem 0.6rem; border-radius: 6px; background: rgba(46, 125, 50, 0.18); }
+.touch-gm-status .tgm-activation.tgm-inactive { background: rgba(179, 95, 31, 0.22); }
 .touch-gm-status .tgm-log { max-height: 14rem; overflow-y: auto; font-family: monospace; font-size: 0.85em; }
 .touch-gm-status footer { display: flex; gap: 0.5rem; }
 .touch-gm-status button { min-height: 44px; }

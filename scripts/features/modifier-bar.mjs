@@ -181,7 +181,9 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
             remove: () => { element.remove(); replace(); }
           };
         },
-        rect: () => el.getBoundingClientRect()
+        rect: () => el.getBoundingClientRect(),
+        /** "shown", or "keyboard" while auto-hidden for a hardware keyboard (for the status window). */
+        visibility: () => (el.hidden ? "keyboard" : "shown")
       };
 
       const offModifiers = input.modifiers?.subscribe(guard(refreshModifiers)) ?? (() => {});

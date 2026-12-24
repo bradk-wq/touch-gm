@@ -84,7 +84,12 @@
       "Revert": "Revert preset",
       "CopyFailed": "Touch GM couldn't copy automatically. Select the report text below and copy it.",
       "Conflicts": "Other touch modules active",
-      "PresetInactive": "Touch GM is off on this device, so the iPad performance preset isn't used here."
+      "PresetInactive": "Touch GM is off on this device, so the iPad performance preset isn't used here.",
+      "Active": "Touch GM is active on this device.",
+      "Inactive": "Touch GM is not active on this device (it runs on touch tablets and phones; change \"Touch GM on this device\" in the settings to force it on).",
+      "BarShown": "The on-screen Shift/Ctrl/Alt bar is showing.",
+      "BarKeyboard": "The on-screen bar is hidden while a hardware keyboard is in use: tap the screen to bring it back.",
+      "BarOff": "The on-screen bar isn't running (see its line in the table below)."
     },
     "Perf": {
       "Reason": {

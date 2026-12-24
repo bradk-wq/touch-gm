@@ -126,3 +126,8 @@ test("on an iPhone the drag-and-drop helper is on unless switched off", async ()
   await boot.start();
   expect(f.enable).toHaveBeenCalled();
 });
+
+test("ctx.activation records the decision and what it was based on", () => {
+  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [], env: { maxTouchPoints: 5, primaryCoarse: false, platform: "MacIntel" } });
+  expect(boot.ctx.activation).toEqual({ active: true, mode: "auto", maxTouchPoints: 5, primaryCoarse: false, platform: "MacIntel" });
+});
