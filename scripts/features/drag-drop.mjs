@@ -7,11 +7,12 @@
  */
 const HOLD_MS = 350;
 const MIN_HOLD_MS = 150;
+const RING_LEAD_MS = 50;
 
-/** The hold before a drag arms: never longer than the long-press ring, so a finished ring always means "drag now". */
+/** The hold before a drag arms: a little shorter than the long-press ring, so a finished ring always means "drag now". */
 export function holdMs(longPressMs) {
   const ms = Number(longPressMs);
-  return Number.isFinite(ms) ? Math.max(MIN_HOLD_MS, Math.min(HOLD_MS, ms)) : HOLD_MS;
+  return Number.isFinite(ms) ? Math.max(MIN_HOLD_MS, Math.min(HOLD_MS, ms - RING_LEAD_MS)) : HOLD_MS;
 }
 const SLOP_PX = 10;
 const EXCLUDED = "#board, .tgm-bar, input, textarea, select, [contenteditable=''], [contenteditable='true']";
@@ -75,6 +76,13 @@ export function createDragDropFeature({
         if (!list.length || state?.id === undefined) return point(e);
         return list.find(t => t.identifier === state.id) ?? null;
       };
+      // An end with no touch list can't be checked: treat it as ours rather than leave the drag open.
+      const endsOurs = e => {
+        const list = [...(e.changedTouches ?? [])];
+        return !list.length || state?.id === undefined || list.some(t => t.identifier === state.id);
+      };
+      // Is the finger that started the drag still on the screen? (Unknown → assume it is.)
+      const stillDown = e => !e.touches || state?.id === undefined || [...e.touches].some(t => t.identifier === state.id);
 
       function start(t) {
         const dt = createDataTransfer();
@@ -119,7 +127,11 @@ export function createDragDropFeature({
       }
 
       const onStart = guard(e => {
-        if (state) { if (state.phase !== "dragging") abort(); return; } // second finger
+        if (state) {
+          if (stillDown(e)) { if (state.phase !== "dragging") abort(); return; } // a second finger
+          // Our finger's lift never arrived (e.g. its element was re-rendered away): end that drag, start afresh.
+          if (state.phase === "dragging") finish(true); else abort();
+        }
         if ((e.touches?.length ?? 1) !== 1) return;
         const target = e.target instanceof Element ? e.target : null;
         const source = target?.closest('[draggable="true"]');
@@ -132,6 +144,8 @@ export function createDragDropFeature({
       });
       const onMove = guard(e => {
         if (!state) return;
+        // No page scroll or zoom from any finger mid-drag: iOS would answer it with a touchcancel.
+        if (state.phase === "dragging" && e.cancelable) e.preventDefault();
         const t = ours(e);
         if (!t) return;
         const moved = Math.hypot(t.clientX - state.x0, t.clientY - state.y0) > SLOP_PX;
@@ -143,7 +157,7 @@ export function createDragDropFeature({
         update(t);
       });
       const onEnd = guard(e => {
-        if (!state || !ours(e)) return;
+        if (!state || !endsOurs(e)) return;
         if (state.phase === "dragging") finish(e.type === "touchcancel");
         else abort();
       });

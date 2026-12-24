@@ -2,6 +2,14 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.8 — Dragging from the sidebar and sheets by touch is steadier
+- Only the finger that started a drag moves or drops it; another finger touching the screen no longer steers
+  it, drops it early, or scrolls the page out from under it.
+- If a drag's lift is lost (for example the sheet redraws mid-drag), the next touch ends it instead of leaving
+  the dragged item stuck on screen.
+- The hold before a drag starts is always a little shorter than your long-press setting, so once the press ring
+  finishes you can drag.
+
 ## 0.8.7 — Pinch zoom stays under your fingers
 - Pinching past Foundry's closest or farthest zoom no longer slides the map: the spot you touched stays under
   your fingers, and pinching back the other way responds straight away.

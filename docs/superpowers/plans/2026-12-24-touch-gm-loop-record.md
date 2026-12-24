@@ -75,3 +75,18 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   per frame), adapter zoomLimits. 418 pass.
 - Device evidence (user's Duo screenshot, 2026-12-24): Touch GM's bar shows beside v14's sidebar tabs without
   covering them or the collapse toggle; whether the tab list scrolls is still to be confirmed.
+
+## B5 — drag helper: finger identity and the hold (0.8.8)
+- The helper read changedTouches[0], so any finger steered or dropped a drag. Now the starting touch's
+  identifier is kept; moves and ends that don't carry it are ignored (an end with no touch list counts as ours).
+- The hold was a fixed 350 ms; with longPressMs 300 the press ring finished first and moving then cancelled the
+  drag. Now holdMs = clamp(longPressMs − 50, 150, 350), read at touchstart (50 ms lead removes the tie with
+  ui-touch's ring timer, which starts on pointerdown).
+- Review (fresh opus): Important — a regression: with identity tracking, a drag whose touchend was lost (its
+  element re-rendered away mid-drag) stayed stuck until reload, because the next finger has a new identifier.
+  Fixed: a touchstart whose `touches` no longer holds our finger ends the old drag (no drop) and starts afresh.
+  Minor fixed: second-finger touchmoves are preventDefault'ed mid-drag again (iOS would scroll/zoom and send
+  touchcancel); endsOurs for empty lists; 50 ms lead; tests now send iOS-shaped `touches` lists (both fingers),
+  a single touchcancel for all fingers, a lift with no touch list, and the lost-lift recovery.
+- Considered, not done: also listening on the touch's own target (a removed element still gets its events);
+  the touchstart recovery covers the stuck state without per-drag listeners.

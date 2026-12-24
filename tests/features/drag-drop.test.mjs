@@ -6,11 +6,13 @@ import { createFakeClock } from "../helpers/fake-clock.mjs";
 
 let clock, ctx, feature, log, under;
 const $ = id => document.getElementById(id);
-function touchEvt(type, target, x, y, identifier = 1) {
+// `others`: touches still on the screen besides this one (iOS lists every finger in `touches`).
+function touchEvt(type, target, x, y, identifier = 1, { others = [], changed } = {}) {
   const e = new Event(type, { bubbles: true, cancelable: true });
   const touch = { identifier, clientX: x, clientY: y, target };
-  Object.defineProperty(e, "changedTouches", { value: [touch] });
-  Object.defineProperty(e, "touches", { value: type === "touchend" || type === "touchcancel" ? [] : [touch] });
+  const ended = type === "touchend" || type === "touchcancel";
+  Object.defineProperty(e, "changedTouches", { value: changed ?? [touch] });
+  Object.defineProperty(e, "touches", { value: ended ? others : [...others, touch] });
   target.dispatchEvent(e);
   return e;
 }
@@ -133,16 +135,20 @@ test("dragEvent carries the data transfer", () => {
   expect(dragEvent("drop", { dataTransfer: dt, clientX: 1, clientY: 2 }).dataTransfer).toBe(dt);
 });
 
-test("another finger moving or lifting doesn't steer or drop the drag", () => {
+const finger1 = (x, y) => ({ identifier: 1, clientX: x, clientY: y, target: $("name") });
+
+test("another finger landing, moving or lifting doesn't steer or drop the drag", () => {
   dragFrom($("name"));
   touchEvt("touchmove", $("name"), 40, 10);
   const ghost = document.querySelector(".tgm-drag-ghost");
   const at = [ghost.style.left, ghost.style.top];
   under.el = $("other");
-  touchEvt("touchmove", $("other"), 300, 300, 2);
+  touchEvt("touchstart", $("other"), 300, 300, 2, { others: [finger1(40, 10)] });
+  const second = touchEvt("touchmove", $("other"), 320, 300, 2, { others: [finger1(40, 10)] });
+  expect(second.defaultPrevented).toBe(true); // no page scroll/zoom (and touchcancel) mid-drag
   expect([ghost.style.left, ghost.style.top]).toEqual(at);
   expect(types()).not.toContain("dragenter:other");
-  touchEvt("touchend", $("other"), 300, 300, 2);
+  touchEvt("touchend", $("other"), 320, 300, 2, { others: [finger1(40, 10)] });
   expect(types()).not.toContain("dragend:actor");
   under.el = $("sheet");
   touchEvt("touchend", $("name"), 40, 10);
@@ -150,12 +156,35 @@ test("another finger moving or lifting doesn't steer or drop the drag", () => {
   expect(types().at(-1)).toBe("dragend:actor");
 });
 
-test("another finger's swipe doesn't cancel a pending hold", () => {
-  touchEvt("touchstart", $("name"), 10, 10);
-  touchEvt("touchmove", $("other"), 200, 200, 2);
-  clock.advance(350);
+test("a drag whose lift never arrived ends at the next touch, and a new drag can start", () => {
+  dragFrom($("name"));
   touchEvt("touchmove", $("name"), 40, 10);
+  // e.g. the sheet re-rendered mid-drag and finger 1's touchend went to a removed element
+  touchEvt("touchstart", $("name"), 10, 10, 2);
+  expect(types()).toContain("dragend:actor");
+  expect(types()).not.toContain("drop:sheet");
+  expect(document.querySelectorAll(".tgm-drag-ghost")).toHaveLength(0);
+  log.length = 0;
+  clock.advance(350);
+  touchEvt("touchmove", $("name"), 40, 10, 2);
   expect(types()).toContain("dragstart:actor");
+});
+
+test("one touchcancel for every finger ends the drag without a drop", () => {
+  dragFrom($("name"));
+  touchEvt("touchmove", $("name"), 40, 10);
+  touchEvt("touchstart", $("other"), 300, 300, 2, { others: [finger1(40, 10)] });
+  touchEvt("touchcancel", $("name"), 40, 10, 1, { changed: [finger1(40, 10), { identifier: 2, clientX: 300, clientY: 300, target: $("other") }] });
+  expect(types()).not.toContain("drop:sheet");
+  expect(types().at(-1)).toBe("dragend:actor");
+});
+
+test("a touchend that lists no touches still ends the drag", () => {
+  dragFrom($("name"));
+  touchEvt("touchmove", $("name"), 40, 10);
+  touchEvt("touchend", $("name"), 40, 10, 1, { changed: [] });
+  expect(types().at(-1)).toBe("dragend:actor");
+  expect(document.querySelector(".tgm-drag-ghost")).toBe(null);
 });
 
 test("a long-press setting shorter than the hold still lets you drag once the press ring completes", async () => {
@@ -170,6 +199,6 @@ test("a long-press setting shorter than the hold still lets you drag once the pr
   expect(types()).toContain("dragstart:actor");
 });
 
-test.each([[500, 350], [1200, 350], [300, 300], [50, 150], [undefined, 350], ["x", 350]])("holdMs(%s) = %s", (longPress, want) => {
+test.each([[500, 350], [1200, 350], [400, 350], [350, 300], [300, 250], [50, 150], [undefined, 350], ["x", 350]])("holdMs(%s) = %s", (longPress, want) => {
   expect(holdMs(longPress)).toBe(want);
 });

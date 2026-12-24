@@ -18,7 +18,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       sticky modifiers when the bar hides. (Stage 3 deferred.)
 - [x] B4 (0.8.7) **Pinch past Foundry's zoom limit slides the map**; a pending one-finger pan frame can jump the next pinch.
       Fix in the view math with tests. (Stage 0-1 M3, M4.)
-- [ ] B5 **Drag-and-drop helper follows any finger**: track the touch identifier; clamp the hold so a short
+- [x] B5 (0.8.8) **Drag-and-drop helper follows any finger**: track the touch identifier; clamp the hold so a short
       long-press setting can't make the helper unreachable. (Stage 2 M6, M9.) Matters more now it's on for iPhones.
 - [ ] B6 **A feature that fails part-way through enable can leave its elements behind** (cleanup assigned at the
       end of enable). Make cleanup incremental. (Stage 0-1 M9.)
