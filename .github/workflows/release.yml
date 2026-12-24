@@ -14,6 +14,12 @@ on:
 permissions:
   contents: write
 
+# Publishing a release also pushes its tag, so both triggers fire for one version. Run them one after the
+# other (the second just re-attaches the same files) instead of racing on the upload.
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   package:
     runs-on: ubuntu-latest

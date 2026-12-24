@@ -46,3 +46,10 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   Still open: token HUD `.col.left` (markup undocumented), CSS selectors (device), iOS 27 drag-and-drop.
 - Tests: 6 RED → GREEN. No separate reviewer: each fix is small and follows a documented API; the audit itself
   was the independent read.
+
+## Release workflow race (seen publishing v0.8.6)
+- Publishing from the user's Mac creates the release and pushes its tag, so `release: published` and
+  `push: tags` both fire; both ran `gh release upload --clobber` at once and the tag-push run failed with
+  HTTP 422 "ReleaseAsset.name already exists". The release itself was complete (assets, manifest 0.8.6, zip checked).
+- Fix: `concurrency: group: release-<tag>, cancel-in-progress: false` so the runs queue. Test
+  tests/tools/release-workflow.test.mjs (RED without the change, GREEN with it).

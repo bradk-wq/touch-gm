@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-v0.8.2 released (2026-12-24, from the user's Mac): sidebar tab column scrolls by finger. Workflow green, manifest serves 0.8.2. The user has Touch GM installed and enabled; next: update to 0.8.2 and keep testing on iPad/Duo.
+Ralph loop running (docs/superpowers/backlog.md). Released: v0.8.5 (sidebar tab list scrolls; status shows activation) and v0.8.6 (API audit fixes), both from the user's Mac. Waiting on the user's Touch GM status screenshot from the Duo (bar missing — is Touch GM active?). Next loop item: B4.
 
 ## Waiting on the user (don't block on these; build around them)
 - ~~GitHub repo~~ created: bradk-wq/touch-gm (private until the user makes it public); release v0.7.0 to be published by the user.
@@ -65,3 +65,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-12-24: v0.8.0 published (assets module.json + module.zip, both workflow runs green, manifest verified).
 - 2026-12-24: v0.8.1 — small-screen feature (user report: Foundry's 1024×768 warning repeating on the Duo); 388 tests; released and verified.
 - 2026-12-24: v0.8.2 — sidebar tabs scroll (user report); 389 tests; released and verified.
+- 2026-12-24: v0.8.5 and v0.8.6 released; release workflow race fixed (concurrency group).
