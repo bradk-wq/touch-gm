@@ -163,6 +163,18 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Hide the bar with a hardware key press, then tap the map: the bar comes back.
 - [ ] Status panel → Revert preset → reload: the preset stays reverted (it isn't applied again).
 
+## iPhone Duo (open screen)
+Run the sections above on the Duo **unfolded**, then these:
+- [ ] Unfolded upright and sideways: the bar fits on screen (it may continue in a second column) and its buttons are easy to tap.
+- [ ] Open the sheet panel: the sheet uses the full width beside the bar, not a narrow strip.
+- [ ] With the sheet panel open, fold the Duo, then unfold it again, then rotate it: the sheet re-docks to fit each time; the bar stays visible.
+- [ ] Folded (outer screen): Touch GM still works — map gestures, bar, long-press menus (layout may be cramped).
+- [ ] Split view with another app: Foundry still responds to touch.
+- [ ] Drag an actor from the sidebar onto the map (the drag-and-drop helper is on by default on iPhone): hold ~⅓ s, then move.
+- [ ] Log in as a **player** with an assigned character, select nothing, tap the sheet button: your own character opens.
+- [ ] As a player, roll from your sheet with Alt on the bar: advantage.
+- [ ] Note any notice from Foundry itself about the screen size (it's expected and harmless).
+
 ## Before moving on
 - [ ] Every section above checked; anything ❌ reported with a copied status report.
 - [ ] A desktop browser in the same game sees no change.

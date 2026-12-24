@@ -4,7 +4,7 @@
 
 **Package id:** `touch-gm` (check it's free before submitting)
 
-**Short description:** Run Foundry as the GM from an iPad: touch gestures, Apple Pencil, an on-screen
+**Short description:** Run Foundry as the GM from an iPad or iPhone Duo: touch gestures, Apple Pencil, an on-screen
 Shift/Ctrl/Alt bar, long-press menus, touch-sized controls and slide-out panels.
 
 **Long description:**

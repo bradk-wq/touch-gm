@@ -1,20 +1,22 @@
 # Touch GM
 
-Run Foundry VTT **as the GM from an iPad** — fingers, Apple Pencil and (optionally) a Magic Keyboard.
+Run Foundry VTT **as the GM from an iPad or an iPhone Duo** — fingers, Apple Pencil and (optionally) a
+Magic Keyboard. Players on those devices get the same touch controls.
 Touch GM keeps Foundry's normal interface and makes it work by touch: gestures on the map, an on-screen
 Shift / Ctrl / Alt bar, windows that fit the screen, long-press for right-click menus, touch-sized
 controls, slide-out chat / combat / sheet panels, and an iPad performance preset. It's tuned for
 **D&D 5e**, and works alongside **Token Action HUD**.
 
-> **Status: beta, not yet tested on a real iPad.** Everything is covered by automated tests, but Foundry
+> **Status: beta, not yet tested on a real iPad or iPhone Duo.** Everything is covered by automated tests, but Foundry
 > can't run where it was built. Some parts rely on Foundry v14 internals or page structure that still need
-> checking on a device (marked `VERIFY` in the code). Please run [`docs/ipad-checklist.md`](docs/ipad-checklist.md)
+> checking on a device (marked `VERIFY` in the code). Please run [`docs/ipad-checklist.md`](docs/ipad-checklist.md) (it has an iPhone Duo section)
 > and report what you find.
 
 ## Requirements
 
 - Foundry VTT **v14** (checked against 14.370).
-- iPad with iPadOS Safari, ideally added to the Home Screen (Share → Add to Home Screen) for full screen.
+- iPad with iPadOS Safari, or an **iPhone Duo** with iOS 27 Safari — ideally added to the Home Screen
+  (Share → Add to Home Screen) for full screen. See [Devices](#devices).
 - Optional: the **dnd5e** system (6.x) for sheet/chat-card tuning and bar-driven advantage/disadvantage;
   **Token Action HUD Core** (2.x) for its touch sizing.
 
@@ -62,7 +64,8 @@ Drag it by its grip; it remembers where you put it.
 - **Ping** — then tap the map to ping that spot.
 - **Undo**, **Delete** (asks first), **Esc**.
 - **Panels** (top of the bar): **Chat** and **Combat** slide out Foundry's sidebar on that tab (tap again to
-  hide it); **Sheet** docks the selected token's sheet on the left and follows your selection.
+  hide it); **Sheet** docks the selected token's sheet beside the bar and follows your selection (with nothing
+  selected, a player gets their own character).
 - With a hardware keyboard the bar hides while you type on it and comes back when you touch the screen
   (map included). Maximized windows leave the bar's column free.
 
@@ -85,8 +88,21 @@ All settings are **per device** (stored in this browser only; nothing is saved i
 | Long-press time (ms) | 500 | How long to hold before it counts as a right-click. |
 | On-screen Shift/Ctrl/Alt bar | Auto | Auto hides it while you use a hardware keyboard. Never removes it (and the panels). |
 | Bar side | Right | Where the bar starts. |
-| One switch per feature | On (drag-drop helper: Off) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default because iPad Safari is reported to support dragging from the sidebar natively — turn it on if dragging actors/items doesn't work. With it on, hold a draggable item about ⅓ s and move to drag it; hold and lift without moving for its right-click menu. |
+| One switch per feature | On (drag-drop helper: Off on iPad, On on iPhone) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default on iPad because iPad Safari is reported to support dragging from the sidebar natively — turn it on if dragging actors/items doesn't work. On iPhones (including the iPhone Duo) it starts on, because iPhone Safari has historically not supported native drag-and-drop. With it on, hold a draggable item about ⅓ s and move to drag it; hold and lift without moving for its right-click menu. |
 | **Touch GM status** (button) | | Opens the status panel (below). |
+
+## Devices
+
+| Device | Screen width in Safari | Layout |
+|---|---|---|
+| iPad (all sizes) | 744 px and up | Tablet: side panels, full-size bar |
+| **iPhone Duo, open** | about 669 px upright, 951 px sideways | Compact: smaller bar buttons, the sheet panel takes the full width beside the bar |
+| iPhone Duo, closed (outer screen) | about 382 px | Works, without a special layout — Foundry itself is cramped at this size |
+| iPhone Duo split view | about 385 px per app | As closed |
+
+Folding, unfolding and rotating are handled as the screen changing size: the bar stays on screen, windows
+re-fit, and a docked sheet re-docks. (iPhone Duo widths are from published Safari 27.1 measurements; Foundry may
+also show its own notice that the screen is smaller than it recommends.)
 
 ## Troubleshooting
 

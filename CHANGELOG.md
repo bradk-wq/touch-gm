@@ -2,6 +2,13 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.0 — iPhone Duo
+- Works on the iPhone Duo's open screen (about 669–951 px wide): a compact layout with smaller bar buttons, and
+  the sheet panel takes the full width beside the bar. The closed screen and split view keep working.
+- Folding, unfolding and rotating re-dock an open sheet panel.
+- Players: with nothing selected, the Sheet button opens your own character.
+- On iPhones the touch drag-and-drop helper starts on.
+
 ## 0.7.0 — Publish prep
 - Warns when another touch module (Touch VTT, Mobile Improvements, Swipe VTT, VE Mobile, …) is active.
 - Release manifest carries issues / readme / licence / changelog links; user guide, release checklist and
