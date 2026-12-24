@@ -23,7 +23,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
 - [x] B6 (0.8.9) **A feature that fails part-way through enable can leave its elements behind** (cleanup assigned at the
       end of enable). Make cleanup incremental. (Stage 0-1 M9.)
 - [ ] B7 **Collapsed bar still shows the panel buttons' divider**. (Stage 5 deferred.)
-- [ ] B8 **Sheet button with a token that has no actor** says "select a token first"; give a clear message; add
+- [x] B8 (0.8.11) **Sheet button with a token that has no actor** says "select a token first"; give a clear message; add
       the missing tests for several-selected / no sheet. (Stage 5 deferred.)
 - [x] B9 (0.8.10) **Bar tooltips describe d20 rolls only** (on damage rolls Alt = critical, Ctrl = normal). Copy fix.
       (Stage 3 deferred.)

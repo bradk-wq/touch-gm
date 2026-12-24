@@ -115,3 +115,10 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   module/dice/damage-roll.mjs maps them to `default` (no dialog), `critical` and `normal`.
 - Changed Bar.alt / Bar.ctrl, README, package listing; added a checklist line. Test: tests/roll-keys-copy.test.mjs.
   No separate reviewer (wording only, checked against the source).
+
+## B8 — sheet button with an actorless token (0.8.11)
+- New `adapter.controlledTokenCount()` (canvas.tokens.controlled.length). Sheet button: a selected actor first;
+  the player's own character only when nothing is selected; a selection with no actor → new Panels.NoActor.
+- Added the missing tests: no actor (and not the player's own character), actor with no sheet → NoSheet,
+  several selected → the first with an actor (adapter's controlledActor already skips actorless tokens).
+  No separate reviewer: a two-line decision change with direct tests.

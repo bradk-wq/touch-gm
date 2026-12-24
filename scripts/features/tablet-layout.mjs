@@ -122,9 +122,11 @@ export function createTabletLayoutFeature() {
         id: "sheet", label: t("TOUCHGM.Panels.sheet"), html: '<i class="fa-solid fa-id-card"></i>',
         onClick: () => {
           if (panelOn) { panelOn = false; refresh(); return request(null); }
-          // A selected token first; otherwise a player's own character.
-          const actor = adapter.controlledActor() ?? adapter.assignedCharacter();
-          if (!actor) { ctx.notify.info(t("TOUCHGM.Panels.SelectToken")); return undefined; }
+          // A selected token first; otherwise (nothing selected) a player's own character.
+          const selectedActor = adapter.controlledActor();
+          const anySelected = adapter.controlledTokenCount() > 0;
+          const actor = selectedActor ?? (anySelected ? null : adapter.assignedCharacter());
+          if (!actor) { ctx.notify.info(t(anySelected ? "TOUCHGM.Panels.NoActor" : "TOUCHGM.Panels.SelectToken")); return undefined; }
           if (dockLayout().full && adapter.sidebarState().expanded) adapter.collapseSidebar(); // take turns
           panelOn = true;
           refresh();

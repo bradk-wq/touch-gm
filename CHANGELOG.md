@@ -2,6 +2,10 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.11 — Clearer sheet-button messages
+- Tapping the sheet button with a token selected that isn't linked to an actor now says exactly that, instead of
+  asking you to select a token. It no longer opens a player's own character in that case either.
+
 ## 0.8.10 — Bar tooltips cover damage rolls
 - The Alt and Ctrl tooltips (and the README) now say what they do on D&D 5e damage rolls: Alt rolls critical
   damage, Ctrl rolls normal damage, both without the roll dialog. Checked against dnd5e 6.1.1.

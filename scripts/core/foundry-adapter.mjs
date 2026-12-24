@@ -244,6 +244,7 @@ export function createFoundryAdapter(g = globalThis) {
     },
     collapseSidebar: () => g.ui?.sidebar?.collapse?.(),
     controlledActor: () => (cv()?.tokens?.controlled ?? []).find(t => t?.actor)?.actor ?? null,
+    controlledTokenCount: () => (cv()?.tokens?.controlled ?? []).length,
     /** The player's own character (User#character), or null. */
     assignedCharacter: () => g.game?.user?.character ?? null,
     sheetOf: actor => actor?.sheet ?? null,

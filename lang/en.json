@@ -124,7 +124,8 @@
       "combat": "Combat panel (tap again to hide)",
       "sheet": "Sheet panel: the selected token's sheet (or your own character), docked beside the bar (tap again to close)",
       "SelectToken": "Touch GM: select a token first (players: your own character opens if one is assigned to you), then tap the sheet button.",
-      "NoSheet": "Touch GM: this token's actor has no sheet to open."
+      "NoSheet": "Touch GM: this token's actor has no sheet to open.",
+      "NoActor": "Touch GM: the selected token isn't linked to an actor, so it has no sheet. Select a token that has one."
     }
   }
 }

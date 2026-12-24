@@ -419,3 +419,10 @@ test("zoomLimits reads the scene's scale limits that Foundry's pan clamps to, or
   delete env.g.canvas.dimensions.scale;
   expect(a.zoomLimits()).toBe(null);
 });
+
+test("controlledTokenCount counts the selected tokens, with or without actors", () => {
+  env.g.canvas.tokens = { controlled: [{ actor: null }, { actor: { id: "a" } }] };
+  expect(a.controlledTokenCount()).toBe(2);
+  env.g.canvas.tokens = undefined;
+  expect(a.controlledTokenCount()).toBe(0);
+});

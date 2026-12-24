@@ -16,3 +16,7 @@ test("the bar's Alt and Ctrl tooltips say what they do on damage rolls too", () 
 test.each(docs)("%s describes Alt and Ctrl on damage rolls", (_, text) => {
   expect(text).toMatch(/damage[^\n]*critical/i);
 });
+
+test("the sheet button has its own message for a token that has no actor", () => {
+  expect(en.Panels.NoActor).toMatch(/isn't linked to an actor|no actor/i);
+});

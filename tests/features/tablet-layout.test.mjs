@@ -5,7 +5,7 @@ import { createModifiers } from "../../scripts/input/modifiers.mjs";
 import { createTestCtx } from "../helpers/make-ctx.mjs";
 import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
 
-let fake, ctx, bar, layout, selected, vp, assigned;
+let fake, ctx, bar, layout, selected, vp, assigned, tokenCount;
 const flush = () => new Promise(r => setTimeout(r, 0));
 const btn = id => document.querySelector(`.tgm-bar [data-tgm-panel="${id}"]`);
 const tap = async id => { btn(id).click(); await flush(); await flush(); };
@@ -21,7 +21,8 @@ beforeEach(async () => {
   selected = null;
   vp = { w: 1180, h: 820 };
   assigned = null;
-  fake = createFakeAdapter({ controlledActor: () => selected, viewport: () => vp, assignedCharacter: () => assigned });
+  tokenCount = null;
+  fake = createFakeAdapter({ controlledActor: () => selected, controlledTokenCount: () => tokenCount ?? (selected ? 1 : 0), viewport: () => vp, assignedCharacter: () => assigned });
   ctx = createTestCtx({ adapter: fake });
   ctx.input.modifiers = createModifiers();
   bar = createModifierBarFeature();
@@ -266,4 +267,30 @@ test("disable removes the buttons and hooks", async () => {
   layout.disable(ctx);
   expect(btn("chat")).toBe(null);
   expect(() => fake.fireHook("collapseSidebar")).not.toThrow();
+});
+
+test("a selected token with no actor says so, and doesn't open the player's own character instead", async () => {
+  tokenCount = 1;
+  assigned = { sheet: makeSheet("mine") };
+  await tap("sheet");
+  expect(ctx.notices).toContainEqual(["info", "TOUCHGM.Panels.NoActor"]);
+  expect(ctx.notices).not.toContainEqual(["info", "TOUCHGM.Panels.SelectToken"]);
+  expect(assigned.sheet.rendered).toBe(false);
+  expect(active("sheet")).toBe(false);
+});
+
+test("an actor with no sheet says so and leaves the button off", async () => {
+  selected = { sheet: null };
+  await tap("sheet");
+  expect(ctx.notices).toContainEqual(["info", "TOUCHGM.Panels.NoSheet"]);
+  expect(active("sheet")).toBe(false);
+});
+
+test("with several tokens selected, the sheet is the first one that has an actor", async () => {
+  tokenCount = 3;
+  const sheet = makeSheet("first");
+  selected = { sheet }; // adapter.controlledActor already skips tokens without one
+  await tap("sheet");
+  expect(sheet.rendered).toBe(true);
+  expect(active("sheet")).toBe(true);
 });
