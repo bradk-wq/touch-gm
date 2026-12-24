@@ -2,6 +2,10 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.2 — Scrollable sidebar tabs
+- The column of sidebar tabs on the right (Chat, Combat, … Settings) scrolls by finger when it's taller than the
+  screen, so the bottom tabs can be reached (user report: labelled tabs plus module tabs didn't fit).
+
 ## 0.8.1 — Quieter on small screens
 - In a world, Foundry's "requires a usable window of 1024px by 768px" warning no longer pops up again every
   time Safari's window changes size (iPhone Duo). It may still show once while the world loads, and on the

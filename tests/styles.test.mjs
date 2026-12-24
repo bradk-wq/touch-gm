@@ -65,3 +65,12 @@ test("on short screens (Duo sideways) the bar's buttons shrink to 40 px; iPads u
   expect(css).toMatch(/@media \(max-height: 700px\) \{\s*body\.touch-gm \.tgm-bar button \{[^}]*min-width:\s*40px[^}]*min-height:\s*40px/);
   expect(css).not.toMatch(/tgm-layout-compact[^{]*\.tgm-bar button/);
 });
+
+test("the sidebar's tab column scrolls by finger when it's taller than the screen", () => {
+  const rule = css.match(/body\.touch-gm\.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs \{([^}]*)\}/)?.[1] ?? "";
+  expect(rule).toMatch(/max-height:\s*calc\(100dvh - \d+px\)/);
+  expect(rule).toMatch(/overflow-y:\s*auto/);
+  expect(rule).toMatch(/touch-action:\s*pan-y/);
+  expect(rule).toMatch(/overscroll-behavior:\s*contain/);
+  expect(css).toMatch(/#sidebar-tabs#sidebar-tabs > :is\(menu, ul, ol\) \{[^}]*flex-shrink:\s*0/);
+});

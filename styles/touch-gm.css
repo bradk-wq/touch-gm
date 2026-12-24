@@ -171,6 +171,24 @@ body.touch-gm.tgm-f-ui-sizing :is(#sidebar-tabs, #scene-controls, #chat-controls
   min-width: 44px;
   min-height: 44px;
 }
+/* The sidebar's tab column (Chat, Combat, … plus module tabs) can be taller than a tablet or phone screen,
+   and Foundry doesn't scroll it: let it scroll by finger. The doubled id outranks Foundry's own
+   `#sidebar #sidebar-tabs`-style rules. The scrollbar stays hidden; a swipe is enough. */
+body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs {
+  max-height: calc(100dvh - 24px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs::-webkit-scrollbar {
+  display: none;
+}
+body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs > :is(menu, ul, ol) {
+  flex-shrink: 0; /* overflow and scroll, rather than squash the buttons */
+}
 body.touch-gm.tgm-f-ui-sizing :is(#hotbar, #action-bar) .slot {
   min-width: 52px;
   min-height: 52px;

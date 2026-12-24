@@ -58,3 +58,12 @@ training data — medium confidence; the user tests on their own Duo.
   the filter runs exactly once per notice; a throwing filter never hides a notice; undo restores the original.
   VERIFY v14: the class path and that info/warn/error go through `notify`.
 - Tests written first (RED → GREEN): 6 feature tests, 4 adapter tests. No separate reviewer for this small change.
+
+## 0.8.2 — sidebar tabs didn't scroll (user report, screenshot: tabs column runs off the bottom)
+- Cause: Foundry's tab column isn't a scroll container; with labelled tabs, module tabs and 44 px targets it's
+  taller than the screen. Nothing in Touch GM blocked the swipe (pointer hub / drag-drop only cancel their own gestures).
+- Fix (ui-sizing CSS): `#sidebar-tabs#sidebar-tabs` gets `max-height: calc(100dvh - 24px)`, `overflow-y: auto`,
+  `touch-action: pan-y`, hidden scrollbar; its menu doesn't shrink. Doubled id to outrank Foundry rules like
+  `#sidebar #sidebar-tabs`. VERIFY on the v14 DOM (if the inner menu is the clipped box instead, this won't help).
+- Checked: style test RED→GREEN; Chromium on an assumed DOM (951×600, 14 tabs, a competing overflow:hidden): the
+  column scrolls 230 px and the last tab ends on screen. No separate reviewer (CSS only).

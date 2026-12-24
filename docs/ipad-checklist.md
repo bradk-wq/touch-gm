@@ -163,6 +163,8 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Hide the bar with a hardware key press, then tap the map: the bar comes back.
 - [ ] Status panel → Revert preset → reload: the preset stays reverted (it isn't applied again).
 
+- [ ] Swipe up and down on the column of sidebar tabs on the right: it scrolls, and the last tab (Settings) can be tapped.
+
 ## iPhone Duo (open screen)
 First, on your **iPad held upright**: the sheet panel is still a side panel (not full width) and the bar buttons are full size.
 Then run the sections above on the Duo **unfolded**, then these:
