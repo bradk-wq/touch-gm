@@ -111,7 +111,9 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
       let position = place(saved ?? docked());
       // The bar's size changes when panel buttons come and go: keep it docked and on screen.
       const replace = () => { position = place(userPlaced ? position : docked()); };
-      const onResize = guard(() => { position = place(position); });
+      // Folding/unfolding (iPhone Duo) or rotating: a docked bar goes back to its edge;
+      // a bar the user dragged is just kept on screen.
+      const onResize = guard(replace);
       window.addEventListener("resize", onResize);
 
       // Drag by the grip.

@@ -7,7 +7,8 @@
  */
 const MARGIN = 8;
 const MAX_SHEET_WIDTH = 480;
-const MIN_SHEET_WIDTH = 420; // below this a side panel is too narrow for a sheet: use the full width
+const MIN_SHEET_WIDTH = 420; // narrowest useful side panel
+const MIN_MAP_WIDTH = 240;   // map that must stay visible beside a side panel, else the sheet goes full width
 const TABS = [
   ["chat", "chat", "fa-comments"],
   ["combat", "combat", "fa-swords"]
@@ -41,9 +42,10 @@ export function createTabletLayoutFeature() {
         buttons.sheet?.setActive(panelOn);
       };
 
-      // Never over the bar (Shift/Ctrl/Alt stay usable). Wide screens: a side panel of up to
-      // 480 px. Narrow screens (iPhone Duo, ~669 px open): all the width beside the bar.
-      const dockRect = () => {
+      // Never over the bar (Shift/Ctrl/Alt stay usable). A side panel (420–480 px) whenever at
+      // least 240 px of map stays visible beside it (every iPad, iPhone Duo sideways);
+      // otherwise (iPhone Duo upright or folded) the sheet takes all the width beside the bar.
+      const dockLayout = () => {
         const { w, h } = adapter.viewport();
         let left = MARGIN, right = w - MARGIN;
         const r = ctx.bar?.rect?.();
@@ -51,10 +53,12 @@ export function createTabletLayoutFeature() {
           if (r.left + r.width / 2 < w / 2) left = Math.round(r.right + MARGIN);
           else right = Math.round(r.left - MARGIN);
         }
-        const preferred = Math.floor(w * 0.45);
-        const width = preferred >= MIN_SHEET_WIDTH ? Math.min(MAX_SHEET_WIDTH, preferred, right - left) : right - left;
-        return { left, top: MARGIN, width, height: h - 2 * MARGIN };
+        const available = right - left;
+        const side = Math.min(MAX_SHEET_WIDTH, Math.max(MIN_SHEET_WIDTH, Math.floor(w * 0.45)));
+        const full = available - side < MIN_MAP_WIDTH;
+        return { full, rect: { left, top: MARGIN, width: full ? available : side, height: h - 2 * MARGIN } };
       };
+      const dockRect = () => dockLayout().rect;
 
       async function openDocked(actor) {
         const app = adapter.sheetOf(actor);
@@ -100,9 +104,12 @@ export function createTabletLayoutFeature() {
           id, label: t(`TOUCHGM.Panels.${id}`), html: `<i class="fa-solid ${icon}"></i>`,
           onClick: () => {
             const { expanded, tab } = adapter.sidebarState();
-            if (expanded && tab === tabName) adapter.collapseSidebar();
-            else adapter.showSidebarTab(tabName);
+            if (expanded && tab === tabName) { adapter.collapseSidebar(); refresh(); return undefined; }
+            adapter.showSidebarTab(tabName);
+            // A full-width sheet would cover the sidebar: they take turns.
+            if (panelOn && dockLayout().full) { panelOn = false; refresh(); return request(null); }
             refresh();
+            return undefined;
           }
         });
       }
@@ -113,6 +120,7 @@ export function createTabletLayoutFeature() {
           // A selected token first; otherwise a player's own character.
           const actor = adapter.controlledActor() ?? adapter.assignedCharacter();
           if (!actor) { ctx.notify.info(t("TOUCHGM.Panels.SelectToken")); return undefined; }
+          if (dockLayout().full && adapter.sidebarState().expanded) adapter.collapseSidebar(); // take turns
           panelOn = true;
           refresh();
           return request(actor);
@@ -130,9 +138,13 @@ export function createTabletLayoutFeature() {
         adapter.onHook("controlToken", onSelect),
         ...CLOSE_HOOKS.map(name => adapter.onHook(name, guard(refresh)))
       ];
-      // Folding/unfolding the iPhone Duo or rotating changes the screen size: re-dock to fit.
+      // Folding/unfolding the iPhone Duo or rotating changes the screen size: re-dock to fit
+      // (also mid-swap: `docked` is always an app that's already positioned). A sheet the user
+      // maximized or minimized is left to the windows feature.
       const onResize = guard(() => {
-        if (docked && !busy && adapter.isRendered(docked.app)) adapter.setAppPosition(docked.app, dockRect());
+        if (!docked || !adapter.isRendered(docked.app) || adapter.isMinimized(docked.app)) return;
+        if (adapter.appElement(docked.app)?.classList.contains("tgm-maximized")) return;
+        adapter.setAppPosition(docked.app, dockRect());
       });
       window.addEventListener("resize", onResize);
       refresh();

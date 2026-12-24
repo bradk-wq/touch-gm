@@ -3,6 +3,7 @@
  * checks, the diagnostics log, and a Copy button so the user can send a report.
  */
 import { copyWithFallback } from "./clipboard.mjs";
+import { layoutFor } from "../core/layout.mjs";
 
 const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const same = key => key;
@@ -34,11 +35,12 @@ export function renderStatusHTML({ status = [], probe = [], entries = [], preset
 }
 
 /** @returns {string} plain-text report for the Copy button. */
-export function statusReport({ status = [], probe = [], entries = [], versionInfo = {}, userAgent = "", conflicts = [] }) {
+export function statusReport({ status = [], probe = [], entries = [], versionInfo = {}, userAgent = "", conflicts = [], viewport = null }) {
   const lines = [
     "Touch GM status report",
     `Foundry: ${versionInfo.current ?? "?"} (module verified for ${versionInfo.verified ?? "?"})`,
     `User agent: ${userAgent}`,
+    ...(viewport ? [`Screen: ${viewport.w}×${viewport.h} (${layoutFor(viewport)} layout)`] : []),
     `Other touch modules: ${conflicts.length ? conflicts.map(c => `${c.name} (${c.id})`).join(", ") : "none"}`,
     "Features:",
     ...status.map(s => `- ${s.id}: ${s.state}${s.reason ? ` (${s.reason})` : ""}`),
@@ -62,7 +64,8 @@ export function createStatusAppClass(ctx, extras = {}) {
     entries: ctx.log.entries(),
     versionInfo: ctx.adapter.versionInfo(),
     userAgent: globalThis.navigator?.userAgent ?? "",
-    conflicts: ctx.conflicts ?? []
+    conflicts: ctx.conflicts ?? [],
+    viewport: ctx.adapter.viewport()
   });
   return class TouchGMStatus extends ApplicationV2 {
     static DEFAULT_OPTIONS = {

@@ -8,9 +8,10 @@ export const FEATURE_IDS = [
 /** Features that start switched off (the rest default on). */
 export const FEATURE_DEFAULTS = { "drag-drop": false };
 /**
- * Defaults that differ on an iPhone (incl. iPhone Duo): iPhone Safari has historically had no
- * native HTML5 drag-and-drop (WebKit enabled it on iPad only), so the touch helper starts on.
- * VERIFY on iOS 27.
+ * Defaults that differ on an iPhone (incl. iPhone Duo): it isn't certain that iPhone Safari
+ * supports native HTML5 drag-and-drop for web pages (WebKit first enabled it on iPad), so the
+ * touch helper starts on; when it's on, native drag is switched off for draggable items, so the
+ * two never compete. VERIFY on iOS 27.
  */
 export const IPHONE_DEFAULTS = { "drag-drop": true };
 /** @param {string} id  @param {{platform?: string}} [env] */

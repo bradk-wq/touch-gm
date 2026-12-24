@@ -212,3 +212,18 @@ test("ctx.bar.rect reports where the bar is", async () => {
   bar().getBoundingClientRect = () => ({ left: 8, right: 68, top: 100, bottom: 600, width: 60, height: 500 });
   expect(ctx.bar.rect()).toMatchObject({ left: 8, right: 68 });
 });
+
+test("folding and unfolding the Duo puts a docked bar back on its edge", async () => {
+  const setViewport = (w, h) => { Object.defineProperty(window, "innerWidth", { configurable: true, value: w }); Object.defineProperty(window, "innerHeight", { configurable: true, value: h }); };
+  setViewport(669, 902);
+  await setup({ settings: { barSide: "right" } });
+  Object.defineProperty(bar(), "offsetWidth", { configurable: true, get: () => 56 });
+  Object.defineProperty(bar(), "offsetHeight", { configurable: true, get: () => 611 });
+  window.dispatchEvent(new Event("resize"));
+  expect(parseFloat(bar().style.left)).toBe(605);
+  setViewport(382, 812); window.dispatchEvent(new Event("resize"));
+  expect(parseFloat(bar().style.left)).toBe(318);
+  setViewport(669, 902); window.dispatchEvent(new Event("resize"));
+  expect(parseFloat(bar().style.left)).toBe(605);
+  setViewport(1024, 768);
+});

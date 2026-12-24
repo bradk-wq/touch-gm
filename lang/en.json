@@ -117,7 +117,7 @@
       "chat": "Chat panel (tap again to hide)",
       "combat": "Combat panel (tap again to hide)",
       "sheet": "Sheet panel: the selected token's sheet (or your own character), docked beside the bar (tap again to close)",
-      "SelectToken": "Touch GM: select a token first (or ask the GM to assign you a character), then tap the sheet button.",
+      "SelectToken": "Touch GM: select a token first (players: your own character opens if one is assigned to you), then tap the sheet button.",
       "NoSheet": "Touch GM: this token's actor has no sheet to open."
     }
   }

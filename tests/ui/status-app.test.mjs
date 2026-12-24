@@ -36,3 +36,8 @@ test("report includes versions, user agent, failed probes", () => {
   expect(text).toContain("canvas.ping: missing");
   expect(text).toContain("canvas-touch: failed (boom)");
 });
+
+test("report says which screen layout the device got", () => {
+  const text = statusReport({ status, probe, entries: [], versionInfo: {}, userAgent: "", viewport: { w: 669, h: 902 } });
+  expect(text).toContain("Screen: 669×902 (compact layout)");
+});

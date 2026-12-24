@@ -164,10 +164,13 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Status panel → Revert preset → reload: the preset stays reverted (it isn't applied again).
 
 ## iPhone Duo (open screen)
-Run the sections above on the Duo **unfolded**, then these:
+First, on your **iPad held upright**: the sheet panel is still a side panel (not full width) and the bar buttons are full size.
+Then run the sections above on the Duo **unfolded**, then these:
 - [ ] Unfolded upright and sideways: the bar fits on screen (it may continue in a second column) and its buttons are easy to tap.
 - [ ] Open the sheet panel: the sheet uses the full width beside the bar, not a narrow strip.
-- [ ] With the sheet panel open, fold the Duo, then unfold it again, then rotate it: the sheet re-docks to fit each time; the bar stays visible.
+- [ ] With the sheet panel open, fold the Duo, then unfold it again, then rotate it: the sheet re-docks to fit each time, and the bar goes back to its edge (not left in the middle).
+- [ ] Unfolded upright with the sheet panel open, tap Chat: the sheet closes and the chat slides out; tap Sheet: the chat tucks away and the sheet comes back. Sideways, both fit side by side.
+- [ ] Hold an actor in the sidebar for a full second, then drag it onto the map: exactly one token appears. If dragging also works with the helper off, note it.
 - [ ] Folded (outer screen): Touch GM still works — map gestures, bar, long-press menus (layout may be cramped).
 - [ ] Split view with another app: Foundry still responds to touch.
 - [ ] Drag an actor from the sidebar onto the map (the drag-and-drop helper is on by default on iPhone): hold ~⅓ s, then move.

@@ -175,6 +175,63 @@ test("unfolding the Duo re-docks an open sheet to the new screen", async () => {
   expect(lastDock()).toEqual({ left: 8, top: 8, width: 427, height: 624 });
 });
 
+test.each([744, 820, 834])("an iPad upright (%i px) keeps a 420 px side panel, not a full-width sheet", async w => {
+  vp = { w, h: 1100 };
+  selected = { sheet: makeSheet("a") };
+  await tap("sheet");
+  expect(lastDock()).toMatchObject({ left: 8, width: 420 });
+});
+
+test("in full-width mode, Chat hides the docked sheet and Sheet tucks the sidebar away", async () => {
+  vp = { w: 669, h: 902 };
+  Object.assign(fake.sidebar, { expanded: false, tab: "chat" });
+  const sheet = makeSheet("a");
+  selected = { sheet };
+  await tap("sheet");
+  await tap("chat");
+  expect(sheet.rendered).toBe(false);
+  expect(fake.sidebar).toEqual({ expanded: true, tab: "chat" });
+  expect(active("sheet")).toBe(false);
+  await tap("sheet");
+  expect(sheet.rendered).toBe(true);
+  expect(fake.sidebar.expanded).toBe(false);
+});
+
+test("with a side panel there's room for both: Chat leaves the sheet open", async () => {
+  const sheet = makeSheet("a");
+  selected = { sheet };
+  await tap("sheet");
+  Object.assign(fake.sidebar, { expanded: false });
+  await tap("chat");
+  expect(sheet.rendered).toBe(true);
+});
+
+test("a maximized or minimized sheet isn't re-docked on resize", async () => {
+  const sheet = makeSheet("a");
+  selected = { sheet };
+  await tap("sheet");
+  sheet.element.classList.add("tgm-maximized");
+  const before = fake.calls.filter(c => c[0] === "setAppPosition").length;
+  window.dispatchEvent(new Event("resize"));
+  sheet.element.classList.remove("tgm-maximized"); sheet.minimized = true;
+  window.dispatchEvent(new Event("resize"));
+  expect(fake.calls.filter(c => c[0] === "setAppPosition").length).toBe(before);
+});
+
+test("a fold during a sheet swap still re-docks the sheet on screen", async () => {
+  const one = makeSheet("one"), two = makeSheet("two");
+  selected = { sheet: one };
+  await tap("sheet");
+  let release;
+  fake.renderApp = async app => { if (app === two) await new Promise(r => { release = r; }); app.rendered = true; };
+  fake.fireHook("controlToken", { actor: { sheet: two } }, true);
+  await flush();                                   // the swap is now waiting on the new sheet
+  vp = { w: 382, h: 812 };
+  window.dispatchEvent(new Event("resize"));
+  expect(lastDock()).toMatchObject({ left: 8, width: 366 });
+  release(); await flush(); await flush();
+});
+
 test("a closed sheet isn't re-docked on resize", async () => {
   selected = { sheet: makeSheet("a") };
   await tap("sheet"); await tap("sheet");

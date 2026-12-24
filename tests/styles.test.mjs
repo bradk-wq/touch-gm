@@ -61,9 +61,7 @@ test("a bar taller than the screen wraps into another column", () => {
   expect(css).toMatch(/body\.touch-gm \.tgm-bar \{[^}]*max-height:\s*calc\(100dvh - 16px\)[^}]*flex-wrap:\s*wrap/);
 });
 
-test("on compact and phone layouts the bar's buttons shrink to 40 px with 4 px gaps", () => {
-  const rule = css.match(/body\.touch-gm:is\(\.tgm-layout-compact, \.tgm-layout-phone\) \.tgm-bar button \{[^}]*\}/)?.[0] ?? "";
-  expect(rule).toMatch(/min-width:\s*40px/);
-  expect(rule).toMatch(/min-height:\s*40px/);
-  expect(css).toMatch(/body\.touch-gm:is\(\.tgm-layout-compact, \.tgm-layout-phone\) :is\(\.tgm-bar, \.tgm-bar \.tgm-bar-panels\) \{[^}]*gap:\s*4px/);
+test("on short screens (Duo sideways) the bar's buttons shrink to 40 px; iPads upright keep 44 px", () => {
+  expect(css).toMatch(/@media \(max-height: 700px\) \{\s*body\.touch-gm \.tgm-bar button \{[^}]*min-width:\s*40px[^}]*min-height:\s*40px/);
+  expect(css).not.toMatch(/tgm-layout-compact[^{]*\.tgm-bar button/);
 });

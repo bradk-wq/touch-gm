@@ -3,9 +3,11 @@
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
 ## 0.8.0 — iPhone Duo
-- Works on the iPhone Duo's open screen (about 669–951 px wide): a compact layout with smaller bar buttons, and
-  the sheet panel takes the full width beside the bar. The closed screen and split view keep working.
-- Folding, unfolding and rotating re-dock an open sheet panel.
+- Works on the iPhone Duo's open screen (about 669–951 px wide): upright, the sheet panel takes the full width
+  beside the bar and takes turns with the chat/combat sidebar; sideways, a side panel and smaller bar buttons.
+  iPads are unchanged. The closed screen and split view keep working.
+- Folding, unfolding and rotating put the bar back on its edge and re-dock an open sheet panel.
+- The status report shows the screen size and layout.
 - Players: with nothing selected, the Sheet button opens your own character.
 - On iPhones the touch drag-and-drop helper starts on.
 

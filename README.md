@@ -88,20 +88,20 @@ All settings are **per device** (stored in this browser only; nothing is saved i
 | Long-press time (ms) | 500 | How long to hold before it counts as a right-click. |
 | On-screen Shift/Ctrl/Alt bar | Auto | Auto hides it while you use a hardware keyboard. Never removes it (and the panels). |
 | Bar side | Right | Where the bar starts. |
-| One switch per feature | On (drag-drop helper: Off on iPad, On on iPhone) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default on iPad because iPad Safari is reported to support dragging from the sidebar natively — turn it on if dragging actors/items doesn't work. On iPhones (including the iPhone Duo) it starts on, because iPhone Safari has historically not supported native drag-and-drop. With it on, hold a draggable item about ⅓ s and move to drag it; hold and lift without moving for its right-click menu. |
+| One switch per feature | On (drag-drop helper: Off on iPad, On on iPhone) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default on iPad because iPad Safari is reported to support dragging from the sidebar natively — turn it on if dragging actors/items doesn't work. On iPhones (including the iPhone Duo) it starts on, because it isn't certain that iPhone Safari supports native drag-and-drop for web pages — if dragging works without it, you can turn it off. With it on, hold a draggable item about ⅓ s and move to drag it; hold and lift without moving for its right-click menu. |
 | **Touch GM status** (button) | | Opens the status panel (below). |
 
 ## Devices
 
 | Device | Screen width in Safari | Layout |
 |---|---|---|
-| iPad (all sizes) | 744 px and up | Tablet: side panels, full-size bar |
-| **iPhone Duo, open** | about 669 px upright, 951 px sideways | Compact: smaller bar buttons, the sheet panel takes the full width beside the bar |
+| iPad (all sizes, upright or sideways) | 744 px and up | Side panels, full-size bar |
+| **iPhone Duo, open** | about 669 px upright, 951 px sideways | Upright: the sheet panel takes the full width beside the bar and takes turns with the chat/combat sidebar. Sideways: a side panel, with smaller bar buttons because the screen is short |
 | iPhone Duo, closed (outer screen) | about 382 px | Works, without a special layout — Foundry itself is cramped at this size |
 | iPhone Duo split view | about 385 px per app | As closed |
 
-Folding, unfolding and rotating are handled as the screen changing size: the bar stays on screen, windows
-re-fit, and a docked sheet re-docks. (iPhone Duo widths are from published Safari 27.1 measurements; Foundry may
+Folding, unfolding and rotating are handled as the screen changing size: the bar goes back to its edge,
+windows re-fit, and a docked sheet re-docks. The status panel's report shows the screen size and layout. (iPhone Duo widths are from published Safari 27.1 measurements; Foundry may
 also show its own notice that the screen is smaller than it recommends.)
 
 ## Troubleshooting
