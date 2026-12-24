@@ -15,7 +15,7 @@ export function createTokenHudFeature() {
       off = adapter.onHook("renderTokenHUD", registry.guard("token-hud", (hud, html) => {
         const root = html instanceof HTMLElement ? html : html?.[0];
         if (!root || root.querySelector(".tgm-rotate")) return;
-        // VERIFY: v14 TokenHUD left column selector.
+        // The left column: #token-hud .col.left in Foundry 14.371's foundry2.css.
         const column = root.querySelector(".col.left") ?? root;
         for (const sign of [-1, 1]) {
           const button = document.createElement("button");

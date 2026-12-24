@@ -248,3 +248,20 @@ test("a window closed while maximized and opened again is still shown as maximiz
   feature.disable(ctx);
   expect(app.position).toEqual({ left: 100, top: 50, width: 400, height: 300 });
 });
+
+// Foundry 14.371 ApplicationV2#maximize (un-minimize) re-applies the width/height recorded by minimize(), so a
+// position set while minimized is undone when the window opens up again (read in its foundry.mjs, 2026-12-24).
+test("a window maximized and then minimized is opened up and restored at turn-off, not left to reopen full size", async () => {
+  const apps = await withOpenApps();
+  const app = makeApp({ left: 100, top: 50, width: 400, height: 300 });
+  apps.push(app);
+  render(app);
+  app.element.querySelector(".tgm-maximize").click(); await flush();
+  const atMinimize = { width: app.position.width, height: app.position.height };
+  app.minimized = true;
+  fake.restoreApp = async a => { a.minimized = false; a.position = { ...a.position, ...atMinimize }; };
+  feature.disable(ctx);
+  await flush(); await flush();
+  expect(app.minimized).toBe(false);
+  expect(app.position).toEqual({ left: 100, top: 50, width: 400, height: 300 });
+});

@@ -110,11 +110,16 @@ export function createWindowsFeature() {
         // Maximized windows go back to where they were (fitted to the screen as it is now), one at a time.
         for (const app of adapter.openApps()) {
           if (!saved.has(app)) continue;
+          const failed = err => ctx.log.add("error", "windows", `couldn't restore a maximized window: ${err?.message ?? err}`, err?.stack);
           try {
             const before = saved.get(app);
-            adapter.setAppPosition(app, { ...before, ...fitPosition(before, adapter.viewport()) });
+            const put = () => adapter.setAppPosition(app, { ...before, ...fitPosition(before, adapter.viewport()) });
+            // Foundry v14's un-minimize re-applies the size the window had when minimized (here: full screen),
+            // so a minimized one is opened up first and then put back.
+            if (adapter.isMinimized(app)) Promise.resolve(adapter.restoreApp(app)).then(put).catch(failed);
+            else put();
           } catch (err) {
-            ctx.log.add("error", "windows", `couldn't restore a maximized window: ${err?.message ?? err}`, err?.stack);
+            failed(err);
           }
           saved.delete(app);
         }

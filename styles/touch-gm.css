@@ -108,7 +108,7 @@ body.touch-gm .tgm-bar.is-collapsed button:not([data-tgm="collapse"]) { display:
 body.touch-gm .tgm-bar.is-collapsed [data-tgm="collapse"] i { transform: rotate(180deg); }
 
 /* ---- Feature: token-hud (touch-sized token HUD) ---- */
-/* VERIFY selectors against the v14 Token HUD markup. */
+/* Names checked against Foundry 14.371's foundry2.css (#token-hud .col, .placeable-hud .control-icon, .status-effects .effect-control). */
 body.touch-gm.tgm-f-token-hud #token-hud .control-icon {
   min-width: 48px;
   min-height: 48px;
@@ -121,7 +121,7 @@ body.touch-gm.tgm-f-token-hud #token-hud .status-effects .effect-control {
 .touch-gm-status .tgm-report { width: 100%; margin-top: 0.5rem; font-family: monospace; font-size: 0.8em; -webkit-user-select: text; user-select: text; }
 
 /* ---- Feature: windows ---- */
-/* VERIFY selectors against v14 window markup (.application = AppV2, .app = AppV1). */
+/* .application = AppV2, .app.window-app = AppV1; header/resize names checked against Foundry 14.371's foundry2.css. */
 body.touch-gm.tgm-f-windows :is(.application, .app) .window-header {
   min-height: 44px;
   touch-action: none; /* let Foundry's pointer-driven window drag work by touch */
@@ -170,7 +170,8 @@ body.touch-gm .tgm-drag-ghost {
 }
 
 /* ---- Feature: ui-sizing (touch-sized core Foundry controls) ---- */
-/* VERIFY every selector against the v14 DOM. Targets follow Apple's 44 pt guideline. */
+/* Names checked against Foundry 14.371's foundry2.css (some alternatives in :is() are older names, kept as fallbacks).
+   Targets follow Apple's 44 pt guideline. */
 body.touch-gm.tgm-f-ui-sizing :is(#sidebar-tabs, #scene-controls, #chat-controls, .directory-header) :is(button, a.control, .control) {
   min-width: 44px;
   min-height: 44px;
@@ -246,7 +247,8 @@ body.touch-gm.tgm-f-dnd5e-sheets .dnd5e2.sheet slide-toggle {
 }
 
 /* ---- Feature: combat-chat (touch-sized combat tracker, chat and roll privacy) ---- */
-/* VERIFY selectors against the v14 DOM. */
+/* Names checked against Foundry 14.371 (#combat is the combat tab, .combatant rows, #chat-controls, #roll-privacy in
+   foundry.mjs, .chat-message .message-header .message-metadata). */
 body.touch-gm.tgm-f-combat-chat #combat :is(button, a.combat-control, .combat-control, .combatant-control, [data-action]) {
   min-width: 44px;
   min-height: 44px;
@@ -299,23 +301,26 @@ body.touch-gm.tgm-f-tah #token-action-hud .tah-action-button {
 }
 
 /* ---- Feature: scene-tools (scene-prep UI) ---- */
-/* VERIFY every selector against the v14 DOM. */
+/* Checked against Foundry 14.371 (its foundry2.css and foundry.mjs): the file picker is
+   <form id="file-picker" class="application"> with <ul class="directory"> rows (".file-picker" is only the small
+   button that opens one); placeable palettes are .application.placeable-palette, drawn at position.scale 0.8. */
 body.touch-gm.tgm-f-scene-tools #scene-controls :is(button, .control, .tool, [data-tool], [data-control]) {
   min-width: 44px;
   min-height: 44px;
 }
-body.touch-gm.tgm-f-scene-tools :is(#placeables-palette, .placeables-palette) :is(li, button, .entry, [data-action]) {
-  min-height: 44px;
+/* Foundry draws palettes at 80%, so 44 px on screen needs 44 / 0.8 px here. */
+body.touch-gm.tgm-f-scene-tools .application.placeable-palette :is(button, summary, [data-action]) {
+  min-height: calc(44px / 0.8);
 }
-body.touch-gm.tgm-f-scene-tools :is(.filepicker, .file-picker) :is(.directory li, .files-list li, li.file, li.dir, .file, .directory-item) {
+body.touch-gm.tgm-f-scene-tools #file-picker :is(ul.directory > li, .directory-item) {
   min-height: 44px;
   display: flex;
   align-items: center;
 }
-body.touch-gm.tgm-f-scene-tools :is(.filepicker, .file-picker) :is(button, .header-control, [data-action]) {
+body.touch-gm.tgm-f-scene-tools #file-picker :is(button, .header-control, [data-action]) {
   min-height: 44px;
 }
-body.touch-gm.tgm-f-scene-tools :is(.filepicker, .file-picker) :is(input, select) {
+body.touch-gm.tgm-f-scene-tools #file-picker :is(input, select) {
   min-height: 36px;
   font-size: 16px;
 }

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 
 const css = readFileSync("styles/touch-gm.css", "utf8");
@@ -52,9 +53,54 @@ test("damage tray sizing targets the multiplier buttons without forcing widths",
   expect(rules).not.toMatch(/damage-application[^{]*\bbutton\)?\s*\{[^}]*min-width/);
 });
 
-test("scene-tools rules cover tool palettes, file picker and scene navigation", () => {
-  const rules = section("scene-tools");
-  for (const part of ["#scene-controls", "placeables-palette", "filepicker", "file-picker", "navigation"]) expect(rules).toContain(part);
+// Markup shapes from Foundry 14.371 (its served foundry2.css selectors and foundry.mjs DEFAULT_OPTIONS, read
+// 2026-12-24): the file picker is <form id="file-picker" class="application"> (".file-picker" is only the small
+// button that opens one); placeable palettes are <form class="application placeable-palette faded-ui"> drawn at
+// position.scale 0.8.
+const rulesOf = name => {
+  const text = section(name);
+  const rules = text.slice(text.indexOf("*/") + 2) // section() starts inside the "---- Feature: …" heading comment
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...rules.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+    .map(([, selector, body]) => ({ selector: selector.trim(), body }))
+    .filter(r => !r.selector.startsWith("@"));
+};
+function v14(html) {
+  document.body.className = "touch-gm tgm-f-scene-tools tgm-f-token-hud tgm-f-windows tgm-f-ui-sizing tgm-f-combat-chat";
+  document.body.innerHTML = html;
+}
+const matching = (name, el) => rulesOf(name).filter(r => {
+  try { return el.matches(r.selector); } catch (err) { throw new Error(`bad selector ${JSON.stringify(r.selector)}: ${err.message}`, { cause: err }); }
+});
+
+test("scene-tools sizes the v14 file picker's rows, buttons and fields", () => {
+  v14(`<form id="file-picker" class="application"><section class="window-content standard-form">
+    <ul class="directory"><li class="dir" id="d">maps</li><li class="file" id="f">a.webp</li></ul>
+    <button type="button" id="b">Select</button><input type="text" id="i"></section></form>`);
+  for (const id of ["d", "f", "b"]) expect([id, matching("scene-tools", document.getElementById(id)).some(r => /min-height:\s*44px/.test(r.body))]).toEqual([id, true]);
+  expect(matching("scene-tools", document.getElementById("i")).some(r => /font-size:\s*16px/.test(r.body))).toBe(true);
+});
+
+test("scene-tools leaves the small button that opens a file picker alone", () => {
+  v14(`<div class="application"><button type="button" class="file-picker" id="opener"></button></div>`);
+  expect(matching("scene-tools", document.getElementById("opener"))).toEqual([]);
+});
+
+test("scene-tools sizes v14 placeable palettes, allowing for Foundry drawing them at 80%", () => {
+  v14(`<form id="ambient-light-palette" class="application placeable-palette faded-ui">
+    <section class="window-content standard-form"><details><summary id="s">Light</summary></details>
+    <footer class="form-footer"><button type="submit" id="b">Place</button></footer></section></form>`);
+  for (const id of ["s", "b"]) {
+    const rules = matching("scene-tools", document.getElementById(id));
+    expect([id, rules.some(r => /min-height:\s*calc\(44px \/ 0\.8\)/.test(r.body))]).toEqual([id, true]);
+  }
+});
+
+test("scene-tools sizes v14 scene controls and scene navigation", () => {
+  v14(`<nav id="scene-controls"><menu id="scene-controls-tools"><li><button type="button" id="t" data-tool="select"></button></li></menu></nav>
+    <nav id="scene-navigation"><menu class="scene-navigation-menu"><li class="scene" id="n">Map</li></menu></nav>`);
+  expect(matching("scene-tools", document.getElementById("t")).length).toBeGreaterThan(0);
+  expect(matching("scene-tools", document.getElementById("n")).length).toBeGreaterThan(0);
 });
 
 test("a bar taller than the screen wraps into another column", () => {
@@ -92,4 +138,26 @@ test("the bar's width includes its padding, so a measured width covers a wrapped
 
 test("the bar lays out left to right even on a right-to-left page, so a wrapped column stays measurable on screen", () => {
   expect(block("body.touch-gm .tgm-bar {")).toMatch(/direction:\s*ltr/);
+});
+
+// The names below are all in Foundry 14.371's foundry2.css (#token-hud .col.left, .placeable-hud .control-icon,
+// .status-effects .effect-control, .application .window-header button.header-control, #hotbar #action-bar .slot,
+// #context-menu li.context-item, .combat-sidebar .combat-tracker .combatant, .chat-sidebar #chat-controls, …).
+test.each([
+  ["token-hud", `<div id="token-hud" class="placeable-hud"><div class="col left"><button class="control-icon" id="x"></button></div></div>`],
+  ["token-hud", `<div id="token-hud"><div class="status-effects"><img class="effect-control" id="x"></div></div>`],
+  ["windows", `<div class="application"><header class="window-header"><button type="button" class="header-control icon" id="x"></button></header></div>`],
+  ["windows", `<div class="app window-app"><header class="window-header"><a class="header-button" id="x"></a></header></div>`],
+  ["windows", `<div class="application"><div class="window-resize-handle" id="x"></div></div>`],
+  ["ui-sizing", `<nav id="sidebar-tabs"><menu><li><button type="button" id="x"></button></li></menu></nav>`],
+  ["ui-sizing", `<div id="hotbar"><ol id="action-bar"><li class="slot" id="x"></li></ol></div>`],
+  ["ui-sizing", `<div id="context-menu"><ol class="context-items"><li class="context-item" id="x"></li></ol></div>`],
+  ["ui-sizing", `<aside id="players"><ol id="players-active"><li class="player" id="x"></li></ol></aside>`],
+  ["combat-chat", `<section id="combat" class="tab sidebar-tab combat-sidebar"><ol class="combat-tracker"><li class="combatant" id="x"></li></ol></section>`],
+  ["combat-chat", `<section id="combat"><li class="combatant"><div class="token-initiative"><input id="x"></div></li></section>`],
+  ["combat-chat", `<div class="chat-sidebar"><div id="chat-controls"><div class="control-buttons"><button type="button" id="x"></button></div></div></div>`],
+  ["combat-chat", `<li class="chat-message"><header class="message-header"><span class="message-metadata"><a id="x"></a></span></header></li>`]
+])("%s rules reach v14 markup %#", (name, html) => {
+  v14(html);
+  expect(matching(name, document.getElementById("x")).length).toBeGreaterThan(0);
 });
