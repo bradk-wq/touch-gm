@@ -15,7 +15,7 @@
 import { createGestureRecognizer } from "../input/gestures.mjs";
 import { createSynth, isSynthetic } from "../input/synth.mjs";
 import { decideDragMode, snapToTargets, nearestTarget } from "../input/router.mjs";
-import { viewForGesture } from "../input/view-math.mjs";
+import { viewForGesture, clampedView } from "../input/view-math.mjs";
 import { combineModifiers } from "../input/modifiers.mjs";
 
 const REQUIRED = ["canvas.pan", "canvas.canvasCoordinatesFromClient", "MouseInteractionManager.DOUBLE_CLICK_TIME_MS"];
@@ -59,7 +59,7 @@ export function createCanvasTouchFeature({
       let last = { x: 0, y: 0 };
       let drag = null;      // "left" | "pan" | null
       let gesture = null;   // {startView, startWorld, startDist?}
-      let frame = null;     // pending view for the next animation frame
+      let frame = null;     // pending {gesture, mid, dist?} for the next animation frame
       let ring = null;
 
       const showRing = (x, y) => {
@@ -73,16 +73,28 @@ export function createCanvasTouchFeature({
       };
       const removeRing = () => { ring?.remove(); ring = null; };
 
-      const schedulePan = (mid, scaleRatio) => {
-        const pending = frame === null;
-        frame = { mid, scaleRatio };
-        if (!pending) return;
-        raf(registry.guard("canvas-touch", () => {
-          const { mid: m, scaleRatio: r } = frame;
-          frame = null;
-          if (!gesture) return;
-          adapter.pan(viewForGesture({ startView: gesture.startView, startWorld: gesture.startWorld, screenCenter: adapter.screenCenter(), mid: m, scaleRatio: r }));
-        }));
+      // Each frame remembers its own gesture, so a frame left over from a one-finger pan can't be applied
+      // to the pinch that follows it; gestures flush their pending frame when they end or hand over.
+      const applyFrame = () => {
+        if (!frame) return;
+        const { gesture: g, mid, dist } = frame;
+        frame = null;
+        const scaleRatio = g.startDist && dist ? dist / g.startDist : 1;
+        const screenCenter = adapter.screenCenter();
+        const want = viewForGesture({ startView: g.startView, startWorld: g.startWorld, screenCenter, mid, scaleRatio });
+        adapter.pan(want);
+        const fix = clampedView({ requested: want, actualScale: adapter.getView()?.scale, startWorld: g.startWorld, screenCenter, mid });
+        if (!fix) return;
+        adapter.pan(fix);
+        // Re-base at the limit, so pinching back responds at once instead of after the fingers return past it.
+        if (g.startDist && dist) { g.startView = fix; g.startDist = dist; }
+      };
+      const flushPan = () => applyFrame();
+      const schedulePan = (mid, dist) => {
+        if (!gesture) return;
+        const pending = frame !== null;
+        frame = { gesture, mid, dist };
+        if (!pending) raf(registry.guard("canvas-touch", applyFrame));
       };
 
       const onGesture = g => {
@@ -122,26 +134,31 @@ export function createCanvasTouchFeature({
               synth.move(g.x, g.y);
               if (onPlaceable) recognizer.lockDrag();
             } else {
+              flushPan();
               gesture = { startView: adapter.getView(), startWorld };
-              schedulePan({ x: g.x, y: g.y }, 1);
+              schedulePan({ x: g.x, y: g.y });
             }
             break;
           }
           case "drag-move":
             if (drag === "left") synth.move(g.x, g.y);
-            else if (drag === "pan") schedulePan({ x: g.x, y: g.y }, 1);
+            else if (drag === "pan") schedulePan({ x: g.x, y: g.y });
             break;
           case "drag-end":
             if (drag === "left") { finishLeft(g.x, g.y, g.cancelled); consume(); }
+            if (drag === "pan" && !g.cancelled) schedulePan({ x: g.x, y: g.y });
+            flushPan();
             drag = null; gesture = null;
             break;
           case "two-start":
+            flushPan(); // finish a one-finger pan first, so the pinch starts from the view on screen
             gesture = { startView: adapter.getView(), startWorld: adapter.clientToCanvas(g.mid), startDist: g.dist || 1 };
             break;
           case "two-move":
-            if (gesture?.startDist) schedulePan(g.mid, g.dist / gesture.startDist);
+            if (gesture?.startDist) schedulePan(g.mid, g.dist);
             break;
           case "two-end":
+            flushPan();
             gesture = null;
             break;
         }

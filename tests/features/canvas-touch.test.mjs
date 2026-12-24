@@ -204,9 +204,14 @@ test("tap on a token near a door selects the token, not the door", async () => {
 });
 
 test("pinch zooms around the midpoint", async () => {
-  await setup();
-  touch("pointerdown", 1, 100, 100); touch("pointerdown", 2, 200, 100); touch("pointermove", 2, 300, 100);
-  expect(fake.calls.filter(c => c[0] === "pan").at(-1)[1].scale).toBeCloseTo(2);
+  const live = liveView();
+  await setupWith(live, fn => fn());
+  touch("pointerdown", 1, 100, 100); touch("pointerdown", 2, 200, 100);
+  const world = live.clientToCanvas({ x: 150, y: 100 });
+  touch("pointermove", 2, 300, 100);
+  expect(live.view.scale).toBeCloseTo(2);
+  expect(live.canvasToClient(world).x).toBeCloseTo(200);
+  expect(fake.calls.filter(c => c[0] === "pan")).toHaveLength(1); // no second pan below the zoom limit
 });
 
 test("pointercancel ends synthetic drag by cancelling it, not committing it", async () => {
@@ -306,4 +311,79 @@ test("requires the Foundry functions it uses", async () => {
   document.body.innerHTML = '<canvas id="board"></canvas>';
   const adapter = createFakeAdapter({ probe: () => [{ name: "canvas.pan", ok: false }] });
   expect(createCanvasTouchFeature().requires(createTestCtx({ adapter }))).toMatch(/canvas\.pan/);
+});
+
+// A view that behaves like Foundry's: pan clamps the scale to [min, max], screen ↔ canvas follow the view.
+function liveView({ min = 0.25, max = 3 } = {}) {
+  const view = { x: 0, y: 0, scale: 1 };
+  const c = { x: 500, y: 400 };
+  return {
+    view,
+    getView: () => ({ ...view }),
+    pan: v => {
+      if (Number.isFinite(v.scale)) view.scale = Math.min(max, Math.max(min, v.scale));
+      if (Number.isFinite(v.x)) view.x = v.x;
+      if (Number.isFinite(v.y)) view.y = v.y;
+    },
+    clientToCanvas: p => ({ x: view.x + (p.x - c.x) / view.scale, y: view.y + (p.y - c.y) / view.scale }),
+    canvasToClient: p => ({ x: c.x + (p.x - view.x) * view.scale, y: c.y + (p.y - view.y) * view.scale })
+  };
+}
+function manualFrames() {
+  const queue = [];
+  return { raf: fn => queue.push(fn), flush: () => { while (queue.length) queue.shift()(); } };
+}
+async function setupWith(adapterOverrides, raf) {
+  document.body.innerHTML = '<canvas id="board"></canvas><input id="chat">';
+  board = document.getElementById("board");
+  clock = createFakeClock();
+  fake = createFakeAdapter(adapterOverrides);
+  ctx = createTestCtx({ adapter: fake, settings: { fingerDrag: "pan", longPressMs: 500 } });
+  ctx.input.modifiers = createModifiers({ now: clock.now, onChange: a => fake.setModifierKeys(a) });
+  feature = createCanvasTouchFeature({ now: clock.now, setTimer: clock.setTimer, clearTimer: clock.clearTimer, raf });
+  ctx.registry.register(feature);
+  await ctx.registry.enableAll(ctx);
+}
+
+test("pinching past Foundry's zoom limit keeps the map under the fingers instead of sliding it", async () => {
+  const live = liveView({ max: 3 });
+  await setupWith(live, fn => fn());
+  touch("pointerdown", 1, 100, 100); touch("pointerdown", 2, 200, 100);
+  const world = live.clientToCanvas({ x: 150, y: 100 });
+  touch("pointermove", 2, 600, 100); // ratio 5 → Foundry stops at 3
+  expect(live.view.scale).toBe(3);
+  const onScreen = live.canvasToClient(world);
+  expect(onScreen.x).toBeCloseTo(350);
+  expect(onScreen.y).toBeCloseTo(100);
+});
+
+test("pinching back in after the zoom limit zooms out at once, with no dead zone", async () => {
+  const live = liveView({ max: 3 });
+  await setupWith(live, fn => fn());
+  touch("pointerdown", 1, 100, 100); touch("pointerdown", 2, 200, 100);
+  touch("pointermove", 2, 600, 100); // fingers 500 apart, stopped at 3
+  touch("pointermove", 2, 500, 100); // fingers 400 apart: 4/5 of the way back
+  expect(live.view.scale).toBeCloseTo(2.4);
+});
+
+test("a one-finger pan frame still pending when the second finger lands doesn't jolt the pinch", async () => {
+  const live = liveView();
+  const frames = manualFrames();
+  await setupWith(live, frames.raf);
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100); touch("pointermove", 1, 160, 100);
+  touch("pointerdown", 2, 300, 100); // pinch starts before the pan's frame ran
+  const world = live.clientToCanvas({ x: 230, y: 100 });
+  frames.flush();
+  expect(live.canvasToClient(world).x).toBeCloseTo(230);
+});
+
+test("a pan ends where the finger lifted, even if its last frame hadn't run yet", async () => {
+  const live = liveView();
+  const frames = manualFrames();
+  await setupWith(live, frames.raf);
+  touch("pointerdown", 1, 100, 100);
+  const world = live.clientToCanvas({ x: 100, y: 100 });
+  touch("pointermove", 1, 140, 100); touch("pointermove", 1, 180, 100); touch("pointerup", 1, 180, 100);
+  frames.flush();
+  expect(live.canvasToClient(world).x).toBeCloseTo(180);
 });
