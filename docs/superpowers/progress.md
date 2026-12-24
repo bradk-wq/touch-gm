@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-v0.8.0 (iPhone Duo support) merged and pushed to github.com/bradk-wq/touch-gm (public). Waiting on the user to publish release v0.8.0 in the GitHub UI (this session may not create releases or push tags — retried 2026-12-24, still refused). Then verify the manifest URL and install in Foundry.
+v0.8.0 released (2026-12-24, published from the user's Mac with their own gh sign-in at their request); Release workflow green; manifest URL serves 0.8.0 and its zip. Next: the user installs/updates in Foundry and runs docs/ipad-checklist.md on iPad and iPhone Duo (as GM and as a player).
 
 ## Waiting on the user (don't block on these; build around them)
 - ~~GitHub repo~~ created: bradk-wq/touch-gm (private until the user makes it public); release v0.7.0 to be published by the user.
@@ -62,3 +62,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-29: Whole-project review (5 Important fixed test-first, 4 minors deferred); Stage 6 merged; 349 tests. Loop stopped.
 - 2026-11-30: Repo bradk-wq/touch-gm created (private; session can't create public repos) and main pushed; release workflow now also runs on v* tag pushes. Repo visibility, releases and tag pushes are blocked for this session → user steps.
 - 2026-12-24: iPhone Duo support (layout classes, map-aware sheet docking, take-turns sidebar, bar re-docks on fold, players' own sheet, iPhone drag-drop default); reviewed (5 Important fixed test-first); 378 tests; v0.8.0 on main. Release creation still blocked for this session.
+- 2026-12-24: v0.8.0 published (assets module.json + module.zip, both workflow runs green, manifest verified).
