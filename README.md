@@ -101,8 +101,13 @@ All settings are **per device** (stored in this browser only; nothing is saved i
 | iPhone Duo split view | about 385 px per app | As closed |
 
 Folding, unfolding and rotating are handled as the screen changing size: the bar goes back to its edge,
-windows re-fit, and a docked sheet re-docks. The status panel's report shows the screen size and layout. (iPhone Duo widths are from published Safari 27.1 measurements; Foundry may
-also show its own notice that the screen is smaller than it recommends.)
+windows re-fit, and a docked sheet re-docks. The status panel's report shows the screen size and layout. (iPhone Duo widths are from published Safari 27.1 measurements.)
+
+**Foundry's "requires a usable window of 1024px by 768px" warning:** Foundry shows this on any screen
+narrower than 1024 px, including the Duo, and shows it again each time the window changes size, which on
+iPhone Safari is constant. It's harmless: tap **×**. On the setup and login screens Touch GM can't stop it
+(modules don't run there). In a world, Touch GM hides the repeats; you may still see it once while the world
+loads. Turn this off with **Hide Foundry's repeated small-screen warning** in the settings.
 
 ## Troubleshooting
 

@@ -176,7 +176,7 @@ Then run the sections above on the Duo **unfolded**, then these:
 - [ ] Drag an actor from the sidebar onto the map (the drag-and-drop helper is on by default on iPhone): hold ~⅓ s, then move.
 - [ ] Log in as a **player** with an assigned character, select nothing, tap the sheet button: your own character opens.
 - [ ] As a player, roll from your sheet with Alt on the bar: advantage.
-- [ ] Note any notice from Foundry itself about the screen size (it's expected and harmless).
+- [ ] In a world, scroll the sidebar and rotate the Duo: Foundry's "requires a usable window of 1024px by 768px" warning shows at most once (on the setup/login screens it still repeats; that's expected).
 
 ## Before moving on
 - [ ] Every section above checked; anything ❌ reported with a copied status report.

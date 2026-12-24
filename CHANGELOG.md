@@ -2,6 +2,11 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.1 — Quieter on small screens
+- In a world, Foundry's "requires a usable window of 1024px by 768px" warning no longer pops up again every
+  time Safari's window changes size (iPhone Duo). It may still show once while the world loads, and on the
+  setup and login screens, where modules don't run. New switch: "Hide Foundry's repeated small-screen warning".
+
 ## 0.8.0 — iPhone Duo
 - Works on the iPhone Duo's open screen (about 669–951 px wide): upright, the sheet panel takes the full width
   beside the bar and takes turns with the chat/combat sidebar; sideways, a side panel and smaller bar buttons.

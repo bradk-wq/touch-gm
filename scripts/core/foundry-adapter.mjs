@@ -49,6 +49,31 @@ export function createFoundryAdapter(g = globalThis) {
     activeModuleIds: () => [...(g.game?.modules?.entries?.() ?? [])].filter(([, m]) => m?.active).map(([id]) => id),
     notify: (level, message) => g.ui?.notifications?.[level]?.(message),
     localize: (key, data) => (data ? g.game?.i18n?.format(key, data) : g.game?.i18n?.localize(key)) ?? key,
+    /** The active language's strings, nested as in lang/*.json (used to recognise Foundry's own notices). */
+    translations: () => g.game?.i18n?.translations ?? {},
+    /**
+     * Calls `filter(message, type, options)` before Foundry shows each notification; `false` drops it.
+     * A filter that throws never hides a notice. Wraps Notifications#notify on the class, so an instance
+     * made later is covered too (VERIFY v14: foundry.applications.ui.Notifications, and info/warn/error go
+     * through notify); otherwise the live ui.notifications. Returns an undo function.
+     */
+    filterNotifications(filter) {
+      const proto = g.foundry?.applications?.ui?.Notifications?.prototype;
+      const target = proto && Object.hasOwn(proto, "notify") ? proto : g.ui?.notifications;
+      const original = target?.notify;
+      if (typeof original !== "function") return () => {};
+      const own = Object.hasOwn(target, "notify");
+      const wrapped = function (message, type, ...rest) {
+        let keep;
+        try { keep = filter(message, type, rest[0]) !== false; } catch { keep = true; }
+        return keep ? original.call(this, message, type, ...rest) : null;
+      };
+      target.notify = wrapped;
+      return () => {
+        if (target.notify !== wrapped) return;
+        if (own) target.notify = original; else delete target.notify;
+      };
+    },
 
     onHook(name, fn) {
       const id = g.Hooks.on(name, fn);

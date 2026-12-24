@@ -42,6 +42,7 @@
     },
     "Feature": {
       "browser": "iPad browser setup",
+      "small-screen": "Hide Foundry's repeated small-screen warning",
       "perf": "iPad performance preset",
       "canvas-touch": "Finger gestures on the map",
       "pencil": "Apple Pencil as a mouse",

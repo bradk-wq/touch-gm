@@ -42,3 +42,19 @@ training data — medium confidence; the user tests on their own Duo.
 - A wrapped two-column bar on very short screens may report a one-column rect in WebKit; needs the device.
 - An assigned character the player doesn't own: the render error is logged and the button stays lit (VERIFY).
 - The fold re-dock tests use a stubbed bar size; a real-layout check is on the device checklist.
+
+## 0.8.1 — Foundry's small-window warning (user report, screenshot from the Duo, 669×749)
+- Report: Foundry's "requires a usable window dimensions of 1024px by 768px" notice pops up constantly on the Duo
+  (seen on the setup screen). Working assumption, unverified without the v14 source: Foundry re-checks on every
+  window resize, and iPhone Safari resizes constantly (toolbar, folding, rotating).
+- Ruling: new feature `small-screen` (on by default, switchable) drops that notice while Touch GM runs, logging it
+  once. It can't help on the setup/login screens (modules don't load there); in a world it may still show once
+  before Touch GM starts at `ready`. Cost if wrong: a GM on a small screen doesn't get Foundry's size warning in a
+  world — acceptable, the README explains the screen sizes.
+- The notice is recognised from Foundry's own translation strings (`ERROR.*` keys about resolution/dimensions, or
+  with `{width}`/`{height}`; templates with under 20 literal characters skipped), as formatted text or as its key
+  (Notifications may take a key plus `format`). Renamed strings → nothing hidden (fails safe).
+- `adapter.filterNotifications` wraps `Notifications#notify` once (class prototype, else the live instance), so
+  the filter runs exactly once per notice; a throwing filter never hides a notice; undo restores the original.
+  VERIFY v14: the class path and that info/warn/error go through `notify`.
+- Tests written first (RED → GREEN): 6 feature tests, 4 adapter tests. No separate reviewer for this small change.

@@ -8,6 +8,7 @@ import { createBootstrap } from "./core/bootstrap.mjs";
 import { captureWindowErrors } from "./core/log.mjs";
 import { createStatusAppClass } from "./ui/status-app.mjs";
 import { createBrowserFeature } from "./features/browser.mjs";
+import { createSmallScreenFeature } from "./features/small-screen.mjs";
 import { createPerfFeature, applyPreset, revertPreset, undoPresetWhenInactive } from "./features/perf.mjs";
 import { createPointerHub } from "./input/pointer-hub.mjs";
 import { createCanvasTouchFeature } from "./features/canvas-touch.mjs";
@@ -42,7 +43,7 @@ Hooks.once("init", () => {
   registerSettings(game.settings, env); // device-specific defaults (e.g. iPhone drag-and-drop helper)
   const adapter = createFoundryAdapter();
   const features = [
-    createBrowserFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature(),
+    createBrowserFeature(), createSmallScreenFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature(),
     createWindowsFeature(), createUiTouchFeature(), createDragDropFeature(),
     createUiSizingFeature(), createDnd5eSheetsFeature(),
     createUiModifiersFeature(), createCombatChatFeature(), createDnd5eChatFeature(), createTahFeature(),

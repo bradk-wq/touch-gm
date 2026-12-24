@@ -1,7 +1,7 @@
 /** Client-scope settings only: Touch GM never stores anything in the world. */
 export const MODULE_ID = "touch-gm";
 export const FEATURE_IDS = [
-  "browser", "perf", "canvas-touch", "pencil", "modifier-bar", "token-hud",
+  "browser", "small-screen", "perf", "canvas-touch", "pencil", "modifier-bar", "token-hud",
   "windows", "ui-touch", "drag-drop", "ui-sizing", "dnd5e-sheets",
   "ui-modifiers", "combat-chat", "dnd5e-chat", "tah", "scene-tools", "tablet-layout"
 ];

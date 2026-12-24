@@ -331,3 +331,46 @@ test("fake adapter records calls and fires hooks", () => {
   expect(fn).toHaveBeenCalledWith(1, 2);
   expect(fake.calls).toContainEqual(["pan", { x: 1, y: 2, scale: 1 }]);
 });
+
+test("filterNotifications filters every notice once through Notifications#notify, and undoes cleanly", () => {
+  const shown = [];
+  class Notifications {
+    notify(message, type) { shown.push([message, type]); return { id: shown.length }; }
+    error(message, options) { return this.notify(message, "error", options); }
+    info(message, options) { return this.notify(message, "info", options); }
+  }
+  env.g.foundry.applications.ui = { Notifications };
+  env.g.ui.notifications = new Notifications();
+  const filter = vi.fn(message => message !== "drop");
+  const off = a.filterNotifications(filter);
+  expect(env.g.ui.notifications.error("drop")).toBe(null);
+  env.g.ui.notifications.info("keep");
+  expect(shown).toEqual([["keep", "info"]]);
+  expect(filter).toHaveBeenCalledTimes(2);
+  expect(filter).toHaveBeenCalledWith("drop", "error", undefined);
+  off();
+  env.g.ui.notifications.error("drop");
+  expect(shown).toEqual([["keep", "info"], ["drop", "error"]]);
+});
+
+test("filterNotifications falls back to the live ui.notifications, and a throwing filter never hides a notice", () => {
+  const shown = [];
+  env.g.ui.notifications = { notify: (m, t) => shown.push([m, t]) };
+  const off = a.filterNotifications(() => { throw new Error("boom"); });
+  env.g.ui.notifications.notify("still here", "warn");
+  expect(shown).toEqual([["still here", "warn"]]);
+  off();
+  expect(typeof env.g.ui.notifications.notify).toBe("function");
+});
+
+test("filterNotifications does nothing when there is no notifications API", () => {
+  delete env.g.ui.notifications;
+  expect(() => a.filterNotifications(() => false)()).not.toThrow();
+});
+
+test("translations are the active language's strings, or an empty object", () => {
+  env.g.game.i18n.translations = { ERROR: { X: "y" } };
+  expect(a.translations()).toEqual({ ERROR: { X: "y" } });
+  delete env.g.game.i18n.translations;
+  expect(a.translations()).toEqual({});
+});
