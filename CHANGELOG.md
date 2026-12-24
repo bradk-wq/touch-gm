@@ -2,6 +2,14 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.6 — Checked against Foundry v14's API docs
+- Audited every Foundry call against the official v14 API documentation (and Foundry 14.371 itself):
+  - Messages with values use `localize(key, data)` (v14 merged `format` into it).
+  - The heavy-scene check reads v14 Scene Levels (backgrounds moved there), so video backgrounds are noticed again.
+  - Door snapping uses the door's documented centre and skips doors you can't see.
+  - Window fitting no longer touches Foundry's frameless UI (sidebar, scene controls, HUDs).
+- If a feature fails to start and even its failure notice fails, the remaining features still start.
+
 ## 0.8.5 — Sidebar tabs scroll on the iPhone Duo
 - Fixes 0.8.2's scrolling for Foundry v14 (checked against the stylesheet Foundry 14.371 serves): the list of tab
   buttons itself now scrolls — the column around it ignores touches, which iPhone Safari may not scroll — and its

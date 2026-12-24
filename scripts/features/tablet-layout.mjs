@@ -13,7 +13,7 @@ const TABS = [
   ["chat", "chat", "fa-comments"],
   ["combat", "combat", "fa-swords"]
 ];
-// VERIFY: v14 close hook names (fired per class in the inheritance chain).
+// v14 API docs (hookEvents): closeApplicationV2 / closeApplication fire for each class in the chain.
 const CLOSE_HOOKS = ["closeApplicationV2", "closeApplication"];
 
 export function createTabletLayoutFeature() {

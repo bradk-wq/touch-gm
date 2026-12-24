@@ -374,3 +374,41 @@ test("translations are the active language's strings, or an empty object", () =>
   delete env.g.game.i18n.translations;
   expect(a.translations()).toEqual({});
 });
+
+test("localize passes data to game.i18n.localize (v14 merged format() into localize())", () => {
+  env.g.game.i18n = { localize: vi.fn((k, d) => (d ? `L:${k}:${JSON.stringify(d)}` : `L:${k}`)) };
+  expect(a.localize("K", { x: 1 })).toBe('L:K:{"x":1}');
+  expect(a.localize("K")).toBe("L:K");
+});
+
+test("sceneInfo reads v14 Level backgrounds and counts videos on every level", () => {
+  env.g.canvas.scene = {
+    id: "s2", width: 2000, height: 1000, tiles: [],
+    levels: [{ background: { src: "l1.webm" }, foreground: { src: "fg.mp4" } }, { background: { src: "l2.webp" } }],
+    initialLevel: { background: { src: "l1.webm" } }
+  };
+  env.g.canvas.level = { background: { src: "l2.webp" } };
+  expect(a.sceneInfo()).toMatchObject({ id: "s2", backgroundSrc: "l2.webp", videoCount: 2 });
+  delete env.g.canvas.level;
+  expect(a.sceneInfo().backgroundSrc).toBe("l1.webm");
+});
+
+test("door points use the door's documented center and skip doors the user can't see", () => {
+  env.g.canvas.controls.doors.children = [
+    { center: { x: 300, y: 200 }, x: 0, y: 0, width: 40, height: 40 },
+    { center: { x: 500, y: 200 }, isVisible: false }
+  ];
+  expect(a.doorControlPoints()).toEqual([a.canvasToClient({ x: 300, y: 200 })]);
+});
+
+test("openApps lists only framed, positionable windows (not the sidebar, scene controls or HUDs)", () => {
+  const sheet = { id: "sheet", hasFrame: true, options: { window: { positioned: true } } };
+  const sidebar = { id: "sidebar", hasFrame: false, options: { window: { positioned: false } } };
+  const cssOnly = { id: "css", hasFrame: true, options: { window: { positioned: false } } };
+  const v1 = { id: "v1" };
+  env.g.foundry.applications.instances = new Map([["a", sheet], ["b", sidebar], ["c", cssOnly]]);
+  env.g.ui.windows = { 7: v1 };
+  expect(a.openApps()).toEqual([sheet, v1]);
+  expect(a.isWindow(sidebar)).toBe(false);
+  expect(a.isWindow(sheet)).toBe(true);
+});

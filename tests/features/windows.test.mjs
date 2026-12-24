@@ -127,3 +127,15 @@ test("disable removes maximize buttons and stops listening", () => {
   render(makeApp({ left: 10, top: 10, width: 1400, height: 300 }));
   expect(positions()).toEqual([]);
 });
+
+test("Foundry's frameless UI (sidebar, scene controls, HUDs) is never re-positioned", async () => {
+  feature.disable(ctx);
+  fake = createFakeAdapter({ viewport: () => vp, isWindow: app => app.frameless !== true });
+  ctx = createTestCtx({ adapter: fake });
+  feature = createWindowsFeature();
+  ctx.registry.register(feature);
+  await ctx.registry.enableAll(ctx);
+  const sidebar = Object.assign(makeApp({ left: 10, top: 10, width: 1400, height: 1000 }), { frameless: true });
+  render(sidebar);
+  expect(positions()).toEqual([]);
+});

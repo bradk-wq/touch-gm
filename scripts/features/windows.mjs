@@ -5,7 +5,7 @@
  * and lets Foundry's own pointer-driven drag/resize work by touch.
  */
 const MARGIN = 8;
-// VERIFY: hook names in v14 (render hooks fire for each class in the chain).
+// v14 API docs (hookEvents): renderApplicationV2 / renderApplication fire for each class in the chain.
 const HOOKS = ["renderApplicationV2", "renderApplication"];
 
 /** Position changes that keep a window inside the viewport, or null if it already fits. */
@@ -82,6 +82,7 @@ export function createWindowsFeature() {
       }
 
       const onRender = guard(app => {
+        if (!adapter.isWindow(app)) return; // the sidebar, scene controls and HUDs are ApplicationV2 too
         const element = adapter.appElement(app);
         if (!element) return;
         if (!seen.has(app)) {

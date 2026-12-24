@@ -60,6 +60,7 @@ export function createFakeAdapter(overrides = {}) {
     collapseSidebar: () => { sidebar.expanded = false; },
     controlledActor: () => null,
     translations: () => ({}),
+    isWindow: () => true,
     filterNotifications: () => () => {},
     assignedCharacter: () => null,
     sheetOf: actor => actor?.sheet ?? null,

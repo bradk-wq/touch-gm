@@ -8,7 +8,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
 ## Open — doable here
 - [x] B11 (0.8.5) **Sidebar tabs still don't scroll on the Duo** (user report, Foundry 14.371, 867×585, Safari 27.3):
       0.8.2 made the pointer-events:none nav the scroller and capped it at 100dvh, ignoring --ui-scale.
-- [ ] B1 **API audit against the official v14 API docs** (foundryvtt.com/api/v14, reachable): check every Foundry
+- [x] B1 (0.8.6) **API audit against the official v14 API docs** (foundryvtt.com/api/v14, reachable): check every Foundry
       API the adapter uses (classes, methods, hooks, settings, properties); fix mismatches test-first; settle the
       VERIFY markers the docs can answer, recording the evidence. Highest risk reduction.
 - [x] B2 (0.8.3) **Status report says whether Touch GM is active and why**: mode setting, touch points, coarse pointer,

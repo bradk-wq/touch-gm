@@ -31,3 +31,18 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   (last tab at 661 px > 585); the new rule reaches the last tab at scale 1 and 1.25. WebKit not available here.
 - Also from foundry2.css: --z-index-app 30, --z-index-ui 60, --z-index-window 100; the bar (fixed, body child,
   z 99) is above #ui-right, so a missing bar isn't Foundry covering it — asked the user for the status window.
+
+## B1 — API audit against the v14 docs (0.8.6)
+- A fresh agent checked every adapter call, hook name and VERIFY marker against https://foundryvtt.com/api/v14/
+  (docs footer: 14.371) plus the release notes; findings with URLs in the loop transcript.
+- DIFFERS, fixed test-first: `i18n.format` → `localize(key, data)` (release 14.353; checked in the user's served
+  foundry.mjs: `format` survives only as an alias of `localize`, so this wasn't breaking 14.371); `scene.background`
+  → Level backgrounds (`canvas.level`, `scene.initialLevel`, every `scene.levels` background/foreground for videos);
+  doors → `DoorControl#center` + `isVisible`.
+- Also found: `foundry.applications.instances` holds every rendered AppV2 (sidebar, scene controls, HUDs) → new
+  `adapter.isWindow` (hasFrame, options.window.positioned); openApps filters, windows' render handler skips.
+- Registry: a throwing failure notice could abort enableAll and leave every later feature off; now logged instead.
+- Settled VERIFY markers: Notifications path/notify, shape handles, Levels, open windows, render/close hooks.
+  Still open: token HUD `.col.left` (markup undocumented), CSS selectors (device), iOS 27 drag-and-drop.
+- Tests: 6 RED → GREEN. No separate reviewer: each fix is small and follows a documented API; the audit itself
+  was the independent read.

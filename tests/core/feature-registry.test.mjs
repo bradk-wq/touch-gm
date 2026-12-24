@@ -93,3 +93,16 @@ test("disableAll disables enabled features and removes classes", async () => {
   expect(b.disable).toHaveBeenCalled();
   expect(document.body.classList.contains("tgm-f-b")).toBe(false);
 });
+
+test("a failure notice that itself throws doesn't stop the features after it", async () => {
+  const log = createLog();
+  const registry = createRegistry({ log, notify: () => { throw new Error("notify broke"); }, t: k => k, isOn: () => true });
+  const bad = feature("bad", { enable: () => { throw new Error("boom"); } });
+  const good = feature("good");
+  registry.register(bad); registry.register(good);
+  await registry.enableAll({ registry });
+  expect(state(registry, "bad").state).toBe("failed");
+  expect(good.enable).toHaveBeenCalled();
+  expect(state(registry, "good").state).toBe("enabled");
+  expect(log.entries().some(e => e.message.includes("notify broke"))).toBe(true);
+});

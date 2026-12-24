@@ -29,7 +29,9 @@ export function createRegistry({ log, notify, t, isOn }) {
     body()?.classList.remove(bodyClass(id));
     entry.state = "failed";
     entry.reason = message;
-    notify(t("TOUCHGM.Notify.FeatureFailed", { label: t(entry.feature.label) }));
+    // The notice must never stop the remaining features from starting.
+    try { notify(t("TOUCHGM.Notify.FeatureFailed", { label: t(entry.feature.label) })); }
+    catch (noticeErr) { log.add("error", id, `failure notice failed: ${noticeErr?.message ?? noticeErr}`, noticeErr?.stack); }
   }
 
   return {

@@ -48,14 +48,16 @@ export function createFoundryAdapter(g = globalThis) {
     moduleActive: id => !!g.game?.modules?.get(id)?.active,
     activeModuleIds: () => [...(g.game?.modules?.entries?.() ?? [])].filter(([, m]) => m?.active).map(([id]) => id),
     notify: (level, message) => g.ui?.notifications?.[level]?.(message),
-    localize: (key, data) => (data ? g.game?.i18n?.format(key, data) : g.game?.i18n?.localize(key)) ?? key,
+    // v14 merged format() into localize(key, data) (release 14.353; format is kept only as an alias).
+    localize: (key, data) => (data ? g.game?.i18n?.localize(key, data) : g.game?.i18n?.localize(key)) ?? key,
     /** The active language's strings, nested as in lang/*.json (used to recognise Foundry's own notices). */
     translations: () => g.game?.i18n?.translations ?? {},
     /**
      * Calls `filter(message, type, options)` before Foundry shows each notification; `false` drops it.
      * A filter that throws never hides a notice. Wraps Notifications#notify on the class, so an instance
-     * made later is covered too (VERIFY v14: foundry.applications.ui.Notifications, and info/warn/error go
-     * through notify); otherwise the live ui.notifications. Returns an undo function.
+     * made later is covered too (v14 API docs: foundry.applications.ui.Notifications defines notify itself and
+     * info/warn/error/success are documented as passing to it); otherwise the live ui.notifications. Returns an
+     * undo function.
      */
     filterNotifications(filter) {
       const proto = g.foundry?.applications?.ui?.Notifications?.prototype;
@@ -121,10 +123,12 @@ export function createFoundryAdapter(g = globalThis) {
         } catch { return false; }
       });
     },
-    // VERIFY: DoorControl x/y are its top-left corner in canvas coordinates.
+    // v14 API docs: DoorControl#center is "the center of the wall which contains the door"; #isVisible says
+    // whether the user can see it. The x/y + size fallback is for anything without `center`.
     doorControlPoints() {
       const doors = cv()?.controls?.doors?.children ?? [];
-      return doors.map(d => adapter.canvasToClient({ x: d.x + (d.width ?? 0) / 2, y: d.y + (d.height ?? 0) / 2 }));
+      return doors.filter(d => d && d.isVisible !== false && d.visible !== false)
+        .map(d => adapter.canvasToClient(d.center ?? { x: d.x + (d.width ?? 0) / 2, y: d.y + (d.height ?? 0) / 2 }));
     },
 
     /** Light/sound/note control icons in the active layer, as client points. */
@@ -133,7 +137,7 @@ export function createFoundryAdapter(g = globalThis) {
       return placeables.filter(p => p.visible !== false && shown(p.controlIcon))
         .map(p => clientRect(p.controlIcon)).filter(Boolean).map(centerOf);
     },
-    // VERIFY: v14 ShapeControls#handles children and Tile/Drawing frame.handle.
+    // v14 API docs: ShapeControls#handles (tiles, drawings, lights, sounds). `frame.handle` is a v13 leftover.
     /** Resize/shape handles of the controlled placeables, as client points. */
     handlePoints() {
       const controlled = (cv()?.activeLayer?.controlled ?? []).filter(p => p.visible !== false && !p.destroyed);
@@ -187,20 +191,26 @@ export function createFoundryAdapter(g = globalThis) {
     },
     rotateToken: (token, delta) => token.rotate(token.document.rotation + delta, Math.abs(delta)),
 
-    // VERIFY: v14 Scene Levels may move backgrounds into scene.levels.
+    // v14 API docs: backgrounds moved from Scene to its Levels (LevelData background/foreground); canvas.level is
+    // the displayed Level. `scene.background` is the pre-v14 fallback.
     sceneInfo() {
       const scene = cv()?.scene;
       if (!scene) return null;
-      const backgroundSrc = scene.background?.src ?? scene.initialLevel?.background?.src ?? null;
+      const levels = [...(scene.levels ?? [])];
+      const backgroundSrc = cv().level?.background?.src ?? scene.initialLevel?.background?.src ?? scene.background?.src ?? null;
       const tileSrcs = [...(scene.tiles ?? [])].map(t => t.texture?.src).filter(Boolean);
-      const videoCount = [backgroundSrc, ...tileSrcs].filter(s => s && VIDEO.test(s)).length;
+      const layerSrcs = levels.length ? levels.flatMap(l => [l?.background?.src, l?.foreground?.src]) : [backgroundSrc];
+      const videoCount = [...layerSrcs, ...tileSrcs].filter(s => s && VIDEO.test(s)).length;
       const dims = cv().dimensions ?? {};
       return { id: scene.id, width: dims.sceneWidth ?? scene.width, height: dims.sceneHeight ?? scene.height, backgroundSrc, tileSrcs, videoCount };
     },
 
     // ---- Windows (ApplicationV2 and V1) ----
-    // VERIFY: foundry.applications.instances (V2 registry) and ui.windows (V1) in v14.
-    openApps: () => [...(g.foundry?.applications?.instances?.values?.() ?? []), ...Object.values(g.ui?.windows ?? {})],
+    // v14 API docs: foundry.applications.instances is every rendered ApplicationV2 — including the sidebar, scene
+    // controls and HUDs — and ui.windows the V1 apps. Only framed, JS-positioned ones are windows.
+    isWindow: app => !!app && app.hasFrame !== false && app.options?.window?.positioned !== false,
+    openApps: () => [...(g.foundry?.applications?.instances?.values?.() ?? []), ...Object.values(g.ui?.windows ?? {})]
+      .filter(app => adapter.isWindow(app)),
     appElement(app) {
       const el = app?.element;
       if (!el) return null;
