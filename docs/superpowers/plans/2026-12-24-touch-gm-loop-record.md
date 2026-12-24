@@ -15,3 +15,19 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   removes our codes from `game.keyboard.downKeys` and un-highlights the buttons). Typing in a text field doesn't
   hide the bar, so locked keys survive it. Tests: "when a hardware keyboard hides the bar, a locked Shift is
   released…" RED → GREEN; "typing in a text field keeps a locked key". No separate reviewer (3-line change).
+
+## B11 — sidebar tabs still didn't scroll on the Duo (0.8.5; user report)
+- Device (Foundry's support details): iPhone Duo open, sideways, viewport 867×585, Safari 27.3, Foundry 14.371,
+  dnd5e 6.1.1. Server serves Touch GM 0.8.2 with the 0.8.2 rule (checked from the user's Mac).
+- Evidence: the user's server serves Foundry's foundry2.css publicly. v14: `#ui-right { pointer-events: none;
+  transform: scale(var(--ui-scale)); height: calc(100% / var(--ui-scale)); z-index: var(--z-index-app) /*30*/ }`,
+  `#sidebar { height: 100%; display: flex; align-items: start }`, `#sidebar-tabs { flex: none; padding: 16px 16px
+  16px 0 }`, `#sidebar-tabs > menu { gap: 8px; pointer-events: all }`.
+- Cause (two): 0.8.2 made the nav (pointer-events: none) the scroller — iOS WebKit may not scroll it (Chromium
+  does); and capped it at `100dvh - 24px` in pre-scale px, so with --ui-scale > 1 the bottom stays off screen.
+- Fix: the menu is the scroller (`overflow-y: auto; min-height: 0; touch-action: pan-y`), the nav is a flex column
+  with `max-height: 100%` of #sidebar (Foundry already divides by --ui-scale), children don't shrink.
+- Checked in Chromium with v14's real rules at 867×585 and dispatched touch swipes: 0.8.2 fails at scale 1.25
+  (last tab at 661 px > 585); the new rule reaches the last tab at scale 1 and 1.25. WebKit not available here.
+- Also from foundry2.css: --z-index-app 30, --z-index-ui 60, --z-index-window 100; the bar (fixed, body child,
+  z 99) is above #ui-right, so a missing bar isn't Foundry covering it — asked the user for the status window.

@@ -2,6 +2,12 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.5 — Sidebar tabs scroll on the iPhone Duo
+- Fixes 0.8.2's scrolling for Foundry v14 (checked against the stylesheet Foundry 14.371 serves): the list of tab
+  buttons itself now scrolls — the column around it ignores touches, which iPhone Safari may not scroll — and its
+  height follows Foundry's interface scale, so with a larger interface scale the last tab no longer stays below
+  the screen.
+
 ## 0.8.4 — No stuck keys behind a hidden bar
 - When the on-screen bar hides because you started using a hardware keyboard, any Shift/Ctrl/Alt you had locked on
   it is released, so it can't stay held down out of sight.

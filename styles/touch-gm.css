@@ -173,11 +173,24 @@ body.touch-gm.tgm-f-ui-sizing :is(#sidebar-tabs, #scene-controls, #chat-controls
   min-width: 44px;
   min-height: 44px;
 }
-/* The sidebar's tab column (Chat, Combat, … plus module tabs) can be taller than a tablet or phone screen,
-   and Foundry doesn't scroll it: let it scroll by finger. The doubled id outranks Foundry's own
-   `#sidebar #sidebar-tabs`-style rules. The scrollbar stays hidden; a swipe is enough. */
+/* The sidebar's tab list (Chat, Combat, … plus module tabs) can be taller than a phone or tablet screen, and
+   Foundry doesn't scroll it: let it scroll by finger. Foundry v14 (checked in its foundry2.css): #ui-right is
+   pointer-events: none and only `#sidebar-tabs > menu` takes touches, so the MENU is the scroller (iOS won't
+   scroll a box that ignores touches); #ui-right is scaled by --ui-scale with its height divided by it, so the
+   nav takes 100% of #sidebar rather than a viewport height. The doubled id outranks Foundry's own rules. */
 body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs {
-  max-height: calc(100dvh - 24px);
+  box-sizing: border-box;
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs > menu {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -185,10 +198,10 @@ body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs {
   touch-action: pan-y;
   scrollbar-width: none;
 }
-body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs::-webkit-scrollbar {
+body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs > menu::-webkit-scrollbar {
   display: none;
 }
-body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs > :is(menu, ul, ol) {
+body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs > menu > * {
   flex-shrink: 0; /* overflow and scroll, rather than squash the buttons */
 }
 body.touch-gm.tgm-f-ui-sizing :is(#hotbar, #action-bar) .slot {

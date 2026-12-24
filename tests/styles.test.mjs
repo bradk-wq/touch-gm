@@ -66,11 +66,18 @@ test("on short screens (Duo sideways) the bar's buttons shrink to 40 px; iPads u
   expect(css).not.toMatch(/tgm-layout-compact[^{]*\.tgm-bar button/);
 });
 
-test("the sidebar's tab column scrolls by finger when it's taller than the screen", () => {
-  const rule = css.match(/body\.touch-gm\.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs \{([^}]*)\}/)?.[1] ?? "";
-  expect(rule).toMatch(/max-height:\s*calc\(100dvh - \d+px\)/);
-  expect(rule).toMatch(/overflow-y:\s*auto/);
-  expect(rule).toMatch(/touch-action:\s*pan-y/);
-  expect(rule).toMatch(/overscroll-behavior:\s*contain/);
-  expect(css).toMatch(/#sidebar-tabs#sidebar-tabs > :is\(menu, ul, ol\) \{[^}]*flex-shrink:\s*0/);
+test("the sidebar's tab list scrolls by finger when taller than the screen (v14: only the menu takes touches; UI is scaled)", () => {
+  const rule = sel => css.match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{([^}]*)\\}"))?.[1] ?? "";
+  const nav = rule("body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs");
+  expect(nav).toMatch(/max-height:\s*100%/);                 // of #sidebar, which Foundry already divides by --ui-scale
+  expect(nav).toMatch(/box-sizing:\s*border-box/);
+  expect(nav).toMatch(/display:\s*flex/);
+  expect(nav).not.toMatch(/overflow-y:\s*auto/);             // the nav ignores touches (pointer-events: none): it can't be the scroller
+  expect(nav).not.toMatch(/100dvh/);
+  const menu = rule("body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs > menu");
+  expect(menu).toMatch(/overflow-y:\s*auto/);
+  expect(menu).toMatch(/min-height:\s*0/);
+  expect(menu).toMatch(/touch-action:\s*pan-y/);
+  expect(menu).toMatch(/overscroll-behavior:\s*contain/);
+  expect(rule("body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs > menu > *")).toMatch(/flex-shrink:\s*0/);
 });
