@@ -32,17 +32,23 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       (apply() awaits openDocked; the reset step has already run). Found in the B6 review; existed before.
 - [x] B13 (0.8.14) **Turning the windows feature off leaves maximized windows at full size** (only the class is removed;
       the saved position isn't restored). Found in the B6 review; existed before.
+- [x] B15 (0.8.15) **File-picker touch sizing matched nothing on v14**: the window is `#file-picker` (no class);
+      `.file-picker` is only the opener button (Foundry 14.371 foundry2.css / FilePicker DEFAULT_OPTIONS).
+- [x] B16 (0.8.15) **Placeable-palette sizing matched nothing on v14**: v14's palettes are
+      `.application.placeable-palette` (scale 0.8), not `#placeables-palette`.
+- [x] B17 (0.8.15) **A maximized-then-minimized window reopens full size after turn-off**: v14's un-minimize
+      re-applies the size recorded at minimize (ApplicationV2#maximize, 14.371).
 - [x] B14 (0.8.13) **A wrapped bar isn't widened in iPhone Safari**: the wrapped collapse button sat over
       Foundry's Chat tab (user's Duo screenshot, 2026-12-24). Measure the buttons and size the bar to them.
 
 ## Blocked
-- [device] CSS selectors marked VERIFY (token HUD, windows, ui-sizing, combat/chat, scene tools); dnd5e sheet
+- [device] How the CSS looks (names were checked against Foundry 14.371 on 2026-12-24); dnd5e sheet
   min-width vs narrow docks; wrapped bar rect in WebKit (0.8.13 measures it; confirm on the Duo); bar vs v14 sidebar tabs overlap (Stage 0-1 M6, Stage 6);
   docked sheet covering the left scene controls; iPhone native drag-and-drop on iOS 27; fold re-dock with a real bar.
 - [source] Foundry internals the public API docs don't describe (e.g. when the small-window warning fires);
-  whether v14 un-minimize restores the size recorded at minimize (a window maximized, then minimized, at
-  Touch GM turn-off gets setPosition while minimized — B13 review); whether a closed AppV2 keeps its position
-  and accepts setPosition (a window closed while maximized and not reopened before turn-off stays full size).
+  whether a closed AppV2 accepts setPosition (14.371's #applyPosition writes to #element.style unguarded, so
+  probably not): a window closed while maximized and not reopened before turn-off reopens full size. Also the
+  properties of `#file-picker ul.images li` and the palettes' own markup (templates aren't served over HTTP).
 - [user] module.json authors / LICENSE copyright placeholders (needs the user's choice of name; publish-later item).
 
 ## Deferred (low value; doable without the device)

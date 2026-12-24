@@ -170,3 +170,27 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
 - Review (fresh opus): no Important. Fixed: the post-openDocked crash (test times turn-off from setAppPosition via
   queueMicrotask), the log assertion that always passed, the reopened-maximized window. Deferred to Blocked:
   setPosition on a minimized maximized window at turn-off ([source]); only-windows-off with a moved bar ([minor]).
+
+## B15–B17 — VERIFY selectors checked against Foundry 14.371 (0.8.15)
+- Source: the user's server's served /css/foundry2.css and /scripts/foundry.mjs, downloaded to /tmp on the Mac,
+  grepped, deleted. Templates (.hbs) return 404 over HTTP, so evidence is CSS selectors and DEFAULT_OPTIONS.
+- Confirmed names: #token-hud .col.left/.right, .placeable-hud .control-icon, .status-effects .effect-control,
+  .attribute input; .application .window-header button.header-control, .window-app .header-button,
+  .window-resize-handle; #sidebar-tabs, #scene-controls (> menu, buttons), #chat-controls (.chat-sidebar),
+  #roll-privacy (in foundry.mjs), #hotbar #action-bar .slot, #context-menu li.context-item, #players(-active)
+  .player, .directory-item; combat tab id "combat" (static tabName), .combatant, .token-initiative input;
+  .chat-message .message-header .message-metadata; #scene-navigation .scene-navigation-menu .scene.
+- Wrong: the file picker (`id: "file-picker"`, tag form, no classes; `.file-picker` = opener button) → rules now
+  use `#file-picker`, height only on `ul.directory > li` (the images/thumbs views share the list; their layout
+  rules weren't readable). Palettes are `.application.placeable-palette` with position.scale .8 → `:is(button,
+  summary)` get `min-height: calc(44px / 0.8)` (transform doesn't change layout px). Fields 44 px (path bar row).
+- ApplicationV2#maximize (un-minimize) does setPosition({width: priorBoundingWidth, height: priorBoundingHeight})
+  recorded at minimize → at turn-off a maximized+minimized window is un-minimized, put back, minimized again
+  (which records the restored size). Fire-and-forget; errors logged. disable() only runs on the error path
+  (feature toggles need a reload), so the 1 s transition can't race a re-enable.
+- Tests: styles tests now build v14-shaped markup and check Touch GM's rules match it (`el.matches`), incl. that
+  the opener button, palette swatches/checkboxes and image tiles' layout aren't touched; 13 pinning cases for the
+  other confirmed names (passed at once — they lock confirmed names, not a bug).
+- Review (fresh opus): no Critical/confirmed Important. Fixed: rows' display:flex (possible images-view breakage),
+  palette [data-action] too broad, path-bar field height, re-minimize after restore, stale comment. Not done:
+  the hard-coded 0.8 (Foundry's DEFAULT_OPTIONS value).

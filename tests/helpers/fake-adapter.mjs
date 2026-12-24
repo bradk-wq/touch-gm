@@ -56,6 +56,7 @@ export function createFakeAdapter(overrides = {}) {
     setAppPosition: (app, position) => { app.position = { ...app.position, ...position }; },
     isMinimized: app => !!app?.minimized,
     restoreApp: async app => { app.minimized = false; },
+    minimizeApp: async app => { app.minimized = true; },
     viewport: () => ({ w: 1180, h: 820 }),
     sidebarState: () => ({ ...sidebar }),
     showSidebarTab: tab => { sidebar.tab = tab; sidebar.expanded = true; },

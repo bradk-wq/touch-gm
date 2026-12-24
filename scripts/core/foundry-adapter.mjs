@@ -230,6 +230,7 @@ export function createFoundryAdapter(g = globalThis) {
     setAppPosition: (app, position) => app.setPosition(position),
     isMinimized: app => !!(app?.minimized ?? app?._minimized),
     restoreApp: app => app.maximize(),
+    minimizeApp: app => app.minimize(),
     viewport: () => ({ w: g.innerWidth, h: g.innerHeight }),
 
     // ---- Sidebar and sheets (v14 Sidebar: expanded, tabGroups.primary, changeTab, expand, collapse) ----

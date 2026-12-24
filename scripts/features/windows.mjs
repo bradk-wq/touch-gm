@@ -107,7 +107,8 @@ export function createWindowsFeature() {
       });
       // Only live windows need cleaning; nothing here keeps closed ones in memory.
       undo(() => {
-        // Maximized windows go back to where they were (fitted to the screen as it is now), one at a time.
+        // Maximized windows go back to where they were (fitted to the screen as it is now); one failing doesn't
+        // stop the rest.
         for (const app of adapter.openApps()) {
           if (!saved.has(app)) continue;
           const failed = err => ctx.log.add("error", "windows", `couldn't restore a maximized window: ${err?.message ?? err}`, err?.stack);
@@ -115,8 +116,10 @@ export function createWindowsFeature() {
             const before = saved.get(app);
             const put = () => adapter.setAppPosition(app, { ...before, ...fitPosition(before, adapter.viewport()) });
             // Foundry v14's un-minimize re-applies the size the window had when minimized (here: full screen),
-            // so a minimized one is opened up first and then put back.
-            if (adapter.isMinimized(app)) Promise.resolve(adapter.restoreApp(app)).then(put).catch(failed);
+            // so a minimized one is opened up, put back, and minimized again (which records the restored size).
+            if (adapter.isMinimized(app)) {
+              Promise.resolve(adapter.restoreApp(app)).then(put).then(() => adapter.minimizeApp(app)).catch(failed);
+            }
             else put();
           } catch (err) {
             failed(err);

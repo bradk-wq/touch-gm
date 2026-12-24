@@ -308,20 +308,19 @@ body.touch-gm.tgm-f-scene-tools #scene-controls :is(button, .control, .tool, [da
   min-width: 44px;
   min-height: 44px;
 }
-/* Foundry draws palettes at 80%, so 44 px on screen needs 44 / 0.8 px here. */
-body.touch-gm.tgm-f-scene-tools .application.placeable-palette :is(button, summary, [data-action]) {
+/* Foundry draws palettes at 80% (position.scale 0.8), so 44 px on screen needs 44 / 0.8 px here. */
+body.touch-gm.tgm-f-scene-tools .application.placeable-palette :is(button, summary) {
   min-height: calc(44px / 0.8);
 }
+/* Height only: the same list shows images and thumbnails in other views, laid out by Foundry. */
 body.touch-gm.tgm-f-scene-tools #file-picker :is(ul.directory > li, .directory-item) {
   min-height: 44px;
-  display: flex;
-  align-items: center;
 }
 body.touch-gm.tgm-f-scene-tools #file-picker :is(button, .header-control, [data-action]) {
   min-height: 44px;
 }
 body.touch-gm.tgm-f-scene-tools #file-picker :is(input, select) {
-  min-height: 36px;
+  min-height: 44px; /* level with the buttons beside them (the path bar) */
   font-size: 16px;
 }
 body.touch-gm.tgm-f-scene-tools :is(#navigation, #scene-navigation) :is(li, .scene, .nav-item, button) {

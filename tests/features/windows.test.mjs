@@ -260,8 +260,9 @@ test("a window maximized and then minimized is opened up and restored at turn-of
   const atMinimize = { width: app.position.width, height: app.position.height };
   app.minimized = true;
   fake.restoreApp = async a => { a.minimized = false; a.position = { ...a.position, ...atMinimize }; };
+  fake.minimizeApp = async a => { a.minimized = true; };
   feature.disable(ctx);
   await flush(); await flush();
-  expect(app.minimized).toBe(false);
   expect(app.position).toEqual({ left: 100, top: 50, width: 400, height: 300 });
+  expect(app.minimized).toBe(true); // left minimized, as the user had it
 });

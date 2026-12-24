@@ -2,6 +2,16 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.15 — Scene-prep windows sized for touch on Foundry v14
+- The file picker's rows, buttons and text fields are now touch-sized on Foundry v14. The old rules used names
+  from before v14 and matched nothing.
+- The light, sound, region and other placement palettes get touch-sized buttons and section headers. They're
+  enlarged to allow for Foundry drawing palettes at 80%.
+- Turning Touch GM off with a window that was maximized and then minimized now restores its size and leaves it
+  minimized. Before, it opened up full-screen later.
+- Every other Touch GM rule that was still marked "to check" was checked against Foundry 14.371's own files and
+  matches its names. How it looks still needs testing on a device.
+
 ## 0.8.14 — Turning Touch GM off leaves windows as they were
 - Turning Touch GM off (or its window feature) now puts maximized windows back where they were, instead of
   leaving them full-screen with no button to shrink them.

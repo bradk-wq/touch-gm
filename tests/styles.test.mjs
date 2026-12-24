@@ -78,7 +78,16 @@ test("scene-tools sizes the v14 file picker's rows, buttons and fields", () => {
     <ul class="directory"><li class="dir" id="d">maps</li><li class="file" id="f">a.webp</li></ul>
     <button type="button" id="b">Select</button><input type="text" id="i"></section></form>`);
   for (const id of ["d", "f", "b"]) expect([id, matching("scene-tools", document.getElementById(id)).some(r => /min-height:\s*44px/.test(r.body))]).toEqual([id, true]);
-  expect(matching("scene-tools", document.getElementById("i")).some(r => /font-size:\s*16px/.test(r.body))).toBe(true);
+  const field = matching("scene-tools", document.getElementById("i"));
+  expect(field.some(r => /font-size:\s*16px/.test(r.body))).toBe(true);
+  expect(field.some(r => /min-height:\s*44px/.test(r.body))).toBe(true); // level with the buttons beside it
+});
+
+test("scene-tools only sets a height on file-picker rows, so the images and thumbnails views keep Foundry's layout", () => {
+  v14(`<form id="file-picker" class="application"><ul class="directory images"><li class="file" id="f"><img><span class="filename">a</span></li></ul></form>`);
+  const rules = matching("scene-tools", document.getElementById("f"));
+  expect(rules.length).toBeGreaterThan(0);
+  expect(rules.filter(r => /(^|;|\s)(display|align-items|flex)/.test(r.body))).toEqual([]);
 });
 
 test("scene-tools leaves the small button that opens a file picker alone", () => {
@@ -94,6 +103,12 @@ test("scene-tools sizes v14 placeable palettes, allowing for Foundry drawing the
     const rules = matching("scene-tools", document.getElementById(id));
     expect([id, rules.some(r => /min-height:\s*calc\(44px \/ 0\.8\)/.test(r.body))]).toEqual([id, true]);
   }
+});
+
+test("scene-tools doesn't stretch other palette parts that carry an action (swatches, checkboxes)", () => {
+  v14(`<form class="application placeable-palette"><div class="swatch" data-action="pick" id="w"></div>
+    <input type="checkbox" data-action="toggle" id="c"></form>`);
+  for (const id of ["w", "c"]) expect([id, matching("scene-tools", document.getElementById(id))]).toEqual([id, []]);
 });
 
 test("scene-tools sizes v14 scene controls and scene navigation", () => {
