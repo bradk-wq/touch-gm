@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-Ralph loop running (docs/superpowers/backlog.md). Released: v0.8.5 (sidebar tab list scrolls; status shows activation) and v0.8.6 (API audit fixes), both from the user's Mac. Waiting on the user's Touch GM status screenshot from the Duo (bar missing — is Touch GM active?). Next loop item: B4.
+Ralph loop running (docs/superpowers/backlog.md). Released from the user's Mac: v0.8.5, v0.8.6, v0.8.12 (pinch at zoom limits, steadier drag, cleanup on failed enable, damage-roll tooltips, sheet message, live settings). On main, unreleased: 0.8.13 (wrapped bar sized to its buttons; collapsed bar hides its divider). The user is testing 0.8.12 on the Duo; still unanswered: does the v14 sidebar tab list scroll? Next loop items: B12, B13.
 
 ## Waiting on the user (don't block on these; build around them)
 - ~~GitHub repo~~ created: bradk-wq/touch-gm (private until the user makes it public); release v0.7.0 to be published by the user.
@@ -66,3 +66,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-12-24: v0.8.1 — small-screen feature (user report: Foundry's 1024×768 warning repeating on the Duo); 388 tests; released and verified.
 - 2026-12-24: v0.8.2 — sidebar tabs scroll (user report); 389 tests; released and verified.
 - 2026-12-24: v0.8.5 and v0.8.6 released; release workflow race fixed (concurrency group).
+- 2026-12-24: Loop: B4 (0.8.7), B5 (0.8.8), B6 (0.8.9), B9 (0.8.10), B8 (0.8.11), B10 (0.8.12) merged; v0.8.12 released from the user's Mac at their request; B14 + B7 (0.8.13) merged; 472 tests.

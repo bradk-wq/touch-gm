@@ -299,20 +299,24 @@ test.each([[{}], [{ x: "a", y: 3 }], [{ x: 1 }]])("a stored bar position that is
 
 // iPhone Safari (user's screenshot, 2026-12-24) doesn't widen a column-wrap flex box for its second column:
 // the bar stays one column wide and the wrapped buttons float outside it, over Foundry's sidebar tabs.
-function webkitWrap({ wrapped = true } = {}) {
+function webkitWrap(options = {}) {
+  const state = { wrapped: options.wrapped ?? true };
   const el = bar();
   el.style.padding = "6px";
   const x = () => parseFloat(el.style.left) || 0;
   Object.defineProperty(el, "offsetWidth", { configurable: true, get: () => parseFloat(el.style.width) || 56 });
   Object.defineProperty(el, "offsetHeight", { configurable: true, get: () => 560 });
-  el.getBoundingClientRect = () => ({ left: x(), right: x() + el.offsetWidth, top: 8, bottom: 568, width: el.offsetWidth, height: 560 });
+  const none = { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }; // hidden: nothing laid out
+  el.getBoundingClientRect = () => (el.hidden ? none : { left: x(), right: x() + el.offsetWidth, top: 8, bottom: 568, width: el.offsetWidth, height: 560 });
   const kids = [...el.children];
   kids.forEach((kid, i) => {
     const last = i === kids.length - 1;
     // the last button wraps into column 2, unless the bar is collapsed (then it fits in one column)
-    const col = () => (wrapped && last && !el.classList.contains("is-collapsed") ? 1 : 0);
-    kid.getBoundingClientRect = () => ({ left: x() + 6 + col() * 50, right: x() + 50 + col() * 50, top: 0, bottom: 44, width: 44, height: 44 });
+    const col = () => (state.wrapped && last && !el.classList.contains("is-collapsed") ? 1 : 0);
+    kid.getBoundingClientRect = () => (el.hidden ? none
+      : { left: x() + 6 + col() * 50, right: x() + 50 + col() * 50, top: 0, bottom: 44, width: 44, height: 44 });
   });
+  return state;
 }
 
 test("a bar that wraps into a second column is widened to cover it and docked fully on screen", async () => {
@@ -340,4 +344,39 @@ test("collapsing a wrapped bar shrinks it back to one column and keeps it docked
   expect(parseFloat(bar().style.left)).toBe(window.innerWidth - 56 - 8);
   await click("collapse");
   expect(bar().style.width).toBe("106px");
+});
+
+test("a bar that stops wrapping (rotated, unfolded, buttons removed) goes back to its natural width", async () => {
+  await setup({ settings: { barSide: "right" } });
+  const layout = webkitWrap();
+  window.dispatchEvent(new Event("resize"));
+  expect(bar().style.width).toBe("106px");
+  layout.wrapped = false;
+  window.dispatchEvent(new Event("resize"));
+  expect(bar().style.width).toBe("");
+  expect(parseFloat(bar().style.left)).toBe(window.innerWidth - 56 - 8);
+});
+
+test("a panel button added to a bar at the screen's edge widens it if it wraps", async () => {
+  await setup({ settings: { barSide: "right" } });
+  webkitWrap();
+  ctx.bar.addButton({ id: "extra", label: "Extra" });
+  expect(bar().style.width).toBe("106px");
+});
+
+test("a bar resized while hidden for a keyboard is fitted and docked again when it comes back", async () => {
+  await setup({ settings: { barSide: "right" } });
+  webkitWrap();
+  const moved = vi.fn();
+  ctx.bar.onMove(moved);
+  document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));
+  expect(bar().hidden).toBe(true);
+  window.dispatchEvent(new Event("resize")); // nothing to measure while hidden
+  expect(bar().style.width).toBe("");
+  moved.mockClear();
+  window.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", bubbles: true }));
+  expect(bar().hidden).toBe(false);
+  expect(bar().style.width).toBe("106px");
+  expect(parseFloat(bar().style.left)).toBe(window.innerWidth - 106 - 8);
+  expect(moved).toHaveBeenCalledTimes(1);
 });

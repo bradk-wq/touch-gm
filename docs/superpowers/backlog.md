@@ -22,7 +22,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       long-press setting can't make the helper unreachable. (Stage 2 M6, M9.) Matters more now it's on for iPhones.
 - [x] B6 (0.8.9) **A feature that fails part-way through enable can leave its elements behind** (cleanup assigned at the
       end of enable). Make cleanup incremental. (Stage 0-1 M9.)
-- [ ] B7 **Collapsed bar still shows the panel buttons' divider**. (Stage 5 deferred.)
+- [x] B7 (0.8.13) **Collapsed bar still shows the panel buttons' divider**. (Stage 5 deferred.)
 - [x] B8 (0.8.11) **Sheet button with a token that has no actor** says "select a token first"; give a clear message; add
       the missing tests for several-selected / no sheet. (Stage 5 deferred.)
 - [x] B9 (0.8.10) **Bar tooltips describe d20 rolls only** (on damage rolls Alt = critical, Ctrl = normal). Copy fix.
@@ -32,10 +32,12 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       (apply() awaits openDocked; the reset step has already run). Found in the B6 review; existed before.
 - [ ] B13 **Turning the windows feature off leaves maximized windows at full size** (only the class is removed;
       the saved position isn't restored). Found in the B6 review; existed before.
+- [x] B14 (0.8.13) **A wrapped bar isn't widened in iPhone Safari**: the wrapped collapse button sat over
+      Foundry's Chat tab (user's Duo screenshot, 2026-12-24). Measure the buttons and size the bar to them.
 
 ## Blocked
 - [device] CSS selectors marked VERIFY (token HUD, windows, ui-sizing, combat/chat, scene tools); dnd5e sheet
-  min-width vs narrow docks; wrapped bar rect in WebKit; bar vs v14 sidebar tabs overlap (Stage 0-1 M6, Stage 6);
+  min-width vs narrow docks; wrapped bar rect in WebKit (0.8.13 measures it; confirm on the Duo); bar vs v14 sidebar tabs overlap (Stage 0-1 M6, Stage 6);
   docked sheet covering the left scene controls; iPhone native drag-and-drop on iOS 27; fold re-dock with a real bar.
 - [source] Foundry internals the public API docs don't describe (e.g. when the small-window warning fires).
 - [user] module.json authors / LICENSE copyright placeholders (needs the user's choice of name; publish-later item).

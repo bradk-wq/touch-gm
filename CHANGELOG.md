@@ -2,6 +2,14 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.13 — The bar no longer spills over Foundry's sidebar tabs
+- On a short screen (for example an iPhone in landscape, or the iPhone Duo) the bar wraps into a second column.
+  iPhone Safari didn't widen the bar for it, so the wrapped buttons — usually the collapse button — floated
+  outside the bar, over Foundry's Chat tab, and caught its taps. The bar is now sized to its buttons and docked
+  fully on screen. It also shrinks back when it fits again (rotation, unfolding, collapsing).
+- The bar keeps 8 px clear of the screen's top and bottom edges, so it may wrap slightly sooner.
+- A collapsed bar no longer shows the line under the panel buttons.
+
 ## 0.8.12 — Long-press time and bar side apply at once
 - Changing the long-press time or the bar's side in Touch GM's settings now takes effect straight away, with no
   reload. A new side also moves a bar you had dragged elsewhere, and a docked sheet or a maximized window moves

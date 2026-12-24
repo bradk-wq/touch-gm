@@ -108,9 +108,10 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         el.style.top = `${p.y}px`;
         return p;
       };
-      // A bar too tall for the screen wraps into a second column, but iPhone Safari doesn't widen a column-wrap
-      // flex box for it (seen on the user's iPhone Duo): the wrapped buttons floated outside the bar, over
-      // Foundry's sidebar tabs. Size the bar to where its buttons really are (a no-op where the browser does).
+      // A bar too tall for the screen wraps into a second column, but the bar isn't always widened for it:
+      // iPhone Safari keeps a column-wrap flex box one column wide (seen on the user's iPhone Duo: the wrapped
+      // buttons floated over Foundry's sidebar tabs), and in any browser a fixed box placed with `left` can't
+      // grow past the screen's right edge. Size the bar to where its buttons really are (else a no-op).
       const fitWidth = () => {
         el.style.width = "";
         const box = el.getBoundingClientRect();

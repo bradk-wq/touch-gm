@@ -89,3 +89,7 @@ test("a collapsed bar hides the panel buttons' divider too, not just the buttons
 test("the bar's width includes its padding, so a measured width covers a wrapped column exactly", () => {
   expect(block("body.touch-gm .tgm-bar {")).toMatch(/box-sizing:\s*border-box/);
 });
+
+test("the bar lays out left to right even on a right-to-left page, so a wrapped column stays measurable on screen", () => {
+  expect(block("body.touch-gm .tgm-bar {")).toMatch(/direction:\s*ltr/);
+});

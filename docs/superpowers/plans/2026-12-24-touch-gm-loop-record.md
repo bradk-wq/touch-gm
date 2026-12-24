@@ -136,3 +136,21 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   couldn't fail (now an explicit list); the "stops listening" check proved nothing (settings listeners now tracked
   in the on/off-twice test); dragged position forgotten even with the bar off; a stored barPosition that isn't
   {x, y} numbers is ignored.
+
+## B14 + B7 — wrapped bar spills over the sidebar tabs (0.8.13)
+- Evidence: the user's iPhone Duo screenshot (Safari, iOS 18.7 UA, viewport 867×585) showed the bar wrapped, the
+  collapse button outside the bar over Foundry's Chat tab. Chromium (867×585, real CSS) sizes the wrapped bar
+  correctly, so this is WebKit's column-wrap flex sizing; the reviewer also found that in any browser a fixed box
+  placed with `left` can't grow past the screen's right edge, so a bar docked at the right edge can clip too.
+- Fix: `fitWidth()` clears the inline width, measures the children's real right edge (+ padding/border), and sets
+  an explicit width only if that's wider than the box (a no-op where the browser already sizes it). It runs before
+  every placement: start, replace() (panel buttons, resize, side change), collapse, and re-showing the bar after a
+  keyboard hide. CSS: `box-sizing: border-box` (so the measured width includes padding — side effect: max-height
+  now includes padding, so the bar wraps ~12 px sooner and really keeps 8 px from the edges) and `direction: ltr`
+  (a wrapped column always goes right, where it's measured, even on RTL pages).
+- Chosen over: a vertical-lr writing-mode wrap (fragile, odd text), making the bar scroll (hides buttons), or
+  shrinking buttons (below the 44 px touch target). Measuring works whatever the browser does.
+- B7: `.is-collapsed .tgm-bar-panels { display: none }` hides the panel box (its divider border) not just buttons.
+- Review (fresh opus, Chromium harness incl. a faked Safari): no Critical/Important. Minor fixed: comment corrected
+  (Chromium edge case), tests added for re-show (checked by removing the line), un-wrap, added panel button;
+  `direction: ltr`. Noted: the WebKit behaviour itself is still to be confirmed on the Duo.

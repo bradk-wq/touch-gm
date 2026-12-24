@@ -59,6 +59,7 @@ body.touch-gm .tgm-press-ring {
 body.touch-gm .tgm-bar {
   position: fixed;
   box-sizing: border-box; /* the bar's measured width (wrapped column) includes its padding */
+  direction: ltr; /* a wrapped column goes right, where the bar's width is measured (also on RTL pages) */
   z-index: 99; /* above the map and sidebar, below Foundry windows and dialogs */
   display: flex;
   flex-direction: column;
