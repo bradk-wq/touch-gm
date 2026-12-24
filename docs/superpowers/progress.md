@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-v0.8.0 released (2026-12-24, published from the user's Mac with their own gh sign-in at their request); Release workflow green; manifest URL serves 0.8.0 and its zip. Next: the user installs/updates in Foundry and runs docs/ipad-checklist.md on iPad and iPhone Duo (as GM and as a player).
+v0.8.1 released (2026-12-24, from the user's Mac): hides Foundry's repeated small-window warning in a world. Workflow green, manifest serves 0.8.1. Next: the user updates Touch GM in Foundry (Setup → Add-on Modules) and runs the checklist on iPad and Duo.
 
 ## Waiting on the user (don't block on these; build around them)
 - ~~GitHub repo~~ created: bradk-wq/touch-gm (private until the user makes it public); release v0.7.0 to be published by the user.
@@ -63,3 +63,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-11-30: Repo bradk-wq/touch-gm created (private; session can't create public repos) and main pushed; release workflow now also runs on v* tag pushes. Repo visibility, releases and tag pushes are blocked for this session → user steps.
 - 2026-12-24: iPhone Duo support (layout classes, map-aware sheet docking, take-turns sidebar, bar re-docks on fold, players' own sheet, iPhone drag-drop default); reviewed (5 Important fixed test-first); 378 tests; v0.8.0 on main. Release creation still blocked for this session.
 - 2026-12-24: v0.8.0 published (assets module.json + module.zip, both workflow runs green, manifest verified).
+- 2026-12-24: v0.8.1 — small-screen feature (user report: Foundry's 1024×768 warning repeating on the Duo); 388 tests; released and verified.
