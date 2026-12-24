@@ -296,3 +296,48 @@ test.each([[{}], [{ x: "a", y: 3 }], [{ x: 1 }]])("a stored bar position that is
   await setup({ settings: { barSide: "left", barPosition: saved } });
   expect(bar().style.left).toBe("8px");
 });
+
+// iPhone Safari (user's screenshot, 2026-12-24) doesn't widen a column-wrap flex box for its second column:
+// the bar stays one column wide and the wrapped buttons float outside it, over Foundry's sidebar tabs.
+function webkitWrap({ wrapped = true } = {}) {
+  const el = bar();
+  el.style.padding = "6px";
+  const x = () => parseFloat(el.style.left) || 0;
+  Object.defineProperty(el, "offsetWidth", { configurable: true, get: () => parseFloat(el.style.width) || 56 });
+  Object.defineProperty(el, "offsetHeight", { configurable: true, get: () => 560 });
+  el.getBoundingClientRect = () => ({ left: x(), right: x() + el.offsetWidth, top: 8, bottom: 568, width: el.offsetWidth, height: 560 });
+  const kids = [...el.children];
+  kids.forEach((kid, i) => {
+    const last = i === kids.length - 1;
+    // the last button wraps into column 2, unless the bar is collapsed (then it fits in one column)
+    const col = () => (wrapped && last && !el.classList.contains("is-collapsed") ? 1 : 0);
+    kid.getBoundingClientRect = () => ({ left: x() + 6 + col() * 50, right: x() + 50 + col() * 50, top: 0, bottom: 44, width: 44, height: 44 });
+  });
+}
+
+test("a bar that wraps into a second column is widened to cover it and docked fully on screen", async () => {
+  await setup({ settings: { barSide: "right" } });
+  webkitWrap();
+  window.dispatchEvent(new Event("resize"));
+  expect(bar().style.width).toBe("106px");
+  expect(parseFloat(bar().style.left)).toBe(window.innerWidth - 106 - 8);
+});
+
+test("a bar that fits in one column keeps its natural width", async () => {
+  await setup({ settings: { barSide: "right" } });
+  webkitWrap({ wrapped: false });
+  window.dispatchEvent(new Event("resize"));
+  expect(bar().style.width).toBe("");
+  expect(parseFloat(bar().style.left)).toBe(window.innerWidth - 56 - 8);
+});
+
+test("collapsing a wrapped bar shrinks it back to one column and keeps it docked", async () => {
+  await setup({ settings: { barSide: "right" } });
+  webkitWrap();
+  window.dispatchEvent(new Event("resize"));
+  await click("collapse");
+  expect(bar().style.width).toBe("");
+  expect(parseFloat(bar().style.left)).toBe(window.innerWidth - 56 - 8);
+  await click("collapse");
+  expect(bar().style.width).toBe("106px");
+});

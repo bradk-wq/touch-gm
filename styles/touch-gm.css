@@ -58,6 +58,7 @@ body.touch-gm .tgm-press-ring {
 /* ---- Feature: modifier-bar ---- */
 body.touch-gm .tgm-bar {
   position: fixed;
+  box-sizing: border-box; /* the bar's measured width (wrapped column) includes its padding */
   z-index: 99; /* above the map and sidebar, below Foundry windows and dialogs */
   display: flex;
   flex-direction: column;
@@ -328,7 +329,7 @@ body.touch-gm .tgm-bar .tgm-bar-panels {
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 body.touch-gm .tgm-bar .tgm-bar-panels:empty { display: none; }
-body.touch-gm .tgm-bar.is-collapsed .tgm-bar-panels button { display: none; }
+body.touch-gm .tgm-bar.is-collapsed .tgm-bar-panels { display: none; } /* its buttons and the divider */
 
 /* ---- Feature: tablet-layout (docked sheet panel) ---- */
 body.touch-gm.tgm-f-tablet-layout .tgm-docked {

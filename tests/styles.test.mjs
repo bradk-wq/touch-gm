@@ -81,3 +81,11 @@ test("the sidebar's tab list scrolls by finger when taller than the screen (v14:
   expect(menu).toMatch(/overscroll-behavior:\s*contain/);
   expect(rule("body.touch-gm.tgm-f-ui-sizing #sidebar-tabs#sidebar-tabs > menu > *")).toMatch(/flex-shrink:\s*0/);
 });
+
+test("a collapsed bar hides the panel buttons' divider too, not just the buttons", () => {
+  expect(css).toMatch(/\.tgm-bar\.is-collapsed \.tgm-bar-panels\s*\{[^}]*display:\s*none/);
+});
+
+test("the bar's width includes its padding, so a measured width covers a wrapped column exactly", () => {
+  expect(block("body.touch-gm .tgm-bar {")).toMatch(/box-sizing:\s*border-box/);
+});

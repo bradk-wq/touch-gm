@@ -84,7 +84,7 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
           const ok = await adapter.confirm({ title: t("TOUCHGM.Bar.delete"), content: `<p>${t("TOUCHGM.Bar.DeleteConfirm")}</p>` });
           if (ok) adapter.pressKey("Delete");
         },
-        collapse: () => el.classList.toggle("is-collapsed")
+        collapse: () => { el.classList.toggle("is-collapsed"); replace(); }
       };
       async function toggleTool(id) {
         const next = adapter.activeToolName() === TOOLS[id] ? "select" : TOOLS[id];
@@ -108,6 +108,22 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         el.style.top = `${p.y}px`;
         return p;
       };
+      // A bar too tall for the screen wraps into a second column, but iPhone Safari doesn't widen a column-wrap
+      // flex box for it (seen on the user's iPhone Duo): the wrapped buttons floated outside the bar, over
+      // Foundry's sidebar tabs. Size the bar to where its buttons really are (a no-op where the browser does).
+      const fitWidth = () => {
+        el.style.width = "";
+        const box = el.getBoundingClientRect();
+        let right = -Infinity;
+        for (const kid of el.children) {
+          const r = kid.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) right = Math.max(right, r.right);
+        }
+        if (!Number.isFinite(right)) return;
+        const cs = getComputedStyle(el);
+        const need = Math.ceil(right + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderRightWidth) || 0) - box.left);
+        if (need > box.width + 1) el.style.width = `${need}px`;
+      };
       const stored = settings.get("barPosition", null);
       const saved = Number.isFinite(stored?.x) && Number.isFinite(stored?.y) ? stored : null;
       const docked = () => ({
@@ -115,12 +131,13 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         y: (viewport().h - size().h) / 2
       });
       let userPlaced = !!saved;
+      fitWidth();
       let position = place(saved ?? docked());
       // Features that keep clear of the bar (docked sheet, maximized windows) re-lay out when it moves.
       const moveListeners = new Set();
       const moved = () => { for (const fn of [...moveListeners]) fn(); };
       // The bar's size changes when panel buttons come and go: keep it docked and on screen.
-      const replace = () => { position = place(userPlaced ? position : docked()); moved(); };
+      const replace = () => { fitWidth(); position = place(userPlaced ? position : docked()); moved(); };
       // Folding/unfolding (iPhone Duo) or rotating: a docked bar goes back to its edge;
       // a bar the user dragged is just kept on screen.
       const onResize = guard(replace);
@@ -163,7 +180,7 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         ctx.input.modifiers?.clear();
       });
       const onAnyPointer = guard(e => {
-        if (el.hidden && (e.pointerType === "touch" || e.pointerType === "pen")) el.hidden = false;
+        if (el.hidden && (e.pointerType === "touch" || e.pointerType === "pen")) { el.hidden = false; replace(); }
       });
       window.addEventListener("keydown", onKey, true);
       undo(() => window.removeEventListener("keydown", onKey, true));
