@@ -141,6 +141,23 @@ test("ctx.bar.visibility() reports shown, or hidden for a hardware keyboard", as
   expect(ctx.bar.visibility()).toBe("shown");
 });
 
+test("when a hardware keyboard hides the bar, a locked Shift is released (it would be stuck out of sight)", async () => {
+  await setup();
+  await click("shift"); await click("shift");               // double tap → locked
+  expect(ctx.input.modifiers.state("shift")).toBe("locked");
+  document.body.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));
+  expect(bar().hidden).toBe(true);
+  expect(ctx.input.modifiers.state("shift")).toBe("off");
+  expect(btn("shift").classList.contains("is-locked")).toBe(false);
+});
+
+test("typing in a text field keeps a locked key (the bar stays up)", async () => {
+  await setup();
+  await click("alt"); await click("alt");
+  document.getElementById("chat").dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));
+  expect(ctx.input.modifiers.state("alt")).toBe("locked");
+});
+
 test("typing in a text field doesn't hide the bar", async () => {
   await setup();
   document.getElementById("chat").dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA", bubbles: true }));

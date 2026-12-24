@@ -12,7 +12,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
 - [x] B2 (0.8.3) **Status report says whether Touch GM is active and why**: mode setting, touch points, coarse pointer,
       platform, the bar's state (shown / auto-hidden by a hardware keyboard / never). User's last screenshot showed
       no bar, and we can't tell why from here. (Stage 6 deferred.)
-- [ ] B3 **A locked Shift/Ctrl/Alt stays active while the bar is auto-hidden** by a hardware keyboard: release
+- [x] B3 (0.8.4) **A locked Shift/Ctrl/Alt stays active while the bar is auto-hidden** by a hardware keyboard: release
       sticky modifiers when the bar hides. (Stage 3 deferred.)
 - [ ] B4 **Pinch past Foundry's zoom limit slides the map**; a pending one-finger pan frame can jump the next pinch.
       Fix in the view math with tests. (Stage 0-1 M3, M4.)

@@ -142,7 +142,10 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
       // Auto: hide while a hardware keyboard is in use; show again on touch/Pencil.
       const mode = settings.get("modifierBar", "auto");
       const onKey = guard(e => {
-        if (mode === "auto" && isTrusted(e) && !isTextField(e.target)) el.hidden = true;
+        if (mode !== "auto" || el.hidden || !isTrusted(e) || isTextField(e.target)) return;
+        el.hidden = true;
+        // A key locked on the bar would stay held out of sight: the hardware keyboard has its own.
+        ctx.input.modifiers?.clear();
       });
       const onAnyPointer = guard(e => {
         if (el.hidden && (e.pointerType === "touch" || e.pointerType === "pen")) el.hidden = false;

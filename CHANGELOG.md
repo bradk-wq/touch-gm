@@ -2,6 +2,10 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.4 — No stuck keys behind a hidden bar
+- When the on-screen bar hides because you started using a hardware keyboard, any Shift/Ctrl/Alt you had locked on
+  it is released, so it can't stay held down out of sight.
+
 ## 0.8.3 — Status window says whether Touch GM is on
 - The status window and its copied report now open with whether Touch GM is active on this device and what that
   was based on (setting, touch points, pointer, platform), and whether the on-screen bar is showing or hidden
