@@ -1,11 +1,18 @@
 /**
  * Optional touch → HTML5 drag-and-drop helper (off by default: iPadOS Safari is reported
  * to support native drag-and-drop; turn this on if dragging from the sidebar doesn't work).
- * Hold a draggable element ~350 ms, then move: we dispatch dragstart / dragenter /
+ * Hold a draggable element ~350 ms (or the long-press time, if shorter), then move: we dispatch dragstart / dragenter /
  * dragover / dragleave / drop / dragend with one shared DataTransfer, so Foundry's own
  * DragDrop handlers (sidebar, sheets, the canvas) do the real work.
  */
 const HOLD_MS = 350;
+const MIN_HOLD_MS = 150;
+
+/** The hold before a drag arms: never longer than the long-press ring, so a finished ring always means "drag now". */
+export function holdMs(longPressMs) {
+  const ms = Number(longPressMs);
+  return Number.isFinite(ms) ? Math.max(MIN_HOLD_MS, Math.min(HOLD_MS, ms)) : HOLD_MS;
+}
 const SLOP_PX = 10;
 const EXCLUDED = "#board, .tgm-bar, input, textarea, select, [contenteditable=''], [contenteditable='true']";
 
@@ -54,14 +61,20 @@ export function createDragDropFeature({
     enable(ctx) {
       const guard = fn => ctx.registry.guard("drag-drop", fn);
       if (ctx.input) ctx.input.dragHelper = true; // ui-touch then defers menus on draggable items
-      let state = null; // {phase, source, x0, y0, timer, dt, target, accepted, ghost, last}
+      let state = null; // {phase, id, source, x0, y0, timer, dt, target, accepted, ghost, last}
 
       const abort = () => {
         if (state?.timer !== undefined) clearTimer(state.timer);
         state?.ghost?.remove();
         state = null;
       };
+      // Only the finger that started the drag counts (a second finger mustn't steer or drop it).
       const point = e => e.changedTouches?.[0] ?? e.touches?.[0] ?? null;
+      const ours = e => {
+        const list = [...(e.changedTouches ?? [])];
+        if (!list.length || state?.id === undefined) return point(e);
+        return list.find(t => t.identifier === state.id) ?? null;
+      };
 
       function start(t) {
         const dt = createDataTransfer();
@@ -112,12 +125,14 @@ export function createDragDropFeature({
         const source = target?.closest('[draggable="true"]');
         if (!source || target.closest(EXCLUDED)) return;
         const t = point(e);
-        state = { phase: "pending", source, x0: t.clientX, y0: t.clientY };
-        state.timer = setTimer(guard(() => { if (state?.phase === "pending") state.phase = "armed"; }), HOLD_MS);
+        if (!t) return;
+        state = { phase: "pending", id: t.identifier, source, x0: t.clientX, y0: t.clientY };
+        const hold = holdMs(ctx.settings?.get?.("longPressMs", 500));
+        state.timer = setTimer(guard(() => { if (state?.phase === "pending") state.phase = "armed"; }), hold);
       });
       const onMove = guard(e => {
         if (!state) return;
-        const t = point(e);
+        const t = ours(e);
         if (!t) return;
         const moved = Math.hypot(t.clientX - state.x0, t.clientY - state.y0) > SLOP_PX;
         if (state.phase === "pending") { if (moved) abort(); return; }
@@ -128,7 +143,8 @@ export function createDragDropFeature({
         update(t);
       });
       const onEnd = guard(e => {
-        if (state?.phase === "dragging") finish(e.type === "touchcancel");
+        if (!state || !ours(e)) return;
+        if (state.phase === "dragging") finish(e.type === "touchcancel");
         else abort();
       });
       const onMenu = guard(() => { if (state && state.phase !== "dragging") abort(); });

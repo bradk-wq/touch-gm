@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { createDragDropFeature, createDataTransfer, dragEvent } from "../../scripts/features/drag-drop.mjs";
+import { createDragDropFeature, createDataTransfer, dragEvent, holdMs } from "../../scripts/features/drag-drop.mjs";
 import { createTestCtx } from "../helpers/make-ctx.mjs";
 import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
 import { createFakeClock } from "../helpers/fake-clock.mjs";
 
 let clock, ctx, feature, log, under;
 const $ = id => document.getElementById(id);
-function touchEvt(type, target, x, y) {
+function touchEvt(type, target, x, y, identifier = 1) {
   const e = new Event(type, { bubbles: true, cancelable: true });
-  const touch = { identifier: 1, clientX: x, clientY: y, target };
+  const touch = { identifier, clientX: x, clientY: y, target };
   Object.defineProperty(e, "changedTouches", { value: [touch] });
   Object.defineProperty(e, "touches", { value: type === "touchend" || type === "touchcancel" ? [] : [touch] });
   target.dispatchEvent(e);
@@ -131,4 +131,45 @@ test("createDataTransfer round-trips data without the browser class", () => {
 test("dragEvent carries the data transfer", () => {
   const dt = createDataTransfer({ useNative: false });
   expect(dragEvent("drop", { dataTransfer: dt, clientX: 1, clientY: 2 }).dataTransfer).toBe(dt);
+});
+
+test("another finger moving or lifting doesn't steer or drop the drag", () => {
+  dragFrom($("name"));
+  touchEvt("touchmove", $("name"), 40, 10);
+  const ghost = document.querySelector(".tgm-drag-ghost");
+  const at = [ghost.style.left, ghost.style.top];
+  under.el = $("other");
+  touchEvt("touchmove", $("other"), 300, 300, 2);
+  expect([ghost.style.left, ghost.style.top]).toEqual(at);
+  expect(types()).not.toContain("dragenter:other");
+  touchEvt("touchend", $("other"), 300, 300, 2);
+  expect(types()).not.toContain("dragend:actor");
+  under.el = $("sheet");
+  touchEvt("touchend", $("name"), 40, 10);
+  expect(types()).toContain("drop:sheet");
+  expect(types().at(-1)).toBe("dragend:actor");
+});
+
+test("another finger's swipe doesn't cancel a pending hold", () => {
+  touchEvt("touchstart", $("name"), 10, 10);
+  touchEvt("touchmove", $("other"), 200, 200, 2);
+  clock.advance(350);
+  touchEvt("touchmove", $("name"), 40, 10);
+  expect(types()).toContain("dragstart:actor");
+});
+
+test("a long-press setting shorter than the hold still lets you drag once the press ring completes", async () => {
+  feature.disable(ctx);
+  ctx = createTestCtx({ adapter: createFakeAdapter(), settings: { longPressMs: 300 } });
+  feature = createDragDropFeature({ setTimer: clock.setTimer, clearTimer: clock.clearTimer });
+  ctx.registry.register(feature);
+  await ctx.registry.enableAll(ctx);
+  touchEvt("touchstart", $("name"), 10, 10);
+  clock.advance(300);
+  touchEvt("touchmove", $("name"), 40, 10);
+  expect(types()).toContain("dragstart:actor");
+});
+
+test.each([[500, 350], [1200, 350], [300, 300], [50, 150], [undefined, 350], ["x", 350]])("holdMs(%s) = %s", (longPress, want) => {
+  expect(holdMs(longPress)).toBe(want);
 });
