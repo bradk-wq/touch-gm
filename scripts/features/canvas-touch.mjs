@@ -176,7 +176,8 @@ export function createCanvasTouchFeature({
         else synth.up(x, y);
       }
 
-      const recognizer = createGestureRecognizer({ longPressMs: settings.get("longPressMs", 500), onGesture, now, setTimer, clearTimer });
+      // Read at each press, so a new long-press time applies without a reload.
+      const recognizer = createGestureRecognizer({ longPressMs: () => settings.get("longPressMs", 500), onGesture, now, setTimer, clearTimer });
 
       /** @returns {boolean} true = consumed (Foundry never sees it) */
       const onPointer = registry.guard("canvas-touch", e => {

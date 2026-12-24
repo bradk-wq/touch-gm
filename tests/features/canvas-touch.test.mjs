@@ -436,3 +436,14 @@ test("a pan frame still pending when the feature is turned off is dropped", asyn
   frames.flush();
   expect(fake.calls.some(c => c[0] === "pan")).toBe(false);
 });
+
+test("a new long-press time applies without a reload", async () => {
+  await setup();
+  fake.settings.set("touch-gm.longPressMs", 900);
+  touch("pointerdown", 1, 20, 30);
+  clock.advance(600);
+  expect(pixiSeen().some(e => e[4] === 2)).toBe(false);
+  clock.advance(300);
+  expect(pixiSeen().some(e => e[4] === 2)).toBe(true);
+  touch("pointerup", 1, 20, 30);
+});

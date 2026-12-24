@@ -267,3 +267,15 @@ test("an undo step that fails while turning the bar off is logged", async () => 
   feature.disable(ctx);
   expect(ctx.log.entries().some(e => e.source === "modifier-bar" && /clear broke/.test(e.message))).toBe(true);
 });
+
+test("changing the bar's side in settings moves the bar at once, even one you had dragged", async () => {
+  const { emitSettingChange } = await import("../../scripts/core/settings.mjs");
+  await setup({ settings: { barSide: "right", barPosition: { x: 40, y: 50 } } });
+  expect(bar().style.left).toBe("40px");
+  await ctx.settings.set("barSide", "left");
+  emitSettingChange("barSide", "left");
+  expect(bar().style.left).toBe("8px");
+  expect(fake.settings.get("touch-gm.barPosition")).toBe(null);
+  feature.disable(ctx);
+  emitSettingChange("barSide", "right"); // no longer listening once turned off
+});

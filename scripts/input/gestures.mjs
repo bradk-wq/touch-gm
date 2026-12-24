@@ -81,7 +81,7 @@ export function createGestureRecognizer({
           if (mode !== "pending") return;
           mode = "long-pressed";
           emit({ type: "long-press", x: primary.x, y: primary.y });
-        }, longPressMs);
+        }, typeof longPressMs === "function" ? longPressMs() : longPressMs); // a getter = read at each press
       } else if (mode === "pending") {
         stopTimer();
         emit({ type: "press-cancel" });

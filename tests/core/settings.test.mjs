@@ -65,3 +65,24 @@ test("on an iPhone the drag-and-drop helper defaults on; on iPad and desktop it 
   expect(defaultFor({ platform: "MacIntel" })).toBe(false);
   expect(defaultFor(undefined)).toBe(false);
 });
+
+test("every setting in the settings window either applies at once or asks Foundry for a reload", () => {
+  for (const [, key, data] of collect()) {
+    if (!data.config) continue;
+    expect([key, !!data.requiresReload || typeof data.onChange === "function"]).toEqual([key, true]);
+  }
+});
+
+test("long-press time and bar side apply at once, through onSettingChange", async () => {
+  const { onSettingChange } = await import("../../scripts/core/settings.mjs");
+  const defs = Object.fromEntries(collect().map(([, key, data]) => [key, data]));
+  expect(defs.longPressMs.requiresReload).toBeFalsy();
+  expect(defs.barSide.requiresReload).toBeFalsy();
+  const seen = [];
+  const off = onSettingChange("barSide", v => seen.push(v));
+  const offBroken = onSettingChange("barSide", () => { throw new Error("listener broke"); });
+  defs.barSide.onChange("left");
+  off(); offBroken();
+  defs.barSide.onChange("right");
+  expect(seen).toEqual(["left"]);
+});

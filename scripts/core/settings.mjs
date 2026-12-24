@@ -20,6 +20,20 @@ export const featureDefault = (id, env) =>
 
 const S = key => `TOUCHGM.Settings.${key}`;
 
+// Settings that apply without a reload: Foundry calls each one's onChange, and features listen here.
+const changeListeners = new Map();
+/** Run `fn(value)` whenever this Touch GM setting changes. Returns an unsubscribe function. */
+export function onSettingChange(key, fn) {
+  if (!changeListeners.has(key)) changeListeners.set(key, new Set());
+  changeListeners.get(key).add(fn);
+  return () => changeListeners.get(key)?.delete(fn);
+}
+export function emitSettingChange(key, value) {
+  for (const fn of [...(changeListeners.get(key) ?? [])]) {
+    try { fn(value); } catch { /* one listener must not stop the others */ }
+  }
+}
+
 /** @returns {Array<[string, object]>} */
 function definitions(env) {
   const visible = (key, data) => [key, { name: S(`${key}.Name`), hint: S(`${key}.Hint`), config: true, ...data }];
@@ -55,7 +69,11 @@ function definitions(env) {
  * @param {{platform?: string}} [env]  the device, for device-specific defaults
  */
 export function registerSettings(api, env) {
-  for (const [key, data] of definitions(env)) api.register(MODULE_ID, key, { ...data, scope: "client" });
+  for (const [key, data] of definitions(env)) {
+    // Every setting in the settings window either asks for a reload or applies at once.
+    const live = data.config && !data.requiresReload ? { onChange: value => emitSettingChange(key, value) } : {};
+    api.register(MODULE_ID, key, { ...data, scope: "client", ...live });
+  }
 }
 
 /**
@@ -68,6 +86,7 @@ export function createModuleSettings(adapter) {
       try { return adapter.getSetting(`${MODULE_ID}.${key}`) ?? fallback; }
       catch { return fallback; }
     },
-    set: (key, value) => adapter.setSetting(`${MODULE_ID}.${key}`, value)
+    set: (key, value) => adapter.setSetting(`${MODULE_ID}.${key}`, value),
+    onChange: (key, fn) => onSettingChange(key, fn)
   };
 }

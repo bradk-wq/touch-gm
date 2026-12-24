@@ -122,6 +122,12 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
       const onResize = guard(replace);
       window.addEventListener("resize", onResize);
       undo(() => window.removeEventListener("resize", onResize));
+      // A new side in settings: the bar goes there at once, even if it had been dragged somewhere.
+      undo(settings.onChange?.("barSide", guard(() => {
+        userPlaced = false;
+        settings.set("barPosition", null)?.catch?.(() => {});
+        replace();
+      })));
 
       // Drag by the grip.
       const grip = el.querySelector(".tgm-bar-grip");
