@@ -277,6 +277,16 @@ test("controlledActor skips tokens without an actor", () => {
   expect(a.controlledActor()).toBe(null);
 });
 
+test("assignedCharacter is the user's own character, or null", () => {
+  const actor = { id: "pc" };
+  env.g.game.user = { character: actor };
+  expect(a.assignedCharacter()).toBe(actor);
+  env.g.game.user = { character: null };
+  expect(a.assignedCharacter()).toBe(null);
+  delete env.g.game.user;
+  expect(a.assignedCharacter()).toBe(null);
+});
+
 test("render/close/isRendered wrap the app", async () => {
   const app = { rendered: false, render: vi.fn(async () => { app.rendered = true; }), close: vi.fn(async () => { app.rendered = false; }) };
   expect(a.sheetOf({ sheet: app })).toBe(app);

@@ -7,6 +7,7 @@
  */
 const MARGIN = 8;
 const MAX_SHEET_WIDTH = 480;
+const MIN_SHEET_WIDTH = 420; // below this a side panel is too narrow for a sheet: use the full width
 const TABS = [
   ["chat", "chat", "fa-comments"],
   ["combat", "combat", "fa-swords"]
@@ -40,14 +41,19 @@ export function createTabletLayoutFeature() {
         buttons.sheet?.setActive(panelOn);
       };
 
-      // Beside the bar when the bar sits on the left, so it never covers Shift/Ctrl/Alt.
+      // Never over the bar (Shift/Ctrl/Alt stay usable). Wide screens: a side panel of up to
+      // 480 px. Narrow screens (iPhone Duo, ~669 px open): all the width beside the bar.
       const dockRect = () => {
         const { w, h } = adapter.viewport();
-        const width = Math.min(MAX_SHEET_WIDTH, Math.floor(w * 0.45));
-        let left = MARGIN;
+        let left = MARGIN, right = w - MARGIN;
         const r = ctx.bar?.rect?.();
-        if (r && r.width > 0 && r.left < MARGIN + width && r.left + r.width / 2 < w / 2) left = Math.round(r.right + MARGIN);
-        return { left, top: MARGIN, width: Math.min(width, w - left - MARGIN), height: h - 2 * MARGIN };
+        if (r && r.width > 0) {
+          if (r.left + r.width / 2 < w / 2) left = Math.round(r.right + MARGIN);
+          else right = Math.round(r.left - MARGIN);
+        }
+        const preferred = Math.floor(w * 0.45);
+        const width = preferred >= MIN_SHEET_WIDTH ? Math.min(MAX_SHEET_WIDTH, preferred, right - left) : right - left;
+        return { left, top: MARGIN, width, height: h - 2 * MARGIN };
       };
 
       async function openDocked(actor) {
@@ -104,7 +110,8 @@ export function createTabletLayoutFeature() {
         id: "sheet", label: t("TOUCHGM.Panels.sheet"), html: '<i class="fa-solid fa-id-card"></i>',
         onClick: () => {
           if (panelOn) { panelOn = false; refresh(); return request(null); }
-          const actor = adapter.controlledActor();
+          // A selected token first; otherwise a player's own character.
+          const actor = adapter.controlledActor() ?? adapter.assignedCharacter();
           if (!actor) { ctx.notify.info(t("TOUCHGM.Panels.SelectToken")); return undefined; }
           panelOn = true;
           refresh();
@@ -123,10 +130,16 @@ export function createTabletLayoutFeature() {
         adapter.onHook("controlToken", onSelect),
         ...CLOSE_HOOKS.map(name => adapter.onHook(name, guard(refresh)))
       ];
+      // Folding/unfolding the iPhone Duo or rotating changes the screen size: re-dock to fit.
+      const onResize = guard(() => {
+        if (docked && !busy && adapter.isRendered(docked.app)) adapter.setAppPosition(docked.app, dockRect());
+      });
+      window.addEventListener("resize", onResize);
       refresh();
 
       cleanup = [
         ...offs,
+        () => window.removeEventListener("resize", onResize),
         () => { for (const b of Object.values(buttons)) b.remove(); },
         () => { if (docked) adapter.appElement(docked.app)?.classList.remove("tgm-docked"); docked = null; panelOn = false; wanted = undefined; }
       ];

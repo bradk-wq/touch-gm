@@ -5,7 +5,7 @@ import { createModifiers } from "../../scripts/input/modifiers.mjs";
 import { createTestCtx } from "../helpers/make-ctx.mjs";
 import { createFakeAdapter } from "../helpers/fake-adapter.mjs";
 
-let fake, ctx, bar, layout, selected;
+let fake, ctx, bar, layout, selected, vp, assigned;
 const flush = () => new Promise(r => setTimeout(r, 0));
 const btn = id => document.querySelector(`.tgm-bar [data-tgm-panel="${id}"]`);
 const tap = async id => { btn(id).click(); await flush(); await flush(); };
@@ -19,7 +19,9 @@ function makeSheet(name) {
 beforeEach(async () => {
   document.body.innerHTML = "";
   selected = null;
-  fake = createFakeAdapter({ controlledActor: () => selected });
+  vp = { w: 1180, h: 820 };
+  assigned = null;
+  fake = createFakeAdapter({ controlledActor: () => selected, viewport: () => vp, assignedCharacter: () => assigned });
   ctx = createTestCtx({ adapter: fake });
   ctx.input.modifiers = createModifiers();
   bar = createModifierBarFeature();
@@ -144,6 +146,57 @@ test("a second Sheet tap while it's opening closes it", async () => {
   for (let i = 0; i < 6; i++) await flush();
   expect(sheet.rendered).toBe(false);
   expect(active("sheet")).toBe(false);
+});
+
+const lastDock = () => fake.calls.filter(c => c[0] === "setAppPosition").at(-1)?.[2];
+
+test("on the Duo's open screen the docked sheet takes the full width beside the bar", async () => {
+  vp = { w: 669, h: 902 };
+  ctx.bar.rect = () => ({ left: 601, right: 661, top: 100, bottom: 700, width: 60, height: 600 });
+  selected = { sheet: makeSheet("a") };
+  await tap("sheet");
+  expect(lastDock()).toEqual({ left: 8, top: 8, width: 585, height: 886 });
+});
+
+test("on a narrow screen with no measurable bar the sheet uses the full width", async () => {
+  vp = { w: 669, h: 902 };
+  selected = { sheet: makeSheet("a") };
+  await tap("sheet");
+  expect(lastDock()).toEqual({ left: 8, top: 8, width: 653, height: 886 });
+});
+
+test("unfolding the Duo re-docks an open sheet to the new screen", async () => {
+  vp = { w: 382, h: 812 };
+  selected = { sheet: makeSheet("a") };
+  await tap("sheet");
+  expect(lastDock().width).toBe(366);
+  vp = { w: 951, h: 640 };
+  window.dispatchEvent(new Event("resize"));
+  expect(lastDock()).toEqual({ left: 8, top: 8, width: 427, height: 624 });
+});
+
+test("a closed sheet isn't re-docked on resize", async () => {
+  selected = { sheet: makeSheet("a") };
+  await tap("sheet"); await tap("sheet");
+  const before = fake.calls.filter(c => c[0] === "setAppPosition").length;
+  window.dispatchEvent(new Event("resize"));
+  expect(fake.calls.filter(c => c[0] === "setAppPosition").length).toBe(before);
+});
+
+test("with nothing selected, a player's sheet button opens their own character", async () => {
+  const mine = makeSheet("mine");
+  assigned = { sheet: mine };
+  await tap("sheet");
+  expect(mine.rendered).toBe(true);
+  expect(ctx.notices.some(n => n[1] === "TOUCHGM.Panels.SelectToken")).toBe(false);
+});
+
+test("a selected token still wins over the assigned character", async () => {
+  const mine = makeSheet("mine"), token = makeSheet("token");
+  assigned = { sheet: mine };
+  selected = { sheet: token };
+  await tap("sheet");
+  expect([token.rendered, mine.rendered]).toEqual([true, false]);
 });
 
 test("unavailable without the bar", () => {

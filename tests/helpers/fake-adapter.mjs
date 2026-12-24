@@ -59,6 +59,7 @@ export function createFakeAdapter(overrides = {}) {
     showSidebarTab: tab => { sidebar.tab = tab; sidebar.expanded = true; },
     collapseSidebar: () => { sidebar.expanded = false; },
     controlledActor: () => null,
+    assignedCharacter: () => null,
     sheetOf: actor => actor?.sheet ?? null,
     renderApp: async app => { app.rendered = true; },
     closeApp: async app => { app.rendered = false; },
