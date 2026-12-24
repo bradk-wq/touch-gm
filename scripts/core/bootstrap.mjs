@@ -9,6 +9,7 @@ import { createModuleSettings, MODULE_ID, featureDefault } from "./settings.mjs"
 import { createModifiers } from "../input/modifiers.mjs";
 import { createInputState } from "../input/input-state.mjs";
 import { findConflicts } from "./conflicts.mjs";
+import { watchLayout } from "./layout.mjs";
 
 /**
  * @param {{adapter: object, features: object[], env: {maxTouchPoints: number, primaryCoarse: boolean, platform: string},
@@ -27,7 +28,11 @@ export function createBootstrap({ adapter, features, env, hub = null, onInactive
   const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, conflicts: [], input: createInputState({ modifiers }) };
 
   const active = shouldActivate({ mode: settings.get("enabled", "auto"), ...env });
-  if (active) globalThis.document?.body?.classList.add("touch-gm");
+  if (active) {
+    const body = globalThis.document?.body;
+    body?.classList.add("touch-gm");
+    if (body && globalThis.window) watchLayout({ body, win: globalThis.window, viewport: () => adapter.viewport() });
+  }
   for (const feature of features) registry.register(feature);
   log.add("info", "bootstrap", active ? "active on this device" : "not active on this device");
 

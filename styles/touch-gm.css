@@ -301,3 +301,16 @@ body.touch-gm .tgm-bar.is-collapsed .tgm-bar-panels button { display: none; }
 body.touch-gm.tgm-f-tablet-layout .tgm-docked {
   box-shadow: 4px 0 18px rgba(0, 0, 0, 0.5);
 }
+
+/* ---- Layout: compact (iPhone Duo open screen, ~669–951 px) and phone (Duo closed screen, split view) ---- */
+body.touch-gm:is(.tgm-layout-compact, .tgm-layout-phone) :is(.tgm-bar, .tgm-bar .tgm-bar-panels) {
+  gap: 4px;
+}
+body.touch-gm:is(.tgm-layout-compact, .tgm-layout-phone) .tgm-bar {
+  padding: 4px;
+}
+body.touch-gm:is(.tgm-layout-compact, .tgm-layout-phone) .tgm-bar button {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 13px;
+}

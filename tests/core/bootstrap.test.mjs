@@ -111,3 +111,11 @@ test("no warning without conflicts", async () => {
   await createBootstrap({ adapter, features: [], env: touchEnv }).start();
   expect(adapter.calls.filter(c => c[0] === "notify" && c[1] === "warn")).toHaveLength(0);
 });
+
+test("an active device gets a layout class; an inactive one doesn't", async () => {
+  document.body.className = "";
+  createBootstrap({ adapter: createFakeAdapter(), features: [], env: { maxTouchPoints: 0, primaryCoarse: false, platform: "Win32" } });
+  expect([...document.body.classList].some(c => c.startsWith("tgm-layout-"))).toBe(false);
+  createBootstrap({ adapter: createFakeAdapter({ viewport: () => ({ w: 669, h: 902 }) }), features: [], env: touchEnv });
+  expect(document.body.classList.contains("tgm-layout-compact")).toBe(true);
+});
