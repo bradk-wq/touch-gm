@@ -224,6 +224,7 @@ body.touch-gm.tgm-f-ui-sizing :is(#players, #players-active) :is(li, .player) {
 }
 
 /* ---- Feature: dnd5e-sheets (dnd5e 6.x "dnd5e2" sheets; classes from dnd5e less/v2) ---- */
+/* Names checked against dnd5e release-6.1.1 templates and less (2026-12-24). */
 body.touch-gm.tgm-f-dnd5e-sheets .dnd5e2.sheet .item-controls {
   width: auto;
   min-width: 96px;
@@ -291,6 +292,8 @@ body.touch-gm.tgm-f-dnd5e-chat target-pill {
 }
 
 /* ---- Feature: tah (Token Action HUD Core 2.x) ---- */
+/* Checked against TAH Core 2.1.0 (verified for Foundry 14.368): templates/hud.hbs data-part="dragHudButton";
+   its own CSS uses #token-action-hud .tah-action-button. */
 body.touch-gm.tgm-f-tah #token-action-hud [data-part="dragHudButton"] {
   touch-action: none; /* TAH drags by touch itself; don't let the page scroll instead */
   min-width: 36px;

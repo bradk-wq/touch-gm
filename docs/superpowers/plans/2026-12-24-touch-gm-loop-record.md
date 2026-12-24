@@ -194,3 +194,13 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
 - Review (fresh opus): no Critical/confirmed Important. Fixed: rows' display:flex (possible images-view breakage),
   palette [data-action] too broad, path-bar field height, re-minimize after restore, stale comment. Not done:
   the hard-coded 0.8 (Foundry's DEFAULT_OPTIONS value).
+
+## dnd5e and Token Action HUD names checked (no code change)
+- dnd5e release-6.1.1 (shallow sparse clone of templates, less, module/applications/components; deleted after):
+  item-controls, item-control, data-toggle-description, config-button, sheet-header-buttons, sheet-tabs (less),
+  rollable, slide-toggle, card-buttons, apply-button and multiplier-button (built in module JS), target-pill,
+  dnd5e2, data-context-menu, item-list all present.
+- Token Action HUD Core main (2.1.0, compatibility minimum 13.351, verified 14.368): `data-part="dragHudButton"`
+  in templates/hud.hbs; `.tah-action-button` in templates/action.hbs; its own CSS has
+  `#token-action-hud .tah-action-button …`, so Touch GM's `#token-action-hud …` rules follow its structure. The
+  user's installed TAH version isn't known.
