@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-Ralph loop running (docs/superpowers/backlog.md). Released from the user's Mac: v0.8.5, v0.8.6, v0.8.12 (pinch at zoom limits, steadier drag, cleanup on failed enable, damage-roll tooltips, sheet message, live settings). On main, unreleased: 0.8.13 (wrapped bar sized to its buttons; collapsed bar hides its divider), 0.8.14 (turn-off restores maximized windows; no late dock), 0.8.15 (file picker and palettes sized on v14; selectors checked against 14.371). The user is testing 0.8.12 on the Duo; still unanswered: does the v14 sidebar tab list scroll? Open backlog items left: none doable without the device or Foundry source.
+Ralph loop running (docs/superpowers/backlog.md). Released from the user's Mac: v0.8.5, v0.8.6, v0.8.12 (pinch at zoom limits, steadier drag, cleanup on failed enable, damage-roll tooltips, sheet message, live settings), v0.8.15 (includes 0.8.13 wrapped bar sized to its buttons, 0.8.14 turn-off restores maximized windows, 0.8.15 file picker and palettes sized on v14). Nothing unreleased. The user is testing 0.8.12 on the Duo; still unanswered: does the v14 sidebar tab list scroll? Open backlog items left: none doable without the device or Foundry source.
 
 ## Waiting on the user (don't block on these; build around them)
 - ~~GitHub repo~~ created: bradk-wq/touch-gm (private until the user makes it public); release v0.7.0 to be published by the user.
@@ -69,3 +69,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-12-24: Loop: B4 (0.8.7), B5 (0.8.8), B6 (0.8.9), B9 (0.8.10), B8 (0.8.11), B10 (0.8.12) merged; v0.8.12 released from the user's Mac at their request; B14 + B7 (0.8.13) merged; 472 tests.
 - 2026-12-24: B12 + B13 (0.8.14) merged; 481 tests. No open backlog item left that can be done without the device or Foundry source.
 - 2026-12-24: Loop restarted by the user; VERIFY selectors checked against the server's Foundry 14.371 files (via the Mac, copies deleted): B15–B17 (0.8.15) merged; 500 tests.
+- 2026-12-24: v0.8.15 released from the user's Mac at their request ("Publish"); manifest and zip verified.
