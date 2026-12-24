@@ -314,8 +314,8 @@ test("requires the Foundry functions it uses", async () => {
 });
 
 // A view that behaves like Foundry's: pan clamps the scale to [min, max], screen ↔ canvas follow the view.
-function liveView({ min = 0.25, max = 3 } = {}) {
-  const view = { x: 0, y: 0, scale: 1 };
+function liveView({ min = 0.25, max = 3, scale = 1, limitsKnown = false } = {}) {
+  const view = { x: 0, y: 0, scale };
   const c = { x: 500, y: 400 };
   return {
     view,
@@ -326,7 +326,8 @@ function liveView({ min = 0.25, max = 3 } = {}) {
       if (Number.isFinite(v.y)) view.y = v.y;
     },
     clientToCanvas: p => ({ x: view.x + (p.x - c.x) / view.scale, y: view.y + (p.y - c.y) / view.scale }),
-    canvasToClient: p => ({ x: c.x + (p.x - view.x) * view.scale, y: c.y + (p.y - view.y) * view.scale })
+    canvasToClient: p => ({ x: c.x + (p.x - view.x) * view.scale, y: c.y + (p.y - view.y) * view.scale }),
+    zoomLimits: () => (limitsKnown ? { min, max } : null)
   };
 }
 function manualFrames() {
@@ -386,4 +387,52 @@ test("a pan ends where the finger lifted, even if its last frame hadn't run yet"
   touch("pointermove", 1, 140, 100); touch("pointermove", 1, 180, 100); touch("pointerup", 1, 180, 100);
   frames.flush();
   expect(live.canvasToClient(world).x).toBeCloseTo(180);
+});
+
+test("a pan ends at the spot the finger lifted from, not its last move", async () => {
+  const live = liveView();
+  await setupWith(live, fn => fn());
+  touch("pointerdown", 1, 100, 100);
+  const world = live.clientToCanvas({ x: 100, y: 100 });
+  touch("pointermove", 1, 140, 100); touch("pointerup", 1, 190, 100);
+  expect(live.canvasToClient(world).x).toBeCloseTo(190);
+});
+
+test.each([[true], [false]])("zooming out at a big map's minimum keeps the map under the fingers (limits known: %s)", async limitsKnown => {
+  const live = liveView({ min: 0.08, scale: 0.1, limitsKnown });
+  await setupWith(live, fn => fn());
+  touch("pointerdown", 1, 100, 100); touch("pointerdown", 2, 300, 100);
+  const world = live.clientToCanvas({ x: 200, y: 100 });
+  touch("pointermove", 2, 250, 100); // 200 → 150 apart: asks for 0.075, Foundry stops at 0.08
+  expect(live.view.scale).toBeCloseTo(0.08);
+  expect(live.canvasToClient(world).x).toBeCloseTo(175);
+});
+
+test("with Foundry's limits known, the limit costs one pan per frame, not two", async () => {
+  const live = liveView({ max: 3, limitsKnown: true });
+  await setupWith(live, fn => fn());
+  touch("pointerdown", 1, 100, 100); touch("pointerdown", 2, 200, 100);
+  touch("pointermove", 2, 600, 100);
+  expect(fake.calls.filter(c => c[0] === "pan")).toHaveLength(1);
+  expect(live.view.scale).toBe(3);
+});
+
+test("a pan frame still pending when the scene is torn down is dropped", async () => {
+  const live = liveView();
+  const frames = manualFrames();
+  await setupWith(live, frames.raf);
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);
+  fake.fireHook("canvasTearDown");
+  frames.flush();
+  expect(fake.calls.some(c => c[0] === "pan")).toBe(false);
+});
+
+test("a pan frame still pending when the feature is turned off is dropped", async () => {
+  const live = liveView();
+  const frames = manualFrames();
+  await setupWith(live, frames.raf);
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 140, 100);
+  feature.disable(ctx);
+  frames.flush();
+  expect(fake.calls.some(c => c[0] === "pan")).toBe(false);
 });

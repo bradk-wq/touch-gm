@@ -53,3 +53,25 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   HTTP 422 "ReleaseAsset.name already exists". The release itself was complete (assets, manifest 0.8.6, zip checked).
 - Fix: `concurrency: group: release-<tag>, cancel-in-progress: false` so the runs queue. Test
   tests/tools/release-workflow.test.mjs (RED without the change, GREEN with it).
+
+## B4 — pinch at the zoom limit; pan frames leaking between gestures (0.8.7)
+- Evidence: Foundry 14.371's served foundry.mjs (read on the user's Mac, copy deleted, not committed):
+  `Canvas#pan` → `_constrainView` fills missing values from the stage, clamps scale to
+  `canvas.dimensions.scale.min/max` (no rounding), clamps the pivot to ±0.4×window/scale, sets stage
+  pivot/scale synchronously, then `canvasPan`.
+- Fix: `adapter.zoomLimits()` (dimensions.scale) → `clampScale` before computing x/y, so the touched point
+  stays under the fingers at either limit with one pan; fallback when the limits are unknown: read the scale
+  back and re-aim (exact relative check). At a limit the pinch re-bases (startView/startDist) so pinching back
+  responds at once (no dead zone).
+- Frames: each pending frame carries its gesture and is dropped if that gesture is gone (teardown, disable);
+  drag-start/two-start flush the previous gesture's frame first (no jump when a pan becomes a pinch);
+  drag-end applies the lift point (not when cancelled) and flushes (a pan's last frame was being dropped).
+- Review (fresh opus): Important — my first version used a fixed 0.01 tolerance on the belief that Foundry
+  rounds to two decimals; 14.371 doesn't, and at a big map's zoom-out limit the clamp is smaller than 0.01
+  (≈22 px slide). Fixed test-first as above. Minor fixed: orphaned frame after canvasTearDown (regression) and
+  disable(); flush moved to the top of drag-start; double pan at the limit; test that the lift point is used.
+- Tests: view-math (clamp, relative check, clampScale), canvas-touch (live Foundry-like view: max and min
+  limits with and without known limits, no dead zone, pending-frame jolt, lift point, teardown, disable, one pan
+  per frame), adapter zoomLimits. 418 pass.
+- Device evidence (user's Duo screenshot, 2026-12-24): Touch GM's bar shows beside v14's sidebar tabs without
+  covering them or the collapse toggle; whether the tab list scrolls is still to be confirmed.

@@ -2,6 +2,12 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.7 — Pinch zoom stays under your fingers
+- Pinching past Foundry's closest or farthest zoom no longer slides the map: the spot you touched stays under
+  your fingers, and pinching back the other way responds straight away.
+- A one-finger pan that turns into a pinch no longer makes the map jump, and a pan now ends exactly where you
+  lift your finger.
+
 ## 0.8.6 — Checked against Foundry v14's API docs
 - Audited every Foundry call against the official v14 API documentation (and Foundry 14.371 itself):
   - Messages with values use `localize(key, data)` (v14 merged `format` into it).

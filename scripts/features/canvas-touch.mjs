@@ -15,7 +15,7 @@
 import { createGestureRecognizer } from "../input/gestures.mjs";
 import { createSynth, isSynthetic } from "../input/synth.mjs";
 import { decideDragMode, snapToTargets, nearestTarget } from "../input/router.mjs";
-import { viewForGesture, clampedView } from "../input/view-math.mjs";
+import { viewForGesture, clampedView, clampScale } from "../input/view-math.mjs";
 import { combineModifiers } from "../input/modifiers.mjs";
 
 const REQUIRED = ["canvas.pan", "canvas.canvasCoordinatesFromClient", "MouseInteractionManager.DOUBLE_CLICK_TIME_MS"];
@@ -73,21 +73,25 @@ export function createCanvasTouchFeature({
       };
       const removeRing = () => { ring?.remove(); ring = null; };
 
-      // Each frame remembers its own gesture, so a frame left over from a one-finger pan can't be applied
-      // to the pinch that follows it; gestures flush their pending frame when they end or hand over.
+      // Each frame remembers its own gesture and is dropped if that gesture is gone (scene torn down, feature
+      // off), so it can't land on the next gesture; gestures flush their pending frame when they end or hand over.
       const applyFrame = () => {
         if (!frame) return;
         const { gesture: g, mid, dist } = frame;
         frame = null;
+        if (!g || g !== gesture) return;
         const scaleRatio = g.startDist && dist ? dist / g.startDist : 1;
         const screenCenter = adapter.screenCenter();
-        const want = viewForGesture({ startView: g.startView, startWorld: g.startWorld, screenCenter, mid, scaleRatio });
-        adapter.pan(want);
-        const fix = clampedView({ requested: want, actualScale: adapter.getView()?.scale, startWorld: g.startWorld, screenCenter, mid });
-        if (!fix) return;
-        adapter.pan(fix);
-        // Re-base at the limit, so pinching back responds at once instead of after the fingers return past it.
-        if (g.startDist && dist) { g.startView = fix; g.startDist = dist; }
+        const aim = scale => viewForGesture({ startView: { scale }, startWorld: g.startWorld, screenCenter, mid, scaleRatio: 1 });
+        const asked = g.startView.scale * scaleRatio;
+        // Aim for the scale Foundry will really use, so the touched point stays under the fingers at its limits.
+        let view = aim(clampScale(asked, adapter.zoomLimits()));
+        adapter.pan(view);
+        // Fallback when the limits are unknown: read back what Foundry used and re-aim.
+        const fix = clampedView({ requested: view, actualScale: adapter.getView()?.scale, startWorld: g.startWorld, screenCenter, mid });
+        if (fix) { adapter.pan(fix); view = fix; }
+        // Re-base at a limit, so pinching back responds at once instead of after the fingers return past it.
+        if (g.startDist && dist && Math.abs(view.scale / asked - 1) > 1e-6) { g.startView = view; g.startDist = dist; }
       };
       const flushPan = () => applyFrame();
       const schedulePan = (mid, dist) => {
@@ -121,6 +125,7 @@ export function createCanvasTouchFeature({
             consume();
             break;
           case "drag-start": {
+            flushPan();
             // Grab small handles/icons near the finger. On a placeable's body only snap to one
             // that's very close, so "drag to move" a small tile doesn't become a resize.
             const onBody = adapter.placeableAt(adapter.clientToCanvas({ x: g.x0, y: g.y0 }));
@@ -134,7 +139,6 @@ export function createCanvasTouchFeature({
               synth.move(g.x, g.y);
               if (onPlaceable) recognizer.lockDrag();
             } else {
-              flushPan();
               gesture = { startView: adapter.getView(), startWorld };
               schedulePan({ x: g.x, y: g.y });
             }
@@ -202,7 +206,7 @@ export function createCanvasTouchFeature({
       const offHandler = ctx.hub.setHandler("touch", onPointer);
       const previousDoubleClick = adapter.setDoubleClickTime(DOUBLE_CLICK_MS);
       const offTearDown = adapter.onHook("canvasTearDown", registry.guard("canvas-touch", () => {
-        recognizer.reset(); tracked.clear(); removeRing(); drag = null; gesture = null;
+        recognizer.reset(); tracked.clear(); removeRing(); drag = null; gesture = null; frame = null;
       }));
 
       cleanup = [
@@ -211,7 +215,7 @@ export function createCanvasTouchFeature({
         () => { tracked.clear(); palms.clear(); },
         () => adapter.setDoubleClickTime(previousDoubleClick),
         offTearDown,
-        () => { recognizer.reset(); removeRing(); }
+        () => { recognizer.reset(); removeRing(); gesture = null; frame = null; }
       ];
     },
 

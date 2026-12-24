@@ -96,6 +96,11 @@ export function createFoundryAdapter(g = globalThis) {
     },
     screenCenter: () => ({ x: g.innerWidth / 2, y: g.innerHeight / 2 }),
     pan: view => cv()?.pan(view),
+    /** The scale limits canvas.pan clamps to (Foundry 14.371: canvas.dimensions.scale.min/max), or null. */
+    zoomLimits() {
+      const s = cv()?.dimensions?.scale;
+      return Number.isFinite(s?.min) && Number.isFinite(s?.max) ? { min: s.min, max: s.max } : null;
+    },
     ping: point => cv()?.ping(point),
 
     activeLayerName: () => cv()?.activeLayer?.options?.name ?? null,

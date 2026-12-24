@@ -30,6 +30,7 @@ export function createFakeAdapter(overrides = {}) {
     getView: () => ({ x: 0, y: 0, scale: 1 }),
     screenCenter: () => ({ x: 500, y: 400 }),
     pan: () => {},
+    zoomLimits: () => null,
     ping: () => {},
     activeLayerName: () => "tokens",
     activeToolName: () => "select",

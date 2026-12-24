@@ -412,3 +412,10 @@ test("openApps lists only framed, positionable windows (not the sidebar, scene c
   expect(a.isWindow(sidebar)).toBe(false);
   expect(a.isWindow(sheet)).toBe(true);
 });
+
+test("zoomLimits reads the scene's scale limits that Foundry's pan clamps to, or null", () => {
+  env.g.canvas.dimensions.scale = { min: 0.08, max: 3, default: 1 };
+  expect(a.zoomLimits()).toEqual({ min: 0.08, max: 3 });
+  delete env.g.canvas.dimensions.scale;
+  expect(a.zoomLimits()).toBe(null);
+});

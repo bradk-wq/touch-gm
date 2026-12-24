@@ -16,7 +16,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       no bar, and we can't tell why from here. (Stage 6 deferred.)
 - [x] B3 (0.8.4) **A locked Shift/Ctrl/Alt stays active while the bar is auto-hidden** by a hardware keyboard: release
       sticky modifiers when the bar hides. (Stage 3 deferred.)
-- [ ] B4 **Pinch past Foundry's zoom limit slides the map**; a pending one-finger pan frame can jump the next pinch.
+- [x] B4 (0.8.7) **Pinch past Foundry's zoom limit slides the map**; a pending one-finger pan frame can jump the next pinch.
       Fix in the view math with tests. (Stage 0-1 M3, M4.)
 - [ ] B5 **Drag-and-drop helper follows any finger**: track the touch identifier; clamp the hold so a short
       long-press setting can't make the helper unreachable. (Stage 2 M6, M9.) Matters more now it's on for iPhones.

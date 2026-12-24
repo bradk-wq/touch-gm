@@ -13,8 +13,15 @@ export function viewForGesture({ startView, startWorld, screenCenter, mid, scale
   };
 }
 
-/** Foundry rounds the scale to two decimals; a bigger difference than this means it clamped (zoom limit). */
-export const SCALE_TOLERANCE = 0.01;
+/** Relative difference below which two scales are the same (float noise). Foundry 14.371 doesn't round. */
+export const SCALE_TOLERANCE = 1e-6;
+
+/** The scale Foundry's pan would use: clamped to the scene's {min, max}; unchanged if the limits are unknown. */
+export function clampScale(scale, limits) {
+  const min = Number.isFinite(limits?.min) ? limits.min : -Infinity;
+  const max = Number.isFinite(limits?.max) ? limits.max : Infinity;
+  return Math.min(max, Math.max(min, scale));
+}
 
 /**
  * After canvas.pan: if Foundry clamped the requested scale at its zoom limit, the x/y computed for the
@@ -23,6 +30,6 @@ export const SCALE_TOLERANCE = 0.01;
  */
 export function clampedView({ requested, actualScale, startWorld, screenCenter, mid }) {
   if (!Number.isFinite(actualScale) || actualScale <= 0) return null;
-  if (Math.abs(actualScale - requested.scale) <= SCALE_TOLERANCE) return null;
+  if (Math.abs(actualScale / requested.scale - 1) <= SCALE_TOLERANCE) return null;
   return viewForGesture({ startView: { scale: actualScale }, startWorld, screenCenter, mid, scaleRatio: 1 });
 }
