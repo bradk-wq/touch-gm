@@ -28,3 +28,14 @@ test("a step added while running is run too, not left behind", () => {
   expect(order).toEqual(["a", "late"]);
   expect(c.size).toBe(0);
 });
+
+test("a failing undo step is reported to run's onError, and the rest still run", () => {
+  const errors = [];
+  const ran = [];
+  const c = createCleanup();
+  c.add(() => ran.push("a"));
+  c.add(() => { throw new Error("boom"); });
+  c.run(err => errors.push(err.message));
+  expect(errors).toEqual(["boom"]);
+  expect(ran).toEqual(["a"]);
+});

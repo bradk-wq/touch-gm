@@ -2,6 +2,13 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.9 — A feature that fails to start cleans up after itself
+- If one of Touch GM's features fails part-way through starting (for example on a Foundry version it wasn't
+  tested with), it now removes what it had already added, such as a dead on-screen bar, its panel buttons,
+  touch handling or window hooks, instead of leaving them behind half-working.
+- Turning the on-screen bar off also cancels a ping that was waiting for its tap.
+- Problems while turning a feature off are now written to Touch GM's log instead of being silently ignored.
+
 ## 0.8.8 — Dragging from the sidebar and sheets by touch is steadier
 - Only the finger that started a drag moves or drops it; another finger touching the screen no longer steers
   it, drops it early, or scrolls the page out from under it.

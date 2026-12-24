@@ -253,3 +253,17 @@ test("folding and unfolding the Duo puts a docked bar back on its edge", async (
   expect(parseFloat(bar().style.left)).toBe(605);
   setViewport(1024, 768);
 });
+
+test("turning the bar off also disarms a ping waiting for its tap", async () => {
+  await setup();
+  ctx.input.armed = "ping";
+  feature.disable(ctx);
+  expect(ctx.input.armed).toBe(null);
+});
+
+test("an undo step that fails while turning the bar off is logged", async () => {
+  await setup();
+  ctx.input.modifiers = { clear: () => { throw new Error("clear broke"); }, state: () => "off", subscribe: () => () => {} };
+  feature.disable(ctx);
+  expect(ctx.log.entries().some(e => e.source === "modifier-bar" && /clear broke/.test(e.message))).toBe(true);
+});

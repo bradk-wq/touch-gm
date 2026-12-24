@@ -113,8 +113,8 @@ export function createWindowsFeature() {
       undo(() => window.removeEventListener("resize", onResize));
     },
 
-    disable() {
-      cleanup.run();
+    disable(ctx) {
+      cleanup.run(err => ctx?.log?.add("error", "windows", `cleanup failed: ${err?.message ?? err}`, err?.stack));
     }
   };
 }

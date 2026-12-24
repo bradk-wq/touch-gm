@@ -217,8 +217,8 @@ export function createCanvasTouchFeature({
       undo(() => { if (drag === "left") finishLeft(last.x, last.y, true); drag = null; });
     },
 
-    disable() {
-      cleanup.run();
+    disable(ctx) {
+      cleanup.run(err => ctx?.log?.add("error", "canvas-touch", `cleanup failed: ${err?.message ?? err}`, err?.stack));
     }
   };
 }

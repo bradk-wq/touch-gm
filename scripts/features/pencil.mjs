@@ -61,8 +61,8 @@ export function createPencilFeature({ now = () => performance.now() } = {}) {
       undo(() => { for (const { x, y } of tracked.values()) synth.up(x, y, 0); tracked.clear(); markPen(false); });
     },
 
-    disable() {
-      cleanup.run();
+    disable(ctx) {
+      cleanup.run(err => ctx?.log?.add("error", "pencil", `cleanup failed: ${err?.message ?? err}`, err?.stack));
     }
   };
 }

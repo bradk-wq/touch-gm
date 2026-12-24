@@ -20,7 +20,7 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       Fix in the view math with tests. (Stage 0-1 M3, M4.)
 - [x] B5 (0.8.8) **Drag-and-drop helper follows any finger**: track the touch identifier; clamp the hold so a short
       long-press setting can't make the helper unreachable. (Stage 2 M6, M9.) Matters more now it's on for iPhones.
-- [ ] B6 **A feature that fails part-way through enable can leave its elements behind** (cleanup assigned at the
+- [x] B6 (0.8.9) **A feature that fails part-way through enable can leave its elements behind** (cleanup assigned at the
       end of enable). Make cleanup incremental. (Stage 0-1 M9.)
 - [ ] B7 **Collapsed bar still shows the panel buttons' divider**. (Stage 5 deferred.)
 - [ ] B8 **Sheet button with a token that has no actor** says "select a token first"; give a clear message; add
@@ -28,6 +28,10 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
 - [ ] B9 **Bar tooltips describe d20 rolls only** (on damage rolls Alt = critical, Ctrl = normal). Copy fix.
       (Stage 3 deferred.)
 - [ ] B10 **longPressMs/barSide changes need a reload but the settings don't say so**. (Stage 0-1 M2.)
+- [ ] B12 **A docked-sheet swap still in progress when tablet-layout turns off can dock a sheet afterwards**
+      (apply() awaits openDocked; the reset step has already run). Found in the B6 review; existed before.
+- [ ] B13 **Turning the windows feature off leaves maximized windows at full size** (only the class is removed;
+      the saved position isn't restored). Found in the B6 review; existed before.
 
 ## Blocked
 - [device] CSS selectors marked VERIFY (token HUD, windows, ui-sizing, combat/chat, scene tools); dnd5e sheet

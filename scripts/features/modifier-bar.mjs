@@ -198,14 +198,16 @@ export function createModifierBarFeature({ isTrusted = e => e.isTrusted } = {}) 
         visibility: () => (el.hidden ? "keyboard" : "shown")
       };
       undo(() => { ctx.bar = null; });
+      // The ping button is gone with the bar: a ping still waiting for its tap would be stuck armed.
+      undo(() => { if (input.armed === "ping") input.armed = null; });
 
       undo(input.modifiers?.subscribe(guard(refreshModifiers)));
       undo(input.onArmedChange?.(guard(refreshArmed)));
       undo(adapter.onHook("renderSceneControls", guard(refreshTools)));
     },
 
-    disable() {
-      cleanup.run();
+    disable(ctx) {
+      cleanup.run(err => ctx?.log?.add("error", "modifier-bar", `cleanup failed: ${err?.message ?? err}`, err?.stack));
     }
   };
 }

@@ -90,3 +90,21 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   a single touchcancel for all fingers, a lift with no touch list, and the lost-lift recovery.
 - Considered, not done: also listening on the touch's own target (a removed element still gets its events);
   the touchstart recovery covers the stuck state without per-drag listeners.
+
+## B6 — incremental cleanup on a failed enable (0.8.9)
+- Before: each of eight features (modifier-bar, tablet-layout, canvas-touch, pencil, windows, ui-touch,
+  ui-modifiers, drag-drop) assigned its cleanup list at the end of enable(); a throw part-way through (e.g.
+  `adapter.toolNames` or a hook registration on an unexpected Foundry) left a dead bar, panel buttons, a hub
+  touch handler or hooks behind, although the registry marked the feature failed and called disable().
+- Now: `scripts/core/cleanup.mjs` createCleanup() — add(step) right after each thing is set up, run(onError)
+  undoes newest first, once, past failing steps; one instance per feature, reused across enable/disable.
+  Registration order was chosen so the old teardown order still holds where it mattered (canvas-touch: a left
+  drag finishes while the hub handler is still there; pencil: strokes released before the handler goes; ui-touch:
+  listeners off, press cancelled, right-click released; drag-drop: listeners off before the drag is finished).
+- Review (fresh opus): no Critical/Important. Minor fixed: tests strengthened (real sticky modifiers; hub
+  watchers, subscriptions and hooks tracked; a locked key ends "off"; tablet-layout's hooks; all eight features
+  on/off twice with window/document listener balance; teardown in afterEach) and each checked by deleting the
+  undo line it guards (each deletion fails two tests). Also: undo errors now go to the Touch GM log
+  (disable(ctx) → cleanup.run(onError)); the bar disarms a waiting ping when it goes.
+- Left as backlog (existed before): B12 tablet-layout swap in flight at disable; B13 windows feature doesn't
+  restore maximized windows' positions on disable.

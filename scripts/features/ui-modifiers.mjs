@@ -46,8 +46,8 @@ export function createUiModifiersFeature({ setTimer = (fn, ms) => setTimeout(fn,
       undo(() => window.removeEventListener("click", onClick, { capture: true }));
     },
 
-    disable() {
-      cleanup.run();
+    disable(ctx) {
+      cleanup.run(err => ctx?.log?.add("error", "ui-modifiers", `cleanup failed: ${err?.message ?? err}`, err?.stack));
     }
   };
 }

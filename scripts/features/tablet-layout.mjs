@@ -154,8 +154,8 @@ export function createTabletLayoutFeature() {
       refresh();
     },
 
-    disable() {
-      cleanup.run();
+    disable(ctx) {
+      cleanup.run(err => ctx?.log?.add("error", "tablet-layout", `cleanup failed: ${err?.message ?? err}`, err?.stack));
     }
   };
 }

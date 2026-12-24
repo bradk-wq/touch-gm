@@ -126,8 +126,8 @@ export function createUiTouchFeature({
       }
     },
 
-    disable() {
-      cleanup.run();
+    disable(ctx) {
+      cleanup.run(err => ctx?.log?.add("error", "ui-touch", `cleanup failed: ${err?.message ?? err}`, err?.stack));
     }
   };
 }

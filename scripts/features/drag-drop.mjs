@@ -181,8 +181,8 @@ export function createDragDropFeature({
       }
     },
 
-    disable() {
-      cleanup.run();
+    disable(ctx) {
+      cleanup.run(err => ctx?.log?.add("error", "drag-drop", `cleanup failed: ${err?.message ?? err}`, err?.stack));
     }
   };
 }
