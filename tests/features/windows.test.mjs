@@ -162,3 +162,70 @@ test("a maximized window keeps clear of the bar when the bar moves", async () =>
   feature.disable(ctx);
   expect(moves.size).toBe(0);
 });
+
+// B13: turning the feature off used to leave a maximized window at full size (only its class was removed).
+async function withOpenApps() {
+  feature.disable(ctx);
+  const apps = [];
+  fake = createFakeAdapter({ viewport: () => vp, openApps: () => apps });
+  ctx = createTestCtx({ adapter: fake });
+  feature = createWindowsFeature();
+  ctx.registry.register(feature);
+  await ctx.registry.enableAll(ctx);
+  return apps;
+}
+
+test("turning the feature off puts a maximized window back where it was", async () => {
+  const apps = await withOpenApps();
+  const app = makeApp({ left: 100, top: 50, width: 400, height: 300 });
+  const other = makeApp({ left: 30, top: 40, width: 200, height: 200 });
+  apps.push(app, other);
+  render(app); render(other);
+  app.element.querySelector(".tgm-maximize").click(); await flush();
+  expect(app.position).toEqual({ left: 8, top: 8, width: 1164, height: 804 });
+  feature.disable(ctx);
+  expect(app.position).toEqual({ left: 100, top: 50, width: 400, height: 300 });
+  expect(other.position).toEqual({ left: 30, top: 40, width: 200, height: 200 });
+  expect(app.element.classList.contains("tgm-maximized")).toBe(false);
+});
+
+test("a window restored at turn-off still fits a screen that got smaller while it was maximized", async () => {
+  const apps = await withOpenApps();
+  const app = makeApp({ left: 700, top: 50, width: 400, height: 300 });
+  apps.push(app);
+  render(app);
+  app.element.querySelector(".tgm-maximize").click(); await flush();
+  vp = { w: 820, h: 1180 }; // rotated
+  feature.disable(ctx);
+  expect(app.position).toEqual({ left: 412, top: 50, width: 400, height: 300 });
+});
+
+test("one window that can't be moved doesn't stop the others being restored", async () => {
+  const apps = await withOpenApps();
+  const a = makeApp({ left: 100, top: 50, width: 400, height: 300 });
+  const b = makeApp({ left: 120, top: 60, width: 300, height: 200 });
+  apps.push(a, b);
+  render(a); render(b);
+  a.element.querySelector(".tgm-maximize").click(); await flush();
+  b.element.querySelector(".tgm-maximize").click(); await flush();
+  const set = fake.setAppPosition;
+  fake.setAppPosition = (app, pos) => { if (app === a) throw new Error("closing"); set(app, pos); };
+  feature.disable(ctx);
+  expect(b.position).toEqual({ left: 120, top: 60, width: 300, height: 200 });
+  expect(ctx.log.entries().some(e => e.source === "windows")).toBe(true);
+});
+
+test("a maximize that's waiting for a minimized window to restore does nothing if the feature turns off meanwhile", async () => {
+  const apps = await withOpenApps();
+  const app = makeApp({ left: 100, top: 50, width: 400, height: 300 });
+  app.minimized = true;
+  apps.push(app);
+  let release;
+  fake.restoreApp = () => new Promise(r => { release = () => { app.minimized = false; r(); }; });
+  render(app);
+  app.element.querySelector(".tgm-maximize").click(); await flush();
+  feature.disable(ctx);
+  release(); await flush();
+  expect(app.position).toEqual({ left: 100, top: 50, width: 400, height: 300 });
+  expect(app.element.classList.contains("tgm-maximized")).toBe(false);
+});

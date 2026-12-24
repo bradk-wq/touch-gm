@@ -306,3 +306,56 @@ test("when the bar changes side, the docked sheet moves out of its way", async (
   emitSettingChange("barSide", "left");
   expect(fake.calls.filter(c => c[0] === "setAppPosition").at(-1)[2]).toMatchObject({ left: 76 });
 });
+
+// B12: a swap still opening a sheet when the feature turns off used to dock that sheet afterwards.
+function slowRender() {
+  const pending = [];
+  fake.renderApp = app => new Promise(r => pending.push(() => { app.rendered = true; r(); }));
+  return () => { for (const done of pending.splice(0)) done(); };
+}
+
+test("turning tablet layout off while a sheet is still opening leaves it undocked", async () => {
+  const finish = slowRender();
+  const sheet = makeSheet("a");
+  selected = { sheet };
+  btn("sheet").click();
+  await flush();
+  layout.disable(ctx);
+  const before = fake.calls.filter(c => c[0] === "setAppPosition").length;
+  finish(); await flush(); await flush();
+  expect(fake.calls.filter(c => c[0] === "setAppPosition").length).toBe(before);
+  expect(sheet.element.classList.contains("tgm-docked")).toBe(false);
+  expect(ctx.log.entries().filter(e => e.level === "error")).toEqual([]);
+});
+
+test("turning tablet layout off mid-swap doesn't dock the new sheet or close the old one", async () => {
+  const a = makeSheet("a"), b = makeSheet("b");
+  selected = { sheet: a };
+  await tap("sheet");
+  expect(a.element.classList.contains("tgm-docked")).toBe(true);
+  const finish = slowRender();
+  fake.fireHook("controlToken", { actor: { sheet: b } }, true);
+  await flush();
+  layout.disable(ctx);
+  finish(); await flush(); await flush();
+  expect(b.element.classList.contains("tgm-docked")).toBe(false);
+  expect(a.rendered).toBe(true);
+  expect(ctx.log.entries().filter(e => e.level === "error")).toEqual([]);
+});
+
+test("after tablet layout is turned back on, a swap left over from before doesn't touch the new state", async () => {
+  const finish = slowRender();
+  const a = makeSheet("a");
+  selected = { sheet: a };
+  btn("sheet").click();
+  await flush();
+  layout.disable(ctx);
+  fake.renderApp = async app => { app.rendered = true; };
+  await layout.enable(ctx);
+  const b = makeSheet("b");
+  selected = { sheet: b };
+  await tap("sheet");
+  finish(); await flush(); await flush();
+  expect(a.element.classList.contains("tgm-docked")).toBe(false);
+  expect(b.element.classList.contains("tgm-docked")).toBe(true);
+});

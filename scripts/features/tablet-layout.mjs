@@ -36,6 +36,9 @@ export function createTabletLayoutFeature() {
       let wanted;              // next actor to show (null = close), undefined = nothing queued
       let busy = false;
       let queue = Promise.resolve();
+      // A swap can still be waiting on Foundry when the feature turns off: once off, it does nothing more.
+      let live = true;
+      undo(() => { live = false; });
       undo(() => { if (docked) adapter.appElement(docked.app)?.classList.remove("tgm-docked"); docked = null; panelOn = false; wanted = undefined; });
       undo(() => { for (const b of Object.values(buttons)) b.remove(); });
 
@@ -69,6 +72,7 @@ export function createTabletLayoutFeature() {
         const app = adapter.sheetOf(actor);
         if (!app) { ctx.notify.info(t("TOUCHGM.Panels.NoSheet")); return false; }
         await adapter.renderApp(app);
+        if (!live) return false; // turned off meanwhile: leave the sheet open where Foundry put it
         adapter.setAppPosition(app, dockRect());
         adapter.appElement(app)?.classList.add("tgm-docked");
         docked = { actor, app };

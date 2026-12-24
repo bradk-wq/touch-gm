@@ -34,6 +34,8 @@ export function createWindowsFeature() {
       const guard = fn => registry.guard("windows", fn);
       const seen = new WeakSet();
       const saved = new WeakMap();   // app → position before maximize (weak: closed windows can be freed)
+      let live = true;
+      undo(() => { live = false; });
       // Full screen, minus the on-screen bar's column so Shift/Ctrl/Alt stay usable on the sheet.
       const maximizedRect = () => {
         const { w, h } = adapter.viewport();
@@ -55,6 +57,7 @@ export function createWindowsFeature() {
           return;
         }
         if (adapter.isMinimized(app)) await adapter.restoreApp(app);
+        if (!live) return; // turned off while the window was un-minimizing
         saved.set(app, adapter.appPosition(app));
         adapter.setAppPosition(app, maximizedRect());
         element.classList.add("tgm-maximized");
@@ -97,6 +100,17 @@ export function createWindowsFeature() {
       });
       // Only live windows need cleaning; nothing here keeps closed ones in memory.
       undo(() => {
+        // Maximized windows go back to where they were (fitted to the screen as it is now), one at a time.
+        for (const app of adapter.openApps()) {
+          if (!saved.has(app)) continue;
+          try {
+            const before = saved.get(app);
+            adapter.setAppPosition(app, { ...before, ...fitPosition(before, adapter.viewport()) });
+          } catch (err) {
+            ctx.log.add("error", "windows", `couldn't restore a maximized window: ${err?.message ?? err}`, err?.stack);
+          }
+          saved.delete(app);
+        }
         for (const el of document.querySelectorAll(".tgm-maximized")) el.classList.remove("tgm-maximized");
         for (const button of document.querySelectorAll(".tgm-maximize")) button.remove();
       });
