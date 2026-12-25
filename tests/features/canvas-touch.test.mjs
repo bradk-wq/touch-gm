@@ -447,3 +447,22 @@ test("a new long-press time applies without a reload", async () => {
   expect(pixiSeen().some(e => e[4] === 2)).toBe(true);
   touch("pointerup", 1, 20, 30);
 });
+
+test("each pinch frame leaves a reading for the crash report: the zoom Foundry used and its limit", async () => {
+  const live = liveView({ max: 3, limitsKnown: true });
+  await setupWith(live, fn => fn());
+  ctx.trail = { crumb: vi.fn() };
+  touch("pointerdown", 1, 100, 100); touch("pointerdown", 2, 200, 100);
+  touch("pointermove", 2, 600, 100); // asks for 5×, Foundry stops at 3×
+  expect(ctx.trail.crumb).toHaveBeenLastCalledWith({ kind: "pinch", scale: 3, max: 3 });
+});
+
+test("a one-finger pan leaves a reading too, and no trail at all is fine", async () => {
+  const live = liveView({ max: 3, limitsKnown: true });
+  await setupWith(live, fn => fn());
+  ctx.trail = { crumb: vi.fn() };
+  touch("pointerdown", 1, 100, 100); touch("pointermove", 1, 160, 100);
+  expect(ctx.trail.crumb).toHaveBeenLastCalledWith({ kind: "pan", scale: 1, max: 3 });
+  delete ctx.trail;
+  expect(() => touch("pointermove", 1, 220, 100)).not.toThrow();
+});

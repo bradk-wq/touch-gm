@@ -94,6 +94,8 @@ export function createCanvasTouchFeature({
         if (fix) { adapter.pan(fix); view = fix; }
         // Re-base at a limit, so pinching back responds at once instead of after the fingers return past it.
         if (g.startDist && dist && Math.abs(view.scale / asked - 1) > 1e-6) { g.startView = view; g.startDist = dist; }
+        // For the crash report (Safari reloading the page while zoomed in): the zoom Foundry used and its limit.
+        ctx.trail?.crumb({ kind: g.startDist ? "pinch" : "pan", scale: adapter.getView()?.scale, max: adapter.zoomLimits()?.max });
       };
       const flushPan = () => applyFrame();
       const schedulePan = (mid, dist) => {

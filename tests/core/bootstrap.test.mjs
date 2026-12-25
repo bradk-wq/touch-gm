@@ -131,3 +131,26 @@ test("ctx.activation records the decision and what it was based on", () => {
   const boot = createBootstrap({ adapter: createFakeAdapter(), features: [], env: { maxTouchPoints: 5, primaryCoarse: false, platform: "MacIntel" } });
   expect(boot.ctx.activation).toEqual({ active: true, mode: "auto", maxTouchPoints: 5, primaryCoarse: false, platform: "MacIntel" });
 });
+
+test("on start, a previous session that ended unexpectedly is logged and the user is told once", async () => {
+  const adapter = createFakeAdapter();
+  const notices = [];
+  adapter.notify = (level, msg) => notices.push([level, msg]);
+  const prev = { started: 0, open: true, crumbs: [{ t: 0, kind: "pinch", scale: 1.9, max: 1.95, pageZoom: 1, w: 867, h: 585, dpr: 3 }] };
+  const trail = { begin: vi.fn(() => prev), crumb: vi.fn() };
+  const boot = createBootstrap({ adapter, features: [], env: touchEnv, trail });
+  await boot.start();
+  expect(trail.begin).toHaveBeenCalledTimes(1);
+  expect(boot.ctx.trail).toBe(trail);
+  const entry = boot.ctx.log.entries().find(e => e.source === "crash-trail");
+  expect(entry.level).toBe("warn");
+  expect(entry.message).toContain("map zoom 1.90×");
+  expect(notices).toContainEqual(["warn", "TOUCHGM.Notify.LastSessionEnded"]);
+});
+
+test("on a device where Touch GM is off, nothing is recorded", async () => {
+  const trail = { begin: vi.fn(() => null), crumb: vi.fn() };
+  const boot = createBootstrap({ adapter: createFakeAdapter(), features: [], env: { maxTouchPoints: 0, primaryCoarse: false, platform: "Win32" }, trail });
+  await boot.start();
+  expect(trail.begin).not.toHaveBeenCalled();
+});

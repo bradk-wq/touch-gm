@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-Ralph loop running (docs/superpowers/backlog.md). Released from the user's Mac: v0.8.5, v0.8.6, v0.8.12 (pinch at zoom limits, steadier drag, cleanup on failed enable, damage-roll tooltips, sheet message, live settings), v0.8.15 (includes 0.8.13 wrapped bar sized to its buttons, 0.8.14 turn-off restores maximized windows, 0.8.15 file picker and palettes sized on v14). Also released: v0.8.16 (GM pause button). Nothing unreleased. The user is testing 0.8.12 on the Duo; still unanswered: does the v14 sidebar tab list scroll? Open backlog items left: none doable without the device or Foundry source.
+Ralph loop running (docs/superpowers/backlog.md). Released from the user's Mac: v0.8.5, v0.8.6, v0.8.12 (pinch at zoom limits, steadier drag, cleanup on failed enable, damage-roll tooltips, sheet message, live settings), v0.8.15 (includes 0.8.13 wrapped bar sized to its buttons, 0.8.14 turn-off restores maximized windows, 0.8.15 file picker and palettes sized on v14). Also released: v0.8.16 (GM pause button). On main, unreleased: 0.8.17 (crash report for Safari reloading the page; user reported a crash when zooming in on the Duo). The user is testing 0.8.12 on the Duo; still unanswered: does the v14 sidebar tab list scroll? Open backlog items left: none doable without the device or Foundry source.
 
 ## Waiting on the user (don't block on these; build around them)
 - ~~GitHub repo~~ created: bradk-wq/touch-gm (private until the user makes it public); release v0.7.0 to be published by the user.

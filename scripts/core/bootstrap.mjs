@@ -10,12 +10,14 @@ import { createModifiers } from "../input/modifiers.mjs";
 import { createInputState } from "../input/input-state.mjs";
 import { findConflicts } from "./conflicts.mjs";
 import { watchLayout } from "./layout.mjs";
+import { describeTrail } from "./crash-trail.mjs";
 
 /**
  * @param {{adapter: object, features: object[], env: {maxTouchPoints: number, primaryCoarse: boolean, platform: string},
- *   hub?: object, onInactive?: (ctx: object) => Promise<void>|void}} deps
+ *   hub?: object, onInactive?: (ctx: object) => Promise<void>|void, trail?: object|null}} deps
+ *   trail: the crash recorder (crash-trail.mjs); only used on devices where Touch GM is active.
  */
-export function createBootstrap({ adapter, features, env, hub = null, onInactive = null }) {
+export function createBootstrap({ adapter, features, env, hub = null, onInactive = null, trail = null }) {
   const settings = createModuleSettings(adapter);
   const t = (key, data) => adapter.localize(key, data);
   const notify = { info: msg => adapter.notify("info", msg), warn: msg => adapter.notify("warn", msg) };
@@ -25,7 +27,7 @@ export function createBootstrap({ adapter, features, env, hub = null, onInactive
     isOn: id => settings.get(`feature-${id}`, featureDefault(id, env)) === true
   });
   const modifiers = createModifiers({ onChange: active => adapter.setModifierKeys(active) });
-  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, conflicts: [], input: createInputState({ modifiers }) };
+  const ctx = { moduleId: MODULE_ID, adapter, settings, log, notify, t, registry, hub, trail, conflicts: [], input: createInputState({ modifiers }) };
 
   const mode = settings.get("enabled", "auto");
   const active = shouldActivate({ mode, ...env });
@@ -43,6 +45,12 @@ export function createBootstrap({ adapter, features, env, hub = null, onInactive
     active, ctx,
     async start() {
       if (!active) { await onInactive?.(ctx); return; }
+      const prev = trail?.begin();
+      trail?.watch?.(globalThis.window, globalThis.document);
+      if (prev) {
+        log.add("warn", "crash-trail", describeTrail(prev), JSON.stringify(prev.crumbs.slice(-5)));
+        notify.warn(t("TOUCHGM.Notify.LastSessionEnded"));
+      }
       await registry.enableAll(ctx);
       const { current, verified } = adapter.versionInfo();
       if (needsVersionReminder({ current, verified, lastAck: settings.get("lastVersionAck", "") })) {

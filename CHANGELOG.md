@@ -2,6 +2,13 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.17 — Crash report for "Safari reloaded the page"
+- When Safari reloads Foundry unexpectedly (on iOS this is usually Safari running out of memory), Touch GM now
+  says so on the next load and shows the last readings in Settings → Touch GM → Open status: the map zoom, Foundry's
+  zoom limit, Safari's own page zoom, the screen and canvas size, and the scene size. Nothing is sent anywhere; the
+  readings stay on the device (browser storage). This is to find the cause of a crash when zooming in on the
+  iPhone Duo.
+
 ## 0.8.16 — Pause button for the GM
 - A pause / resume button on the bar, for the GM only (after the chat, combat and sheet buttons). On a phone or
   tablet with no Space bar there was no on-screen way to pause. It lights up while the game is paused, also

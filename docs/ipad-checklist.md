@@ -157,6 +157,11 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Pause with the Space bar (Magic Keyboard), then touch the screen (the bar hides while you type): the button
       is lit too.
 
+## Crash report (Safari reloading the page)
+- [ ] After Safari reloads Foundry by itself, the next load shows "Foundry was reloaded unexpectedly last time" and
+      Open status has a `crash-trail` line with the map zoom, Foundry's limit and Safari's page zoom.
+- [ ] Closing the tab, reloading by hand, or switching apps and coming back does **not** show that notice.
+
 ## Hardware keyboard and trackpad (Magic Keyboard)
 - [ ] Trackpad click, drag and two-finger right-click on the map behave like a desktop mouse.
 - [ ] Hold the keyboard's Shift and tap two tokens with a finger: both stay selected.

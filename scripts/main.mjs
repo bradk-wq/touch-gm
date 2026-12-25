@@ -27,6 +27,7 @@ import { createTahFeature } from "./features/tah.mjs";
 import { createSceneToolsFeature } from "./features/scene-tools.mjs";
 import { createTabletLayoutFeature } from "./features/tablet-layout.mjs";
 import { createGamePauseFeature } from "./features/game-pause.mjs";
+import { createCrashTrail } from "./core/crash-trail.mjs";
 
 let boot = null;
 
@@ -52,7 +53,15 @@ Hooks.once("init", () => {
     createTabletLayoutFeature(), // after the modifier bar: it adds its tabs to the bar
     createGamePauseFeature() // after the panel buttons: GM-only pause / resume on the bar
   ];
-  boot = createBootstrap({ adapter, features, env, hub, onInactive: undoPresetWhenInactive });
+  const trail = createCrashTrail({
+    storage: safeLocalStorage(),
+    env: () => ({
+      pageZoom: window.visualViewport?.scale, w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio,
+      res: globalThis.canvas?.app?.renderer?.resolution, // 1 once the iPad preset turns off pixel-ratio scaling
+      scene: [globalThis.canvas?.dimensions?.sceneWidth, globalThis.canvas?.dimensions?.sceneHeight]
+    })
+  });
+  boot = createBootstrap({ adapter, features, env, hub, onInactive: undoPresetWhenInactive, trail });
   captureWindowErrors(boot.ctx.log);
   const ctx = boot.ctx;
   const preset = {
@@ -75,3 +84,8 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   boot?.start().catch(err => boot.ctx.log.add("error", "bootstrap", err?.message ?? String(err), err?.stack));
 });
+
+/** localStorage, or null where reading it throws (some private-browsing modes). */
+function safeLocalStorage() {
+  try { return window.localStorage ?? null; } catch { return null; }
+}

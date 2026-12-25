@@ -217,3 +217,27 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   Updates from the tap (reads isPaused after the call, so a refused toggle stays unlit) and from pauseGame.
 - Review (fresh opus): no Critical/Important. Fixed all Minor: aria-pressed, tap-path tests (refused; no hook),
   turn-off test asserts no updates, missing togglePause throws, checklist note (Space hides the bar in Auto).
+
+## B19 — Crash report for Safari reloading the page (0.8.17)
+- Trigger: the user reported "Site crashes when I try and zoom in to a map": Safari reloads with an error, on the
+  iPhone Duo, once zoomed in a lot. That is a WebKit content-process crash (on iOS usually memory); JavaScript
+  can't catch it, and Touch GM's log is in memory, so it was lost with the page.
+- Checked in Foundry 14.371 (copy read on the Mac, deleted): max zoom with no CONFIG.Canvas.maxZoom is
+  max(min(innerWidth/grid.sizeX, innerHeight/grid.sizeY) / (3 × source size / grid size), minScale), so about
+  1.95× on the Duo's 867×585 viewport with 100 px squares. Nothing found that allocates by zoom (grep for
+  resolution tied to stage scale: only shader uniforms). PreciseText uses a fixed resolution 2. No touch-action
+  in foundry2.css or foundry.mjs (PIXI's own canvas setting is in the vendor bundle; not checked).
+- So no root cause yet; per systematic debugging, gather evidence first. New `scripts/core/crash-trail.mjs`:
+  a small record in localStorage (key touch-gm.trail): open flag + last 20 readings (map zoom, Foundry's max,
+  visualViewport.scale, innerWidth/innerHeight, devicePixelRatio, renderer resolution, scene size). Written at
+  most every 250 ms with a trailing write. Closed on pagehide and when hidden, reopened when shown, so manual
+  reloads, closing the tab and app switching (iOS may kill a background tab) aren't reported. A session that
+  ends unexpectedly with no readings passes on the report it carried (Safari's reload crashing too).
+- Readings come from canvas-touch's applyFrame (pinch and pan, after Foundry applied the view) and Safari page
+  zoom (visualViewport resize). Bootstrap begins the record at start() (active devices only), logs a warn entry
+  `crash-trail` with a sentence + the last 5 readings as detail, and shows one notification.
+- Known limit: two Foundry tabs on one device share the record, so the second tab can report the first as
+  "ended unexpectedly". Rare on a touch device; the message says "may".
+- Next (B20, needs the device): the user reproduces once with Touch GM on, sends the status panel, and once with
+  Touch GM Off (safe mode) to see whether Foundry alone crashes.
+

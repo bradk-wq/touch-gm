@@ -120,6 +120,10 @@ unavailable, failed), checks for the Foundry functions Touch GM uses, the iPad p
 plain-HTTP server, where copying is blocked, it shows the text to copy by hand) — please paste it into any
 bug report.
 
+If Safari reloads Foundry by itself (usually Safari running out of memory), Touch GM says so on the next load and
+the status log shows what the map was doing just before: zoom, Foundry's zoom limit, Safari's page zoom, screen,
+canvas and scene size. These readings stay on the device; they aren't sent anywhere.
+
 If something misbehaves: turn the specific feature off, or set **Touch GM on this device** to **Off** and
 reload. A part of Touch GM that hits an error turns itself off with one notice; Foundry keeps working.
 
