@@ -68,7 +68,7 @@
       "NewFoundryVersion": "Touch GM hasn't been checked against Foundry {current} yet (last checked: {verified}). If something misbehaves, set Touch GM to Off (safe mode) in its settings.",
       "PresetApplied": "Touch GM applied an iPad performance preset (medium quality, 30 fps) so big scenes are less likely to make Safari reload. Reload Foundry to finish. To undo it: Settings → Touch GM → Open status → Revert preset.",
       "HeavyScene": "Touch GM: this scene may be too heavy for the iPad ({reasons}). If Safari reloads the page, try a smaller map image or fewer videos.",
-      "PresetReverted": "Touch GM is off on this device, so it put back your previous performance settings. Reload Foundry to finish.",
+      "PresetReverted": "Touch GM is off on this device, so it put back your previous performance settings (it applies its preset again when you turn it back on). Reload Foundry to finish.",
       "Conflicts": "Touch GM: {names} is also active and handles touch input too. The two will fight over taps and drags — disable one of them (Touch GM can be set to Off on this device in its settings)."
     },
     "Status": {

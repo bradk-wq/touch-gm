@@ -39,6 +39,9 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       can't see a WebKit process crash, so it now records the last readings and reports them on the next load.
 - [x] B21 (0.8.18) **Dragging actors onto the map didn't work on the Duo with the helper on** (user, 2026-12-25: turned
       the helper off and dragging worked). The helper now defaults off on iPhone too.
+- [x] B22 (0.8.19) **Safe mode loses the performance preset for good**: Off reverts it (undoPresetWhenInactive) but
+      presetOffered stayed true, so turning Touch GM back on never re-applied it. Found while looking at the Duo
+      crash (the user was asked to try Off). Safe mode now clears presetOffered; a user Revert still sticks.
 - [ ] B20 [device] **Find and fix the zoom crash on the Duo** from the crash-trail readings (and a run with Touch GM
       Off, to tell whether Touch GM is involved at all).
 - [x] B15 (0.8.15) **File-picker touch sizing matched nothing on v14**: the window is `#file-picker` (no class);

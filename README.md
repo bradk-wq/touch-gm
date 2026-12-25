@@ -86,7 +86,7 @@ All settings are **per device** (stored in this browser only; nothing is saved i
 
 | Setting | Default | What it does |
 |---|---|---|
-| Touch GM on this device | Auto | Auto = on for tablets. **Off = safe mode** (Foundry behaves exactly as without the module; the performance preset is put back). |
+| Touch GM on this device | Auto | Auto = on for tablets. **Off = safe mode** (Foundry behaves exactly as without the module; the performance preset is put back, and applied again when you switch back to Auto or On, unless you reverted it yourself). |
 | Finger drag on empty map | Move the map | Or box-select tokens with one finger. |
 | Long-press time (ms) | 500 | How long to hold before it counts as a right-click. |
 | On-screen Shift/Ctrl/Alt bar | Auto | Auto hides it while you use a hardware keyboard. Never removes it (and the panels). |

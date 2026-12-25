@@ -82,9 +82,13 @@ export function createPerfFeature() {
   };
 }
 
-/** When Touch GM is off on a device (safe mode), put back the settings the preset changed. */
+/**
+ * When Touch GM is off on a device (safe mode), put back the settings the preset changed. That isn't the user's
+ * Revert, so the preset is offered (applied) again once Touch GM is back on.
+ */
 export async function undoPresetWhenInactive(ctx) {
   if (!ctx.settings.get("presetApplied", false)) return;
   await revertPreset(ctx);
+  await ctx.settings.set("presetOffered", false);
   ctx.notify.info(ctx.t("TOUCHGM.Notify.PresetReverted"));
 }

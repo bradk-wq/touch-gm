@@ -111,3 +111,22 @@ test("inactive device without a preset: nothing changes", async () => {
   expect(adapter.calls.some(c => c[0] === "setSetting")).toBe(false);
   expect(ctx.notices).toEqual([]);
 });
+
+test("Touch GM off, then on again: the preset comes back (safe mode's undo is not the user's Revert)", async () => {
+  const { ctx, store } = ctxWithCore();
+  await createPerfFeature().enable(ctx);   // first load: applied
+  await undoPresetWhenInactive(ctx);       // a load with Touch GM Off on this device
+  expect(store["core.maxFPS"]).toBe(60);
+  await createPerfFeature().enable(ctx);   // Touch GM back on
+  expect(store["core.maxFPS"]).toBe(30);
+  expect(store["core.pixelRatioResolutionScaling"]).toBe(false);
+});
+
+test("a Revert still sticks through Touch GM off and on", async () => {
+  const { ctx, store } = ctxWithCore();
+  await createPerfFeature().enable(ctx);   // applied
+  await revertPreset(ctx);                 // user taps Revert
+  await undoPresetWhenInactive(ctx);       // Touch GM Off
+  await createPerfFeature().enable(ctx);   // back on
+  expect(store["core.maxFPS"]).toBe(60);
+});

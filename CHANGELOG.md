@@ -2,6 +2,12 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.19 — The performance preset comes back after safe mode
+- Setting **Touch GM on this device** to Off puts back your previous performance settings; switching Touch GM back
+  on now applies its preset again (medium quality, 30 fps, no pixel-ratio scaling). Before, it never came back, so a
+  phone or tablet that had been in safe mode once drew the map at full sharpness and used much more memory. Your own
+  **Revert preset** still sticks.
+
 ## 0.8.18 — Dragging from the sidebar works on iPhone out of the box
 - The touch drag-and-drop helper now starts **off** on iPhones too (it already did on iPad). On an iPhone Duo,
   Safari's own dragging from the sidebar to the map works, and the helper's didn't: with the helper on, Safari's

@@ -175,6 +175,7 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Rest your palm on the screen first, then draw with the Pencil: the palm doesn't pan, select or right-click.
 - [ ] Hide the bar with a hardware key press, then tap the map: the bar comes back.
 - [ ] Status panel → Revert preset → reload: the preset stays reverted (it isn't applied again).
+- [ ] Set Touch GM on this device to Off, reload, then back to Auto and reload: the preset notice shows again and Core shows 30 fps (safe mode's undo isn't a Revert).
 
 - [ ] Swipe up and down on the column of sidebar tabs on the right: it scrolls, and the last tab (Settings) can be tapped.
 

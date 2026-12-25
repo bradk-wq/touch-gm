@@ -253,3 +253,15 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
 - The user also had no black-screen crash since turning the helper off ("no crash so far"). Too little to say the
   helper caused it; B20 stays open and the crash report (0.8.17) will show if it comes back.
 
+## B22 — Performance preset re-applied after safe mode (0.8.19)
+- Loop restarted at the user's request ("continue improvement loop development") with no open item doable here, so
+  looked for new ones around the open Duo crash (B20, likely Safari memory).
+- Found: the preset (core.performanceMode MED, maxFPS 30, pixelRatioResolutionScaling false) is applied once per
+  device (presetOffered). Safe mode (Touch GM Off) reverts it via undoPresetWhenInactive but left presetOffered
+  true, so switching back on never re-applied it. The user had been asked to try Off for the crash, so the Duo may
+  now draw at devicePixelRatio (about 3×, so roughly 9× the pixels of resolution 1). The crash-trail readings
+  include the renderer resolution, which would show it.
+- Fix: undoPresetWhenInactive also sets presetOffered false. A user Revert leaves presetApplied false, so safe mode
+  returns early and the Revert sticks (test). Notice text says the preset comes back when Touch GM is on again.
+- Small change (one line + text); no separate review.
+
