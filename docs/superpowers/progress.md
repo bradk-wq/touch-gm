@@ -32,7 +32,7 @@ per stage (most capable model) with one TDD fix pass. Plans don't need user revi
 - [x] Stage 6 — Publish prep (merged; record: `plans/2026-11-29-touch-gm-stage-6-record.md`; includes the whole-project review)
 
 ## Current step
-Ralph loop running (docs/superpowers/backlog.md). Released from the user's Mac: v0.8.5, v0.8.6, v0.8.12 (pinch at zoom limits, steadier drag, cleanup on failed enable, damage-roll tooltips, sheet message, live settings), v0.8.15 (includes 0.8.13 wrapped bar sized to its buttons, 0.8.14 turn-off restores maximized windows, 0.8.15 file picker and palettes sized on v14). Also released: v0.8.16 (GM pause button). On main, unreleased: 0.8.17 (crash report for Safari reloading the page; user reported a crash when zooming in on the Duo). The user is testing 0.8.12 on the Duo; still unanswered: does the v14 sidebar tab list scroll? Open backlog items left: none doable without the device or Foundry source.
+Ralph loop running (docs/superpowers/backlog.md). Released from the user's Mac: v0.8.5, v0.8.6, v0.8.12 (pinch at zoom limits, steadier drag, cleanup on failed enable, damage-roll tooltips, sheet message, live settings), v0.8.15 (includes 0.8.13 wrapped bar sized to its buttons, 0.8.14 turn-off restores maximized windows, 0.8.15 file picker and palettes sized on v14). Also released: v0.8.16 (GM pause button). Also released: v0.8.17 (crash report for Safari reloading the page; user reported a crash when zooming in on the Duo). Nothing unreleased. The user is testing 0.8.12 on the Duo; still unanswered: does the v14 sidebar tab list scroll? Open backlog items left: none doable without the device or Foundry source.
 
 ## Waiting on the user (don't block on these; build around them)
 - ~~GitHub repo~~ created: bradk-wq/touch-gm (private until the user makes it public); release v0.7.0 to be published by the user.
@@ -72,3 +72,4 @@ asking. Don't delete user work. Don't weaken tests to make them pass.
 - 2026-12-24: v0.8.15 released from the user's Mac at their request ("Publish"); manifest and zip verified.
 - 2026-12-25: User couldn't find unpause on the Duo (no Space bar); B18 GM pause button (0.8.16) merged at their request; 513 tests.
 - 2026-12-25: v0.8.16 released from the user's Mac at their request ("Publish"); manifest and zip verified.
+- 2026-12-25: v0.8.17 released from the user's Mac at their request ("Publish"); manifest and zip verified.
