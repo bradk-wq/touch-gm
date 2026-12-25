@@ -233,7 +233,10 @@ export function createFoundryAdapter(g = globalThis) {
     // Pause (v14 API docs): Game#paused, Game#togglePause(pause, {broadcast, userId}); fires hook pauseGame.
     isGM: () => !!g.game?.user?.isGM,
     isPaused: () => !!g.game?.paused,
-    setPaused: paused => g.game?.togglePause?.(paused, { broadcast: true }),
+    setPaused: paused => {
+      if (typeof g.game?.togglePause !== "function") throw new Error("Foundry has no game.togglePause");
+      return g.game.togglePause(paused, { broadcast: true });
+    },
     minimizeApp: app => app.minimize(),
     viewport: () => ({ w: g.innerWidth, h: g.innerHeight }),
 

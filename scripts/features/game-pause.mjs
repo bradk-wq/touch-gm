@@ -18,10 +18,11 @@ export function createGamePauseFeature() {
     enable(ctx) {
       const undo = cleanup.add;
       const { adapter, registry, t } = ctx;
-      // The button says what a tap will do: pause, or resume while paused (and is lit while paused).
+      // The button says what a tap will do: pause, or resume while paused (and is lit while paused). No
+      // aria-pressed: with the changing label, VoiceOver would say "paused" twice.
       const show = paused => {
         const label = t(paused ? "TOUCHGM.Pause.Resume" : "TOUCHGM.Pause.Pause");
-        button.setActive(paused);
+        button.element.classList.toggle("is-active", paused);
         button.element.title = label;
         button.element.setAttribute("aria-label", label);
         const icon = button.element.querySelector("i");

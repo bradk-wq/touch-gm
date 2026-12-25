@@ -2,6 +2,11 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.16 — Pause button for the GM
+- A pause / resume button on the bar, for the GM only (after the chat, combat and sheet buttons). On a phone or
+  tablet with no Space bar there was no on-screen way to pause. It lights up while the game is paused, also
+  when it was paused another way (Space bar, another GM). It can be turned off in Touch GM's settings.
+
 ## 0.8.15 — Scene-prep windows sized for touch on Foundry v14
 - The file picker's rows, buttons and text fields are now touch-sized on Foundry v14. The old rules used names
   from before v14 and matched nothing.

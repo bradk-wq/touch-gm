@@ -440,3 +440,8 @@ test("pause helpers read and set Foundry's pause state for everyone", () => {
   env.g.game.user.isGM = false;
   expect(a.isGM()).toBe(false);
 });
+
+test("setPaused says so if Foundry has no togglePause, instead of doing nothing", () => {
+  delete env.g.game.togglePause;
+  expect(() => a.setPaused(true)).toThrow(/togglePause/);
+});

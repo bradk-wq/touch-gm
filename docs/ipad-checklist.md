@@ -154,7 +154,8 @@ tap **Copy report**, and paste it into the issue.
 - [ ] As GM, the bar shows a pause button after the panel buttons; as a player it doesn't.
 - [ ] Tap it: the game pauses for everyone ("Game Paused" shows) and the button lights up with a play icon.
 - [ ] Tap again: the game resumes and the button goes back to a pause icon.
-- [ ] Pause with the Space bar (Magic Keyboard): the button lights up too.
+- [ ] Pause with the Space bar (Magic Keyboard), then touch the screen (the bar hides while you type): the button
+      is lit too.
 
 ## Hardware keyboard and trackpad (Magic Keyboard)
 - [ ] Trackpad click, drag and two-finger right-click on the map behave like a desktop mouse.

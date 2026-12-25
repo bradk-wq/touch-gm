@@ -204,3 +204,16 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
   in templates/hud.hbs; `.tah-action-button` in templates/action.hbs; its own CSS has
   `#token-action-hud .tah-action-button …`, so Touch GM's `#token-action-hud …` rules follow its structure. The
   user's installed TAH version isn't known.
+
+## B18 — GM pause button (0.8.16)
+- Trigger: the user couldn't find how to unpause on the iPhone Duo (no keyboard → no Space bar). Touch GM itself
+  never touched pausing (checked: no Space/pause handling, nothing covering the pause banner).
+- API from foundryvtt.com/api/v14 (the Mac was offline, so not checked in source): Game#paused,
+  Game#togglePause(pause, {broadcast, userId}) fires hook pauseGame(paused, options). Adapter: isGM, isPaused,
+  setPaused (throws if togglePause is missing, so the panel's error log records it rather than a silent no-op).
+- New feature `game-pause` (own setting, default on; requires the bar and a GM): a panel button via
+  ctx.bar.addButton, registered after tablet-layout so it follows chat/combat/sheet. Label + icon say what a
+  tap does (pause / resume); lit (`is-active`) while paused; no aria-pressed (VoiceOver would repeat "paused").
+  Updates from the tap (reads isPaused after the call, so a refused toggle stays unlit) and from pauseGame.
+- Review (fresh opus): no Critical/Important. Fixed all Minor: aria-pressed, tap-path tests (refused; no hook),
+  turn-off test asserts no updates, missing togglePause throws, checklist note (Space hides the bar in Auto).

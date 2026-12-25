@@ -33,7 +33,8 @@ afterEach(() => { pause?.disable(ctx); bar?.disable(ctx); });
 test("the GM gets a pause button on the bar", async () => {
   await setup();
   expect(btn()).not.toBeNull();
-  expect(btn().getAttribute("aria-pressed")).toBe("false");
+  // The label says what a tap does; a pressed state as well would make VoiceOver say "paused" twice.
+  expect(btn().hasAttribute("aria-pressed")).toBe(false);
 });
 
 test("players don't get one (only the GM can pause)", async () => {
@@ -53,7 +54,7 @@ test("a tap pauses the game, the next tap resumes it", async () => {
   btn().click(); await flush();
   expect(fake.calls.filter(c => c[0] === "setPaused").map(c => c[1])).toEqual([true]);
   expect(btn().classList.contains("is-active")).toBe(true);
-  expect(btn().getAttribute("aria-pressed")).toBe("true");
+  expect(btn().hasAttribute("aria-pressed")).toBe(false);
   btn().click(); await flush();
   expect(fake.calls.filter(c => c[0] === "setPaused").map(c => c[1])).toEqual([true, false]);
   expect(btn().classList.contains("is-active")).toBe(false);
@@ -93,9 +94,25 @@ test("it starts showing the current state (a world loaded paused)", async () => 
 
 test("turning it off removes the button and stops following the pause state", async () => {
   await setup();
+  const el = btn();
   pause.disable(ctx);
   expect(btn()).toBeNull();
-  expect(() => fake.fireHook("pauseGame", true, {})).not.toThrow();
+  fake.fireHook("pauseGame", true, {});
+  expect(el.classList.contains("is-active")).toBe(false);
+});
+
+test("a pause Foundry refuses leaves the button unlit", async () => {
+  await setup();
+  fake.setPaused = () => false; // nothing changes, no hook
+  btn().click(); await flush();
+  expect(btn().classList.contains("is-active")).toBe(false);
+});
+
+test("the button updates from the tap itself, even before Foundry's pause hook arrives", async () => {
+  await setup();
+  fake.setPaused = p => { paused = p; return p; }; // state changes, hook not (yet) fired
+  btn().click(); await flush();
+  expect(btn().classList.contains("is-active")).toBe(true);
 });
 
 test("it's a Touch GM feature with a setting and a label", () => {

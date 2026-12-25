@@ -32,6 +32,8 @@ Status: `[ ]` open · `[x]` done (version) · `[device]` needs the user's iPad/D
       (apply() awaits openDocked; the reset step has already run). Found in the B6 review; existed before.
 - [x] B13 (0.8.14) **Turning the windows feature off leaves maximized windows at full size** (only the class is removed;
       the saved position isn't restored). Found in the B6 review; existed before.
+- [x] B18 (0.8.16) **No way to pause or resume on a device with no keyboard** (user, 2026-12-25: couldn't find
+      unpause on the Duo). GM-only pause button on the bar.
 - [x] B15 (0.8.15) **File-picker touch sizing matched nothing on v14**: the window is `#file-picker` (no class);
       `.file-picker` is only the opener button (Foundry 14.371 foundry2.css / FilePicker DEFAULT_OPTIONS).
 - [x] B16 (0.8.15) **Placeable-palette sizing matched nothing on v14**: v14's palettes are
