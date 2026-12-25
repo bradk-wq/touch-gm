@@ -9,6 +9,7 @@ import { createPencilFeature } from "../../scripts/features/pencil.mjs";
 import { createUiTouchFeature } from "../../scripts/features/ui-touch.mjs";
 import { createUiModifiersFeature } from "../../scripts/features/ui-modifiers.mjs";
 import { createDragDropFeature } from "../../scripts/features/drag-drop.mjs";
+import { createGamePauseFeature } from "../../scripts/features/game-pause.mjs";
 import { createModifiers } from "../../scripts/input/modifiers.mjs";
 import { createInputState } from "../../scripts/input/input-state.mjs";
 import { createTestCtx } from "../helpers/make-ctx.mjs";
@@ -120,11 +121,12 @@ test("windows that fails on its second hook removes the first", async () => {
   expect(allOff(hooks.offs)).toBe(true);
 });
 
-test("all eight features can be turned on and off twice, leaving no listener, hook, handler or bar behind", async () => {
+test("all nine features can be turned on and off twice, leaving no listener, hook, handler or bar behind", async () => {
   const hooks = trackedHooks();
-  const offs = makeCtx(createFakeAdapter({ onHook: hooks.onHook }));
+  const offs = makeCtx(createFakeAdapter({ onHook: hooks.onHook, isGM: () => true }));
   for (const f of [createModifierBarFeature(), createTabletLayoutFeature(), createCanvasTouchFeature({ raf: fn => fn() }),
-    createWindowsFeature(), createPencilFeature(), createUiTouchFeature(), createUiModifiersFeature(), createDragDropFeature()]) {
+    createWindowsFeature(), createPencilFeature(), createUiTouchFeature(), createUiModifiersFeature(), createDragDropFeature(),
+    createGamePauseFeature()]) {
     ctx.registry.register(f);
   }
   for (let round = 0; round < 2; round++) {

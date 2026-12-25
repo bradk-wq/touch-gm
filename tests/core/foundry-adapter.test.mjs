@@ -27,6 +27,9 @@ function fakeGlobals() {
       release: { version: "14.370" },
       modules: new Map([["touch-gm", { compatibility: { verified: "14.370" } }]]),
       system: { id: "dnd5e" },
+      user: { isGM: true },
+      paused: false,
+      togglePause: vi.fn(function (pause) { this.paused = pause; return pause; }),
       keyboard: { downKeys: new Set() },
       clipboard: { copyPlainText: async () => {} },
       i18n: { localize: k => `L:${k}`, format: (k, d) => `F:${k}:${JSON.stringify(d)}` },
@@ -425,4 +428,15 @@ test("controlledTokenCount counts the selected tokens, with or without actors", 
   expect(a.controlledTokenCount()).toBe(2);
   env.g.canvas.tokens = undefined;
   expect(a.controlledTokenCount()).toBe(0);
+});
+
+// Foundry v14 API docs: Game#paused, Game#togglePause(pause, {broadcast, userId}), hook pauseGame(paused, options).
+test("pause helpers read and set Foundry's pause state for everyone", () => {
+  expect(a.isGM()).toBe(true);
+  expect(a.isPaused()).toBe(false);
+  a.setPaused(true);
+  expect(env.g.game.togglePause).toHaveBeenCalledWith(true, { broadcast: true });
+  expect(a.isPaused()).toBe(true);
+  env.g.game.user.isGM = false;
+  expect(a.isGM()).toBe(false);
 });

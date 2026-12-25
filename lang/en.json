@@ -58,7 +58,8 @@
       "dnd5e-chat": "Touch-sized D&D 5e chat cards and damage buttons",
       "tah": "Touch-friendly Token Action HUD",
       "scene-tools": "Touch-sized scene tools and file picker",
-      "tablet-layout": "Tablet layout: slide-out chat, combat and sheet panels"
+      "tablet-layout": "Tablet layout: slide-out chat, combat and sheet panels",
+      "game-pause": "Pause / resume button on the bar (GM only)"
     },
     "Notify": {
       "FeatureFailed": "Touch GM: \"{label}\" ran into a problem and turned itself off. Foundry keeps working. Settings → Touch GM → Status has details.",
@@ -118,6 +119,10 @@
     },
     "Windows": {
       "Maximize": "Maximize / restore this window"
+    },
+    "Pause": {
+      "Pause": "Pause the game for everyone",
+      "Resume": "Resume the game (it's paused)"
     },
     "Panels": {
       "chat": "Chat panel (tap again to hide)",

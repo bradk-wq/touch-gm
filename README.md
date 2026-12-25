@@ -67,6 +67,8 @@ Drag it by its grip; it remembers where you put it.
 - **Panels** (top of the bar): **Chat** and **Combat** slide out Foundry's sidebar on that tab (tap again to
   hide it); **Sheet** docks the selected token's sheet beside the bar and follows your selection (with nothing
   selected, a player gets their own character).
+- **Pause** (GM only, after the panel buttons): pauses or resumes the game for everyone — handy on a phone or
+  tablet with no Space bar. It lights up while the game is paused, including when it was paused another way.
 - With a hardware keyboard the bar hides while you type on it and comes back when you touch the screen
   (map included). Maximized windows leave the bar's column free.
 

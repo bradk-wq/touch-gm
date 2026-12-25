@@ -150,6 +150,12 @@ tap **Copy report**, and paste it into the issue.
 - [ ] Tap token A, open its sheet, then quickly tap B and C: the panel ends on C's sheet.
 - [ ] A dnd5e character sheet at the docked width (≈480 px) is usable (note if it's too narrow).
 
+## Pause button (GM only)
+- [ ] As GM, the bar shows a pause button after the panel buttons; as a player it doesn't.
+- [ ] Tap it: the game pauses for everyone ("Game Paused" shows) and the button lights up with a play icon.
+- [ ] Tap again: the game resumes and the button goes back to a pause icon.
+- [ ] Pause with the Space bar (Magic Keyboard): the button lights up too.
+
 ## Hardware keyboard and trackpad (Magic Keyboard)
 - [ ] Trackpad click, drag and two-finger right-click on the map behave like a desktop mouse.
 - [ ] Hold the keyboard's Shift and tap two tokens with a finger: both stay selected.

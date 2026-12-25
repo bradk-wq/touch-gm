@@ -230,6 +230,10 @@ export function createFoundryAdapter(g = globalThis) {
     setAppPosition: (app, position) => app.setPosition(position),
     isMinimized: app => !!(app?.minimized ?? app?._minimized),
     restoreApp: app => app.maximize(),
+    // Pause (v14 API docs): Game#paused, Game#togglePause(pause, {broadcast, userId}); fires hook pauseGame.
+    isGM: () => !!g.game?.user?.isGM,
+    isPaused: () => !!g.game?.paused,
+    setPaused: paused => g.game?.togglePause?.(paused, { broadcast: true }),
     minimizeApp: app => app.minimize(),
     viewport: () => ({ w: g.innerWidth, h: g.innerHeight }),
 

@@ -26,6 +26,7 @@ import { createDnd5eChatFeature } from "./systems/dnd5e/chat.mjs";
 import { createTahFeature } from "./features/tah.mjs";
 import { createSceneToolsFeature } from "./features/scene-tools.mjs";
 import { createTabletLayoutFeature } from "./features/tablet-layout.mjs";
+import { createGamePauseFeature } from "./features/game-pause.mjs";
 
 let boot = null;
 
@@ -48,7 +49,8 @@ Hooks.once("init", () => {
     createUiSizingFeature(), createDnd5eSheetsFeature(),
     createUiModifiersFeature(), createCombatChatFeature(), createDnd5eChatFeature(), createTahFeature(),
     createSceneToolsFeature(),
-    createTabletLayoutFeature() // after the modifier bar: it adds its tabs to the bar
+    createTabletLayoutFeature(), // after the modifier bar: it adds its tabs to the bar
+    createGamePauseFeature() // after the panel buttons: GM-only pause / resume on the bar
   ];
   boot = createBootstrap({ adapter, features, env, hub, onInactive: undoPresetWhenInactive });
   captureWindowErrors(boot.ctx.log);
