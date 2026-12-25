@@ -120,11 +120,11 @@ test("an active device gets a layout class; an inactive one doesn't", async () =
   expect(document.body.classList.contains("tgm-layout-compact")).toBe(true);
 });
 
-test("on an iPhone the drag-and-drop helper is on unless switched off", async () => {
+test("on an iPhone the drag-and-drop helper stays off unless switched on (Safari drags by itself)", async () => {
   const f = { ...feature(), id: "drag-drop" };
   const boot = createBootstrap({ adapter: createFakeAdapter(), features: [f], env: { maxTouchPoints: 5, primaryCoarse: true, platform: "iPhone" } });
   await boot.start();
-  expect(f.enable).toHaveBeenCalled();
+  expect(f.enable).not.toHaveBeenCalled();
 });
 
 test("ctx.activation records the decision and what it was based on", () => {

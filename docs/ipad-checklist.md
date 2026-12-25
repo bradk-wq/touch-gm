@@ -185,10 +185,9 @@ Then run the sections above on the Duo **unfolded**, then these:
 - [ ] Open the sheet panel: the sheet uses the full width beside the bar, not a narrow strip.
 - [ ] With the sheet panel open, fold the Duo, then unfold it again, then rotate it: the sheet re-docks to fit each time, and the bar goes back to its edge (not left in the middle).
 - [ ] Unfolded upright with the sheet panel open, tap Chat: the sheet closes and the chat slides out; tap Sheet: the chat tucks away and the sheet comes back. Sideways, both fit side by side.
-- [ ] Hold an actor in the sidebar for a full second, then drag it onto the map: exactly one token appears. If dragging also works with the helper off, note it.
+- [ ] With the drag-and-drop helper off (default since 0.8.18), hold an actor in the sidebar, then drag it onto the map: exactly one token appears.
 - [ ] Folded (outer screen): Touch GM still works — map gestures, bar, long-press menus (layout may be cramped).
 - [ ] Split view with another app: Foundry still responds to touch.
-- [ ] Drag an actor from the sidebar onto the map (the drag-and-drop helper is on by default on iPhone): hold ~⅓ s, then move.
 - [ ] Log in as a **player** with an assigned character, select nothing, tap the sheet button: your own character opens.
 - [ ] As a player, roll from your sheet with Alt on the bar: advantage.
 - [ ] In a world, scroll the sidebar and rotate the Duo: Foundry's "requires a usable window of 1024px by 768px" warning shows at most once (on the setup/login screens it still repeats; that's expected).

@@ -59,9 +59,10 @@ test("createModuleSettings.get returns the fallback when reading throws", async 
   expect(s.get("enabled", "auto")).toBe("auto");
 });
 
-test("on an iPhone the drag-and-drop helper defaults on; on iPad and desktop it stays off", () => {
+// The user's iPhone Duo (iOS 18.7 Safari, 2026-12-25): Safari's own drag-and-drop works; the helper's didn't.
+test("the drag-and-drop helper defaults off everywhere, iPhone included", () => {
   const defaultFor = env => { const calls = []; registerSettings({ register: (...a) => calls.push(a) }, env); return calls.find(([, k]) => k === "feature-drag-drop")[2].default; };
-  expect(defaultFor({ platform: "iPhone" })).toBe(true);
+  expect(defaultFor({ platform: "iPhone" })).toBe(false);
   expect(defaultFor({ platform: "MacIntel" })).toBe(false);
   expect(defaultFor(undefined)).toBe(false);
 });

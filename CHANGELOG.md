@@ -2,6 +2,12 @@
 
 All versions so far are pre-release builds that have not yet been tested on a real iPad.
 
+## 0.8.18 — Dragging from the sidebar works on iPhone out of the box
+- The touch drag-and-drop helper now starts **off** on iPhones too (it already did on iPad). On an iPhone Duo,
+  Safari's own dragging from the sidebar to the map works, and the helper's didn't: with the helper on, Safari's
+  own dragging is switched off. Only the default changes: if you switched the helper on or off yourself, your
+  choice stays.
+
 ## 0.8.17 — Crash report for "Safari reloaded the page"
 - When Safari reloads Foundry unexpectedly (on iOS this is usually Safari running out of memory), Touch GM now
   says so on the next load and shows the last readings in Settings → Touch GM → Open status: the map zoom, Foundry's

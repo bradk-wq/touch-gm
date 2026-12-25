@@ -91,7 +91,7 @@ All settings are **per device** (stored in this browser only; nothing is saved i
 | Long-press time (ms) | 500 | How long to hold before it counts as a right-click. |
 | On-screen Shift/Ctrl/Alt bar | Auto | Auto hides it while you use a hardware keyboard. Never removes it (and the panels). |
 | Bar side | Right | Where the bar starts. |
-| One switch per feature | On (drag-drop helper: Off on iPad, On on iPhone) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default on iPad because iPad Safari is reported to support dragging from the sidebar natively — turn it on if dragging actors/items doesn't work. On iPhones (including the iPhone Duo) it starts on, because it isn't certain that iPhone Safari supports native drag-and-drop for web pages — if dragging works without it, you can turn it off. With it on, hold a draggable item about ⅓ s and move to drag it; hold and lift without moving for its right-click menu. |
+| One switch per feature | On (drag-drop helper: Off) | Turn any part off on this device. The **touch drag-and-drop helper** is off by default: Safari drags actors and items from the sidebar by itself (reported for iPad; seen on an iPhone Duo). Turn it on only if dragging doesn't work — with it on, Safari's own dragging is switched off. With it on, hold a draggable item about ⅓ s and move to drag it; hold and lift without moving for its right-click menu. |
 | **Touch GM status** (button) | | Opens the status panel (below). |
 
 ## Devices

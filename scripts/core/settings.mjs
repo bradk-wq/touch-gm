@@ -8,12 +8,11 @@ export const FEATURE_IDS = [
 /** Features that start switched off (the rest default on). */
 export const FEATURE_DEFAULTS = { "drag-drop": false };
 /**
- * Defaults that differ on an iPhone (incl. iPhone Duo): it isn't certain that iPhone Safari
- * supports native HTML5 drag-and-drop for web pages (WebKit first enabled it on iPad), so the
- * touch helper starts on; when it's on, native drag is switched off for draggable items, so the
- * two never compete. VERIFY on iOS 27.
+ * Defaults that differ on an iPhone (incl. iPhone Duo). None at the moment: the drag-and-drop helper used to
+ * start on here, but on the user's iPhone Duo (iOS 18.7 Safari, 2026-12-25) Safari's own drag from the sidebar to
+ * the map works and the helper's didn't (with the helper on, Safari's own drag is switched off).
  */
-export const IPHONE_DEFAULTS = { "drag-drop": true };
+export const IPHONE_DEFAULTS = {};
 /** @param {string} id  @param {{platform?: string}} [env] */
 export const featureDefault = (id, env) =>
   (env?.platform === "iPhone" && id in IPHONE_DEFAULTS ? IPHONE_DEFAULTS[id] : FEATURE_DEFAULTS[id] ?? true);

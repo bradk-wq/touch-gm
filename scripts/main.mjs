@@ -42,7 +42,7 @@ Hooks.once("init", () => {
     primaryCoarse: globalThis.matchMedia?.("(pointer: coarse)")?.matches ?? false,
     platform: globalThis.navigator?.platform ?? ""
   };
-  registerSettings(game.settings, env); // device-specific defaults (e.g. iPhone drag-and-drop helper)
+  registerSettings(game.settings, env); // device-specific defaults (none at the moment; see IPHONE_DEFAULTS)
   const adapter = createFoundryAdapter();
   const features = [
     createBrowserFeature(), createSmallScreenFeature(), createPerfFeature(), createCanvasTouchFeature(), createPencilFeature(), createModifierBarFeature(), createTokenHudFeature(),

@@ -1,6 +1,6 @@
 /**
- * Optional touch → HTML5 drag-and-drop helper (off by default: iPadOS Safari is reported
- * to support native drag-and-drop; turn this on if dragging from the sidebar doesn't work).
+ * Optional touch → HTML5 drag-and-drop helper (off by default: iPad Safari is reported, and iPhone Safari was seen on
+ * the user's iPhone Duo, to drag natively; turn this on if dragging from the sidebar doesn't work).
  * Hold a draggable element ~350 ms (or the long-press time, if shorter), then move: we dispatch dragstart / dragenter /
  * dragover / dragleave / drop / dragend with one shared DataTransfer, so Foundry's own
  * DragDrop handlers (sidebar, sheets, the canvas) do the real work.

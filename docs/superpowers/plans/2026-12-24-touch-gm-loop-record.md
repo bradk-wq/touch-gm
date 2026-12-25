@@ -241,3 +241,15 @@ Backlog: `docs/superpowers/backlog.md`. One item per iteration; releases batched
 - Next (B20, needs the device): the user reproduces once with Touch GM on, sends the status panel, and once with
   Touch GM Off (safe mode) to see whether Foundry alone crashes.
 
+## B21 — Drag-and-drop helper off by default on iPhone (0.8.18)
+- Trigger: after upgrading, the user couldn't drag actors onto the map on the iPhone Duo. With the helper turned
+  off, it worked (user's answers, 2026-12-25). So iPhone Safari (iOS 18.7, per the earlier support report) drags
+  natively, and the helper's synthetic drag did not complete there. Why the synthetic drag failed is not known (not
+  investigated: no device here; possibly WebKit's handling of a script-made DataTransfer — unverified).
+- With the helper on, touch-gm.css sets `-webkit-user-drag: none` on draggable items, so Safari's own drag can't
+  start; that is why turning it off fixed dragging.
+- Change: IPHONE_DEFAULTS is now empty (the mechanism stays). Only the default changes; Foundry keeps a stored
+  choice, so the user's own Off stays and anyone who switched it on keeps it.
+- The user also had no black-screen crash since turning the helper off ("no crash so far"). Too little to say the
+  helper caused it; B20 stays open and the crash report (0.8.17) will show if it comes back.
+
